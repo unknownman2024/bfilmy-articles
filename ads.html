@@ -574,10 +574,10 @@ function filterCampaigns(ads, context) {
       return false;
     }
 
-    if (
-      context.maxAdsPerWeek !== undefined &&
-      weeklyCount >= context.maxAdsPerWeek
-    ) {
+if (
+    Number.isFinite(context.maxAdsPerWeek) &&
+    weeklyCount >= context.maxAdsPerWeek
+) {
       console.warn("❌ Global weekly limit reached");
       console.groupEnd();
       return false;
@@ -795,7 +795,9 @@ _buildQueue() {
         weeklyCount: History.getWeeklyCount(),
         maxAdsPerSession: this.config.maxAdsPerSession || DEFAULT_MAX_SESSION,
         maxAdsPerDay: this.config.maxAdsPerDay || DEFAULT_MAX_DAILY,
-        maxAdsPerWeek: this.config.maxAdsPerWeek || 0,
+        maxAdsPerWeek: Number.isFinite(this.config.maxAdsPerWeek)
+    ? this.config.maxAdsPerWeek
+    : null,
     };
 
     console.log("Context:", context);
