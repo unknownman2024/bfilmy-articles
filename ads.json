@@ -1,7 +1,9 @@
 {
   "enabled": true,
-  "maxAdsPerSession": 2,
-  "skipAfter": 4,
+  "maxAdsPerSession": 3,
+  "maxAdsPerDay": 15,
+  "maxAdsPerWeek": 100,
+  "skipAfter": 5,
   "randomize": true,
   "preloadImages": true,
   "showProgressBar": true,
@@ -11,176 +13,196 @@
   "text": "#ffffff",
   "muted": "#888888",
   "border": "#262626",
+
   "ads": [
     {
       "id": "Toxic",
       "enabled": true,
       "priority": 100,
       "weight": 5,
+
       "title": "Toxic",
       "subtitle": "The Biggest A Rated Action Event",
       "text": "Only in cinemas August 14",
+
       "button": "Book Tickets",
       "buttonUrl": "https://bookmyshow.com/war2",
+
       "landscape": "https://assets-in.bmscdn.com/discovery-catalog/events/et00378770-kvkanrulrq-landscape.jpg",
       "portrait": "https://in.bmscdn.com/events/moviecard/ET00378770.jpg",
       "logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT-AptUN0-Mo9ZA_uksKkfnWDOGq5yK7vn6O_7Bu0jRu6m2eOHBlPjZ47vu&s=10",
       "background": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQNNX7WshFPQt7eQ3zTKK21eMeuiH5xBST-OuDkgeko1VqWZPjcYIz6Z7q5&s=10",
+
       "video": "",
       "trailer": "",
+
       "color": "#d7263d",
       "badge": "Sponsored",
       "sponsor": "KVN",
+
       "start": "2026-08-06",
       "end": "2026-08-20",
-      "countries": [
-        "IN"
-      ],
-      "devices": [
-        "mobile",
-        "desktop"
-      ],
-      "languages": [
-        "en"
-      ],
-      "frequency": 0.5
+
+      "countries": ["IN"],
+      "devices": ["mobile", "desktop"],
+      "languages": ["en"],
+
+      "frequency": 0.75,
+      "sessionCap": 1,
+      "dailyCap": 2,
+      "weeklyCap": 8
     },
+
     {
       "id": "tiger3",
       "enabled": false,
       "priority": 90,
       "weight": 4,
+
       "title": "TIGER 3",
       "subtitle": "The Hunt Continues",
       "text": "Coming this December",
+
       "button": "Watch Trailer",
       "buttonUrl": "https://youtube.com/tiger3",
+
       "landscape": "https://example.com/images/tiger3-landscape.jpg",
       "portrait": "https://example.com/images/tiger3-portrait.jpg",
       "logo": "https://example.com/images/tiger3-logo.png",
       "background": "",
+
       "video": "",
       "trailer": "https://example.com/videos/tiger3-trailer.mp4",
+
       "color": "#f5a623",
       "badge": "Coming Soon",
       "sponsor": "YRF",
+
       "start": "2026-11-01",
       "end": "2026-12-31",
-      "countries": [
-        "IN",
-        "US",
-        "GB"
-      ],
-      "devices": [
-        "mobile",
-        "desktop"
-      ],
-      "languages": [
-        "en",
-        "hi"
-      ],
-      "frequency": 0.3
+
+      "countries": ["IN", "US", "GB"],
+      "devices": ["mobile", "desktop"],
+      "languages": ["en", "hi"],
+
+      "frequency": 0.50,
+      "sessionCap": 1,
+      "dailyCap": 2,
+      "weeklyCap": 6
     },
+
     {
       "id": "pathaan2",
       "enabled": false,
       "priority": 80,
       "weight": 3,
+
       "title": "PATHAAN 2",
       "subtitle": "The Legend Returns",
       "text": "In production",
+
       "button": "Learn More",
       "buttonUrl": "https://example.com/pathaan2",
+
       "landscape": "",
       "portrait": "",
       "logo": "",
       "background": "https://example.com/images/pathaan2-bg.jpg",
+
       "video": "",
       "trailer": "",
+
       "color": "#1a73e8",
       "badge": "Announcement",
       "sponsor": "YRF",
+
       "start": "2027-01-01",
       "end": "2027-06-30",
-      "countries": [
-        "IN"
-      ],
-      "devices": [
-        "desktop"
-      ],
-      "languages": [
-        "en"
-      ],
-      "frequency": 0.2
+
+      "countries": ["IN"],
+      "devices": ["desktop"],
+      "languages": ["en"],
+
+      "frequency": 0.30,
+      "sessionCap": 1,
+      "dailyCap": 1,
+      "weeklyCap": 4
     },
+
     {
       "id": "dunki",
       "enabled": false,
       "priority": 70,
       "weight": 2,
+
       "title": "DUNKI",
       "subtitle": "A Rajkumar Hirani Film",
       "text": "Now streaming on OTT",
+
       "button": "Watch Now",
       "buttonUrl": "https://example.com/dunki",
+
       "landscape": "https://example.com/images/dunki-landscape.jpg",
       "portrait": "https://example.com/images/dunki-portrait.jpg",
       "logo": "https://example.com/images/dunki-logo.png",
       "background": "",
+
       "video": "",
       "trailer": "",
+
       "color": "#e67e22",
       "badge": "Now Streaming",
       "sponsor": "Red Chillies",
+
       "start": "2026-07-01",
       "end": "2026-09-30",
-      "countries": [
-        "IN",
-        "US",
-        "GB",
-        "AU"
-      ],
-      "devices": [
-        "mobile",
-        "desktop"
-      ],
-      "languages": [
-        "en",
-        "hi"
-      ],
-      "frequency": 0.4
+
+      "countries": ["IN", "US", "GB", "AU"],
+      "devices": ["mobile", "desktop"],
+      "languages": ["en", "hi"],
+
+      "frequency": 0.40,
+      "sessionCap": 1,
+      "dailyCap": 2,
+      "weeklyCap": 5
     },
+
     {
       "id": "jawan",
       "enabled": false,
       "priority": 60,
       "weight": 1,
+
       "title": "JAWAN",
       "subtitle": "A Mass Entertainer",
       "text": "Watch on Netflix",
+
       "button": "Visit Website",
       "buttonUrl": "https://example.com/jawan",
+
       "landscape": "https://example.com/images/jawan-landscape.jpg",
       "portrait": "https://example.com/images/jawan-portrait.jpg",
       "logo": "",
       "background": "https://example.com/images/jawan-bg.jpg",
+
       "video": "",
       "trailer": "https://example.com/videos/jawan-trailer.mp4",
+
       "color": "#2ecc71",
       "badge": "Trending",
       "sponsor": "Red Chillies",
+
       "start": "2026-06-01",
       "end": "2026-08-31",
-      "countries": [
-        "IN"
-      ],
-      "devices": [
-        "mobile"
-      ],
-      "languages": [
-        "hi"
-      ],
-      "frequency": 0.6
+
+      "countries": ["IN"],
+      "devices": ["mobile"],
+      "languages": ["hi"],
+
+      "frequency": 0.60,
+      "sessionCap": 1,
+      "dailyCap": 2,
+      "weeklyCap": 5
     }
   ]
 }
