@@ -1,0 +1,74 @@
+{
+  "items": [
+    {
+      "hashtag": "#Spirit",
+      "score": 92,
+      "mentions": 1240,
+      "momentum": "hot",
+      "category": "Movie"
+    },
+    {
+      "hashtag": "#Peddi",
+      "score": 87,
+      "mentions": 980,
+      "momentum": "hot",
+      "category": "Movie"
+    },
+    {
+      "hashtag": "#Karuppu",
+      "score": 76,
+      "mentions": 740,
+      "momentum": "warm",
+      "category": "Movie"
+    },
+    {
+      "hashtag": "#Suriya",
+      "score": 68,
+      "mentions": 620,
+      "momentum": "warm",
+      "category": "Actor"
+    },
+    {
+      "hashtag": "#RamCharan",
+      "score": 65,
+      "mentions": 590,
+      "momentum": "warm",
+      "category": "Actor"
+    },
+    {
+      "hashtag": "#BoxOffice",
+      "score": 58,
+      "mentions": 480,
+      "momentum": "cool",
+      "category": "Industry"
+    },
+    {
+      "hashtag": "#AdvanceBooking",
+      "score": 54,
+      "mentions": 410,
+      "momentum": "cool",
+      "category": "Trend"
+    },
+    {
+      "hashtag": "#IMAX",
+      "score": 47,
+      "mentions": 360,
+      "momentum": "cool",
+      "category": "Format"
+    },
+    {
+      "hashtag": "#TFI",
+      "score": 43,
+      "mentions": 320,
+      "momentum": "cool",
+      "category": "Industry"
+    },
+    {
+      "hashtag": "#Kollywood",
+      "score": 39,
+      "mentions": 290,
+      "momentum": "cool",
+      "category": "Industry"
+    }
+  ]
+}
