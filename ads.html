@@ -738,52 +738,87 @@ function filterCampaigns(ads, context) {
               if (!res.ok) throw new Error('HTTP ' + res.status);
               return res.json();
             })
-            .then(data => {
-              this.config = data;
-              ConfigCache.set(data);
-              this._buildQueue();
-              if (!silent) console.log('[BFILMY Promo] Config refreshed');
-            })
+.then(data => {
+
+    console.group("[BFILMY Promo] Config Downloaded");
+
+    console.log(data);
+
+    this.config = data;
+
+    ConfigCache.set(data);
+
+    this._buildQueue();
+
+    console.log("Queue after build:", this.queue);
+
+    console.groupEnd();
+
+    if (!silent)
+        console.log("[BFILMY Promo] Config refreshed");
+
+})
             .catch(err => {
               if (!silent) console.warn('[BFILMY Promo] Fetch failed, using cache', err);
             });
         }
 
         // ----- Queue management -----
-        _buildQueue() {
-          if (!this.config || !this.config.ads || this.config.ads.length === 0) {
-            this.queue = [];
-            return;
-          }
+_buildQueue() {
 
-          const context = {
-            device: getDeviceType(),
-            country: getCountry(),
-            language: getLanguage(),
-            sessionCount: History.getSessionCount(),
-            dailyCount: History.getDailyCount(),
-            weeklyCount: History.getWeeklyCount(),
-            maxAdsPerSession: this.config.maxAdsPerSession || DEFAULT_MAX_SESSION,
-            maxAdsPerDay: this.config.maxAdsPerDay || DEFAULT_MAX_DAILY,
-            maxAdsPerWeek: this.config.maxAdsPerWeek || 0,
-          };
+    console.group("[BFILMY Promo] Build Queue");
 
-          let filtered = filterCampaigns(this.config.ads, context);
-          if (filtered.length === 0) {
-            this.queue = [];
-            return;
-          }
+    if (!this.config) {
+        console.error("❌ Config is NULL");
+        console.groupEnd();
+        this.queue = [];
+        return;
+    }
 
-          // Shuffle if randomise enabled
-          if (this.config.randomize !== false) {
-            filtered = filtered.slice().sort(() => Math.random() - 0.5);
-          }
+    console.log("Config:", this.config);
 
-          // Build weighted queue (we can just store all filtered and pick via weighted select each time)
-          // We'll store filtered list and pick from it each time.
-          this.queue = filtered;
-          this._sortQueue();
-        }
+    if (!this.config.ads) {
+        console.error("❌ config.ads missing");
+        console.groupEnd();
+        this.queue = [];
+        return;
+    }
+
+    console.log("Ads in config:", this.config.ads.length);
+
+    const context = {
+        device: getDeviceType(),
+        country: getCountry(),
+        language: getLanguage(),
+        sessionCount: History.getSessionCount(),
+        dailyCount: History.getDailyCount(),
+        weeklyCount: History.getWeeklyCount(),
+        maxAdsPerSession: this.config.maxAdsPerSession || DEFAULT_MAX_SESSION,
+        maxAdsPerDay: this.config.maxAdsPerDay || DEFAULT_MAX_DAILY,
+        maxAdsPerWeek: this.config.maxAdsPerWeek || 0,
+    };
+
+    console.log("Context:", context);
+
+    const filtered = filterCampaigns(this.config.ads, context);
+
+    console.log("Filtered:", filtered);
+
+    if (!filtered.length) {
+        console.error("❌ ZERO ADS SURVIVED FILTERING");
+        this.queue = [];
+        console.groupEnd();
+        return;
+    }
+
+    this.queue = filtered;
+
+    this._sortQueue();
+
+    console.log("Queue:", this.queue.map(a => a.id));
+
+    console.groupEnd();
+}
 
         _sortQueue() {
           // Sort by priority descending, then weight descending
