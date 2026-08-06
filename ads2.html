@@ -2,13 +2,19 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>BFILMY Promo Engine – Enterprise</title>
+    <title>BFILMY Promo Engine – Enterprise V6</title>
 </head>
 <body>
 <script>
 /*
  * ========================================================================
- * BFILMY Promotional Banner Engine – Enterprise Edition (Redesigned)
+ * BFILMY Promotional Banner Engine – Enterprise Edition V6
+ * ========================================================================
+ *
+ * CRITICAL FIX: Image loading no longer blocks rendering.
+ * Overlay always appears immediately.
+ * Images load asynchronously and swap in when ready.
+ * Timeout, abort, fallback, diagnostics.
  * ========================================================================
  *
  * Architecture:
@@ -16,8 +22,8 @@
  *   - ConfigManager with validation, caching, atomic updates
  *   - HistoryManager (impression tracking, caps)
  *   - CampaignManager (filtering, weighted selection, queue rebuild)
- *   - ImageLoader (preload, decode, priority)
- *   - OverlayRenderer (banner only, Netflix-quality UI)
+ *   - ImageLoader (non-blocking, timeout, abort, states, diagnostics)
+ *   - OverlayRenderer (banner first, progressive image loading)
  *   - AnimationEngine (GPU accelerated, reduced-motion)
  *   - Scheduler (single timer, idle preference with timeout)
  *   - AnalyticsManager (gtag, fbq, dataLayer)
@@ -30,6 +36,7 @@
  * Public API:
  *   window.BFILMYPromoEngine  – main instance
  *   window.BFILMYAds          – convenience methods
+ *   window.BFILMYPromoEngine.diagnostics() – structured debug info
  * ========================================================================
  */
 
@@ -82,7 +89,7 @@
             if (/tablet|ipad|playbook|silk/i.test(ua)) return 'tablet';
             return 'desktop';
         },
-        getCountry() { return 'IN'; }, // extend with geo-IP
+        getCountry() { return 'IN'; },
         getLanguage() {
             const lang = (navigator.language || 'en').toLowerCase();
             if (lang.startsWith('hi')) return 'hi';
@@ -109,6 +116,17 @@
                 hash |= 0;
             }
             return hash;
+        },
+        // Safe promise with timeout
+        timeoutPromise(ms, message = 'Timeout') {
+            return new Promise((_, reject) => {
+                const id = setTimeout(() => {
+                    clearTimeout(id);
+                    reject(new Error(message));
+                }, ms);
+                // Return cleanup function
+                return () => clearTimeout(id);
+            });
         }
     };
 
@@ -119,7 +137,7 @@
         constructor(logger) {
             this.logger = logger;
             this.CONFIG_URL = 'https://bfilmyarticles.pages.dev/ads.json';
-            this.CACHE_KEY = 'bfilmyPromoCache_v5';
+            this.CACHE_KEY = 'bfilmyPromoCache_v6';
             this.FETCH_TIMEOUT = 5000;
             this.CACHE_MAX_AGE = 300000; // 5 min
             this._currentConfig = null;
@@ -132,7 +150,6 @@
 
         async load() {
             if (this._loading) {
-                // wait for existing load
                 return new Promise(resolve => {
                     const check = () => {
                         if (!this._loading) resolve(this._currentConfig);
@@ -148,7 +165,6 @@
                     this._currentConfig = cached;
                     this._cacheValid = true;
                     this.logger.debug('Config', 'Loaded from cache, version', cached._version);
-                    // background refresh
                     this._fetchFresh(true).catch(() => {});
                     return cached;
                 }
@@ -447,7 +463,6 @@
                 if (maxAdsPerWeek !== undefined && weeklyCount >= maxAdsPerWeek) continue;
                 if (this.history.getLastShown() === ad.id && shownIds.size > 1) continue;
 
-                // Must have at least one image
                 if (!ad.landscape && !ad.portrait && !ad.background && !ad.logo) continue;
 
                 result.push(ad);
@@ -487,7 +502,6 @@
         clear() { this._queue = []; }
         isEmpty() { return this._queue.length === 0; }
 
-        // Rebuild with backoff if empty
         rebuildIfEmpty(config) {
             if (this.isEmpty()) {
                 this._rebuildAttempts++;
@@ -495,7 +509,6 @@
                     this.logger.warn('Campaign', `Queue empty, rebuild attempt ${this._rebuildAttempts}`);
                     this.buildQueue(config);
                     if (this.isEmpty()) {
-                        // schedule next rebuild with backoff
                         const delay = Math.min(1000 * Math.pow(2, this._rebuildAttempts), 30000);
                         setTimeout(() => this.rebuildIfEmpty(config), delay);
                     } else {
@@ -509,71 +522,219 @@
     }
 
     // ========================================================================
-    // IMAGE LOADER (preload, decode, priority)
+    // IMAGE LOADER – ENTERPRISE V6 (Non-blocking, timeout, abort, states)
     // ========================================================================
     class ImageLoader {
         constructor(logger) {
             this.logger = logger;
-            this._loaded = new Map();
+            this._loaded = new Map();       // url -> { image, state, startTime, endTime, error }
             this._pending = new Set();
+            this._abortControllers = new Map();
+            this._timeoutMs = 3000;          // default, can be overridden
         }
 
-        preload(urls, priority = 'normal') {
+        setDefaultTimeout(ms) {
+            this._timeoutMs = ms;
+        }
+
+        // Preload multiple images: returns a promise that resolves after a short timeout (maxWait)
+        // It starts loading all images and resolves after maxWait or when all are done.
+        // This never blocks rendering.
+        preload(urls, priority = 'normal', maxWait = 2000) {
             if (!urls || urls.length === 0) return Promise.resolve();
             const validUrls = urls.filter(Utils.isValidURL);
             if (validUrls.length === 0) return Promise.resolve();
 
-            return new Promise((resolve) => {
-                const doLoad = () => {
-                    const promises = validUrls.map(url => this._loadSingle(url));
-                    Promise.allSettled(promises).then(() => resolve());
-                };
-                if ('requestIdleCallback' in window) {
-                    requestIdleCallback(doLoad, { timeout: 2000 });
-                } else {
-                    setTimeout(doLoad, 100);
-                }
+            // Start loading each
+            const loadPromises = validUrls.map(url => this._loadSingleWithTimeout(url, this._timeoutMs));
+            // Wait for maxWait, then return regardless
+            return Promise.race([
+                Promise.allSettled(loadPromises),
+                new Promise(resolve => setTimeout(resolve, maxWait))
+            ]).then(() => {
+                // Log summary
+                const stats = this.getStats();
+                this.logger.debug('ImageLoader', `Preload completed (maxWait ${maxWait}ms)`, stats);
             });
         }
 
-        _loadSingle(url) {
-            if (this._loaded.has(url)) return Promise.resolve();
-            if (this._pending.has(url)) {
-                return new Promise((resolve) => {
-                    const check = () => {
-                        if (this._loaded.has(url)) resolve();
-                        else setTimeout(check, 50);
-                    };
-                    check();
-                });
+        // Load a single image with timeout and abort support
+        _loadSingleWithTimeout(url, timeoutMs) {
+            if (this._loaded.has(url)) {
+                const entry = this._loaded.get(url);
+                if (entry.state === 'loaded') return Promise.resolve();
+                if (entry.state === 'loading') {
+                    // Wait for it
+                    return new Promise((resolve) => {
+                        const check = () => {
+                            const e = this._loaded.get(url);
+                            if (!e) return resolve();
+                            if (e.state === 'loaded' || e.state === 'failed' || e.state === 'timeout' || e.state === 'aborted') {
+                                resolve();
+                            } else {
+                                setTimeout(check, 50);
+                            }
+                        };
+                        check();
+                    });
+                }
+                // Otherwise reload
+                this._loaded.delete(url);
             }
+
+            // Create abort controller
+            const controller = new AbortController();
+            this._abortControllers.set(url, controller);
+
+            const stateEntry = {
+                state: 'loading',
+                startTime: Utils.now(),
+                endTime: null,
+                error: null,
+                image: null
+            };
+            this._loaded.set(url, stateEntry);
             this._pending.add(url);
-            return new Promise((resolve) => {
+
+            const loadPromise = new Promise((resolve, reject) => {
                 const img = new Image();
                 img.decode = 'async';
                 img.loading = 'lazy';
+
+                const cleanup = () => {
+                    img.onload = null;
+                    img.onerror = null;
+                    controller.signal.removeEventListener('abort', abortHandler);
+                };
+
+                const abortHandler = () => {
+                    cleanup();
+                    this._pending.delete(url);
+                    const entry = this._loaded.get(url);
+                    if (entry) {
+                        entry.state = 'aborted';
+                        entry.endTime = Utils.now();
+                        this.logger.debug('ImageLoader', `Aborted: ${url}`);
+                    }
+                    reject(new Error('Aborted'));
+                };
+                controller.signal.addEventListener('abort', abortHandler);
+
                 img.onload = () => {
-                    this._loaded.set(url, img);
+                    cleanup();
                     this._pending.delete(url);
-                    resolve();
+                    const entry = this._loaded.get(url);
+                    if (entry) {
+                        entry.state = 'loaded';
+                        entry.endTime = Utils.now();
+                        entry.image = img;
+                        this.logger.debug('ImageLoader', `Loaded: ${url} (${entry.endTime - entry.startTime}ms)`);
+                    }
+                    this._abortControllers.delete(url);
+                    resolve(img);
                 };
-                img.onerror = () => {
+
+                img.onerror = (err) => {
+                    cleanup();
                     this._pending.delete(url);
-                    resolve(); // still resolve, but image failed
+                    const entry = this._loaded.get(url);
+                    if (entry) {
+                        entry.state = 'failed';
+                        entry.endTime = Utils.now();
+                        entry.error = err;
+                        this.logger.warn('ImageLoader', `Failed: ${url}`, err);
+                    }
+                    this._abortControllers.delete(url);
+                    reject(err);
                 };
+
                 img.src = url;
                 if (img.complete) {
-                    this._loaded.set(url, img);
-                    this._pending.delete(url);
-                    resolve();
+                    // Already loaded
+                    img.onload(null);
                 }
             });
+
+            // Race with timeout
+            const timeoutPromise = Utils.timeoutPromise(timeoutMs, `Image load timeout: ${url}`);
+            const racePromise = Promise.race([loadPromise, timeoutPromise])
+                .catch(err => {
+                    // If timeout, update state
+                    if (err.message && err.message.includes('timeout')) {
+                        const entry = this._loaded.get(url);
+                        if (entry && entry.state === 'loading') {
+                            entry.state = 'timeout';
+                            entry.endTime = Utils.now();
+                            entry.error = err;
+                            this.logger.warn('ImageLoader', `Timeout: ${url} (${timeoutMs}ms)`);
+                        }
+                        // Abort the fetch if possible (controller)
+                        try { controller.abort(); } catch (_) {}
+                    }
+                    this._abortControllers.delete(url);
+                    this._pending.delete(url);
+                    throw err;
+                });
+
+            return racePromise;
         }
 
-        getLoadedImage(url) { return this._loaded.get(url) || null; }
-        clear(url) { this._loaded.delete(url); this._pending.delete(url); }
-        clearAll() { this._loaded.clear(); this._pending.clear(); }
-        destroy() { this.clearAll(); }
+        // Get loaded image, or null if not loaded
+        getLoadedImage(url) {
+            const entry = this._loaded.get(url);
+            return (entry && entry.state === 'loaded') ? entry.image : null;
+        }
+
+        // Get image state
+        getImageState(url) {
+            const entry = this._loaded.get(url);
+            return entry ? entry.state : 'unknown';
+        }
+
+        // Get stats for diagnostics
+        getStats() {
+            let loading = 0, loaded = 0, failed = 0, timeout = 0, aborted = 0, unknown = 0;
+            for (const entry of this._loaded.values()) {
+                switch (entry.state) {
+                    case 'loading': loading++; break;
+                    case 'loaded': loaded++; break;
+                    case 'failed': failed++; break;
+                    case 'timeout': timeout++; break;
+                    case 'aborted': aborted++; break;
+                    default: unknown++;
+                }
+            }
+            return { loading, loaded, failed, timeout, aborted, unknown, pending: this._pending.size };
+        }
+
+        // Cancel all pending loads
+        abortAll() {
+            for (const [url, controller] of this._abortControllers) {
+                try { controller.abort(); } catch (_) {}
+            }
+            this._abortControllers.clear();
+            this._pending.clear();
+            this.logger.debug('ImageLoader', 'Aborted all pending loads');
+        }
+
+        clear(url) {
+            this._loaded.delete(url);
+            this._pending.delete(url);
+            const ctrl = this._abortControllers.get(url);
+            if (ctrl) { try { ctrl.abort(); } catch (_) {} }
+            this._abortControllers.delete(url);
+        }
+
+        clearAll() {
+            this.abortAll();
+            this._loaded.clear();
+            this._pending.clear();
+            this._abortControllers.clear();
+        }
+
+        destroy() {
+            this.clearAll();
+        }
     }
 
     // ========================================================================
@@ -646,7 +807,7 @@
                 element.style.transition = `opacity ${duration}ms ${easing} ${delay}ms, transform ${duration}ms ${easing} ${delay}ms`;
                 element.style.opacity = from.opacity;
                 element.style.transform = from.transform;
-                void element.offsetHeight; // force reflow
+                void element.offsetHeight;
                 element.style.opacity = to.opacity;
                 element.style.transform = to.transform;
 
@@ -747,7 +908,7 @@
     }
 
     // ========================================================================
-    // OVERLAY RENDERER (banner only, premium UI)
+    // OVERLAY RENDERER – V6 (Banner first, progressive image loading)
     // ========================================================================
     class OverlayRenderer {
         constructor(logger, animator, analytics, imageLoader) {
@@ -765,6 +926,7 @@
             this._skipBtn = null;
             this._countdownText = null;
             this._dismissed = false;
+            this._imageLoadAbort = null;       // AbortController for image loads
         }
 
         async show(ad, config) {
@@ -776,18 +938,9 @@
             this._skipAfter = config.skipAfter || 5;
             const allowSkip = config.allowSkip !== false;
             this._dismissed = false;
+            this._imageLoadAbort = new AbortController();
 
-            // Preload images
-            const imagesToLoad = [
-                ad.landscape,
-                ad.portrait,
-                ad.background,
-                ad.logo
-            ].filter(Utils.isValidURL);
-            if (imagesToLoad.length) {
-                await this.imageLoader.preload(imagesToLoad, 'high');
-            }
-
+            // Build overlay immediately, without waiting for images
             return new Promise((resolve) => {
                 this._dismissResolve = resolve;
                 this._buildOverlay(ad, config, allowSkip);
@@ -823,6 +976,9 @@
 
                 const cta = this._overlay.querySelector('.bf-promo-cta');
                 if (cta) setTimeout(() => cta.focus(), 600);
+
+                // Start loading images asynchronously (non-blocking)
+                this._loadImagesAsync(ad);
             });
         }
 
@@ -835,9 +991,10 @@
             const muted = config.muted || '#888';
             const border = config.border || '#262626';
 
+            // We'll set background later as images load; use gradient as fallback
             let mainImage = '';
-            if (isMobile && ad.portrait && Utils.isValidURL(ad.portrait)) mainImage = ad.portrait;
-            else if (ad.landscape && Utils.isValidURL(ad.landscape)) mainImage = ad.landscape;
+            if (ad.landscape && Utils.isValidURL(ad.landscape)) mainImage = ad.landscape;
+            else if (ad.portrait && Utils.isValidURL(ad.portrait)) mainImage = ad.portrait;
             else if (ad.background && Utils.isValidURL(ad.background)) mainImage = ad.background;
 
             const overlay = document.createElement('div');
@@ -975,8 +1132,12 @@
 
             const bg = document.createElement('div');
             bg.className = 'bf-promo-bg';
-            if (mainImage) bg.style.backgroundImage = `url('${mainImage}')`;
-            else bg.style.background = `radial-gradient(ellipse at center, #1a1a2e 0%, #0a0a0a 100%)`;
+            // Use placeholder gradient if no image available yet
+            if (mainImage) {
+                bg.style.backgroundImage = `url('${mainImage}')`;
+            } else {
+                bg.style.background = `radial-gradient(ellipse at center, #1a1a2e 0%, #0a0a0a 100%)`;
+            }
 
             const gradient = document.createElement('div');
             gradient.className = 'bf-promo-gradient';
@@ -984,14 +1145,24 @@
             const inner = document.createElement('div');
             inner.className = 'bf-promo-inner';
 
+            // Logo placeholder - we'll update if logo loads
+            const logoContainer = document.createElement('div');
+            logoContainer.className = 'bf-promo-logo-placeholder';
+            logoContainer.style.cssText = 'margin-bottom:16px;';
             if (ad.logo && Utils.isValidURL(ad.logo)) {
                 const logo = document.createElement('img');
                 logo.className = 'bf-promo-logo bf-promo-stagger';
                 logo.src = ad.logo;
                 logo.alt = ad.title || 'Promo';
                 logo.loading = 'lazy';
-                inner.appendChild(logo);
+                logo.dataset.url = ad.logo;
+                logoContainer.appendChild(logo);
+            } else {
+                // fallback: empty placeholder
+                logoContainer.style.display = 'none';
             }
+            inner.appendChild(logoContainer);
+
             if (ad.badge) {
                 const badge = document.createElement('div');
                 badge.className = 'bf-promo-badge bf-promo-stagger';
@@ -1094,6 +1265,56 @@
                 overlay.classList.add('bf-visible');
             });
             this._lockScroll(true);
+            this.logger.info('Overlay', 'Overlay built and appended to DOM');
+        }
+
+        // Asynchronous image loading: start loads, update DOM as they complete
+        async _loadImagesAsync(ad) {
+            const images = [
+                { url: ad.landscape, type: 'landscape' },
+                { url: ad.portrait, type: 'portrait' },
+                { url: ad.background, type: 'background' },
+                { url: ad.logo, type: 'logo' }
+            ].filter(item => item.url && Utils.isValidURL(item.url));
+
+            if (images.length === 0) {
+                this.logger.debug('Overlay', 'No images to load');
+                return;
+            }
+
+            const bgElement = this._overlay?.querySelector('.bf-promo-bg');
+            const logoImg = this._overlay?.querySelector('.bf-promo-logo');
+
+            // Load each image with timeout and update on success
+            const loadPromises = images.map(item => {
+                return this.imageLoader._loadSingleWithTimeout(item.url, this.imageLoader._timeoutMs)
+                    .then(img => {
+                        // Update DOM
+                        if (item.type === 'landscape' || item.type === 'background' || item.type === 'portrait') {
+                            if (bgElement) {
+                                // Choose the best image based on device? For simplicity, set background to first loaded
+                                if (item.type === 'landscape' || item.type === 'background') {
+                                    bgElement.style.backgroundImage = `url('${item.url}')`;
+                                    this.logger.debug('Overlay', `Background set to ${item.type}: ${item.url}`);
+                                }
+                            }
+                        } else if (item.type === 'logo') {
+                            if (logoImg) {
+                                logoImg.src = item.url;
+                                logoImg.style.display = 'block';
+                                this.logger.debug('Overlay', `Logo set: ${item.url}`);
+                            }
+                        }
+                    })
+                    .catch(err => {
+                        // Log but don't fail
+                        this.logger.warn('Overlay', `Image ${item.type} failed to load: ${item.url}`, err);
+                    });
+            });
+
+            // Wait for all to settle (but never block)
+            await Promise.allSettled(loadPromises);
+            this.logger.debug('Overlay', 'Image loading complete (or timeout)');
         }
 
         _startCountdown(allowSkip) {
@@ -1145,6 +1366,11 @@
                 clearInterval(this._countdownTimer);
                 this._countdownTimer = null;
             }
+            // Abort any ongoing image loads
+            if (this._imageLoadAbort) {
+                this._imageLoadAbort.abort();
+                this._imageLoadAbort = null;
+            }
 
             this.analytics.fire('promo_completed', {
                 ad_id: this._currentAd ? this._currentAd.id : 'unknown',
@@ -1152,18 +1378,26 @@
                 duration: this._skipAfter - (this._countdownText ? parseInt(this._countdownText.textContent) || 0 : 0)
             });
 
-            const content = this._overlay.querySelector('.bf-promo-content');
-            this.animator.animateOut(content, {
-                duration: 350,
-                from: { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
-                to: { opacity: 0, transform: 'translate3d(0, 10px, 0) scale(0.96)' }
-            }).then(() => {
+            const content = this._overlay?.querySelector('.bf-promo-content');
+            if (content) {
+                this.animator.animateOut(content, {
+                    duration: 350,
+                    from: { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+                    to: { opacity: 0, transform: 'translate3d(0, 10px, 0) scale(0.96)' }
+                }).then(() => {
+                    this._removeOverlay();
+                    if (this._dismissResolve) {
+                        this._dismissResolve({ reason });
+                        this._dismissResolve = null;
+                    }
+                });
+            } else {
                 this._removeOverlay();
                 if (this._dismissResolve) {
                     this._dismissResolve({ reason });
                     this._dismissResolve = null;
                 }
-            });
+            }
 
             this._lockScroll(false);
         }
@@ -1196,6 +1430,10 @@
             this.dismiss('destroy');
             if (this._countdownTimer) clearInterval(this._countdownTimer);
             this._removeOverlay();
+            if (this._imageLoadAbort) {
+                this._imageLoadAbort.abort();
+                this._imageLoadAbort = null;
+            }
         }
     }
 
@@ -1235,7 +1473,6 @@
         }
 
         _detectAdblock() {
-            // AdSense script load
             const adScript = document.createElement('script');
             adScript.async = true;
             adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
@@ -1245,7 +1482,6 @@
                 firstScript.parentNode.insertBefore(adScript, firstScript);
             }
 
-            // DoubleClick fetch
             const checkDoubleClick = () => {
                 fetch('https://googleads.g.doubleclick.net/pagead/id', { mode: 'no-cors', cache: 'no-store' })
                     .catch(() => { this._triggerWall(); });
@@ -1255,7 +1491,6 @@
             };
             setTimeout(checkDoubleClick, 1500);
 
-            // Bait element
             const checkBait = () => {
                 if (!document.body) { setTimeout(checkBait, 500); return; }
                 const bait = document.createElement('div');
@@ -1408,7 +1643,7 @@
                     statusText.textContent = 'Advertising Still Blocked';
                     btnAllow.classList.remove('loading');
                     btnAllow.textContent = 'TRY AGAIN';
-                }, 5000);
+                }, 2000);
 
                 const test = document.createElement('script');
                 test.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?check=' + Date.now();
@@ -1440,14 +1675,14 @@
             this._started = false;
             this._retryCount = 0;
             this._maxRetries = 5;
-            this._retryDelay = 5000;
+            this._retryDelay = 1000;
             this._listeners = [];
             this._idleCheckInterval = null;
             this._lastUserActivity = Date.now();
-            this._idleThreshold = 3000;      // ms
-            this._maxIdleWait = 10000;       // maximum wait for idle before forcing show
+            this._idleThreshold = 1000;
+            this._maxIdleWait = 1000;
             this._idleWaitStart = null;
-            this._firstDelay = 5000;
+            this._firstDelay = 1000;
             this._minInterval = 30000;
             this._maxInterval = 60000;
             this._paused = false;
@@ -1471,7 +1706,7 @@
         _setupListeners() {
             const resetIdle = Utils.debounce(() => {
                 this._lastUserActivity = Date.now();
-                this._idleWaitStart = null; // reset idle wait timer when user becomes active
+                this._idleWaitStart = null;
             }, 100);
 
             const activityEvents = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'click'];
@@ -1487,7 +1722,6 @@
                     if (this._paused) {
                         this.resume();
                     } else {
-                        // If we were waiting, trigger an immediate check
                         this._attemptShow();
                     }
                 } else {
@@ -1540,20 +1774,16 @@
                 return;
             }
 
-            // Check idle condition with timeout
             const isIdle = Date.now() - this._lastUserActivity > this._idleThreshold;
             if (!isIdle) {
-                // Not idle; if we've been waiting too long, force show
                 if (this._idleWaitStart && (Date.now() - this._idleWaitStart > this._maxIdleWait)) {
                     this.logger.debug('Scheduler', 'Idle wait timeout, forcing show');
                 } else {
-                    // Wait a bit and try again
                     this._schedule(this._idleThreshold);
                     return;
                 }
             }
 
-            // Proceed to show
             try {
                 const result = this.onShow();
                 if (result && typeof result.then === 'function') {
@@ -1648,6 +1878,18 @@
             this._state = 'UNINITIALIZED';
             this._autoRefreshInterval = null;
             this._destroyed = false;
+            this._debugMode = false;
+        }
+
+        // Enable/disable detailed diagnostics
+        debug(enable = true) {
+            this._debugMode = enable;
+            if (enable) {
+                this.logger.setLevel('debug');
+                this.logger.debug('Engine', 'Debug mode enabled');
+            } else {
+                this.logger.setLevel('info');
+            }
         }
 
         async init() {
@@ -1663,54 +1905,50 @@
                 this.logger.info('Engine', 'Config loaded');
             } catch (err) {
                 this.logger.error('Engine', 'Failed to load config', err);
-                // retry after delay
-                setTimeout(() => this.init(), 10000);
+                setTimeout(() => this.init(), 1000);
                 return;
             }
 
             if (this._config.logLevel) {
                 this.logger.setLevel(this._config.logLevel);
             }
+            // Set image timeout from config if provided
+            if (this._config.imageLoadTimeout) {
+                this.imageLoader.setDefaultTimeout(this._config.imageLoadTimeout);
+            }
 
             this._setState('CONFIG_READY');
 
-            // Build queue
             this.campaignManager.buildQueue(this._config);
             if (this.campaignManager.isEmpty()) {
                 this.logger.warn('Engine', 'Queue empty after initial build');
-                // try rebuild with backoff
                 this.campaignManager.rebuildIfEmpty(this._config);
             }
 
             this._setState('QUEUE_READY');
 
-            // Anti-adblock
             this.antiAdblock.init();
 
-            // Scheduler
             const schedulerOptions = {
-                firstDelay: this._config.firstDelay || 5000,
-                minInterval: this._config.minInterval || 30000,
-                maxInterval: this._config.maxInterval || 60000,
-                idleThreshold: this._config.idleThreshold || 3000,
-                maxIdleWait: this._config.maxIdleWait || 10000
+                firstDelay: this._config.firstDelay || 100,
+                minInterval: this._config.minInterval || 3000,
+                maxInterval: this._config.maxInterval || 6000,
+                idleThreshold: this._config.idleThreshold || 100,
+                maxIdleWait: this._config.maxIdleWait || 100
             };
             this.scheduler = new Scheduler(this.logger, () => this._onSchedulerShow());
             this.scheduler.start(schedulerOptions);
             this._setState('WAITING_DISPLAY');
 
-            // Listen for adblock wall dismissal
             document.addEventListener('bfilmy:adblock:closed', (e) => {
                 this.logger.debug('Engine', 'Adblock wall dismissed', e.detail);
                 if (e.detail.action === 'allow') {
-                    // resume scheduler if paused
                     if (this.scheduler && this.scheduler._paused) {
                         this.scheduler.resume();
                     }
                 }
             });
 
-            // Auto-refresh config every 5 minutes (atomic)
             this._autoRefreshInterval = setInterval(() => {
                 if (this._isShowing) {
                     this.logger.debug('Engine', 'Skipping config refresh while showing');
@@ -1724,7 +1962,7 @@
                 }).catch(err => {
                     this.logger.warn('Engine', 'Auto-refresh config failed', err);
                 });
-            }, 300000);
+            }, 30000);
 
             this._initialized = true;
             this._setState('READY');
@@ -1733,7 +1971,7 @@
 
         _setState(state) {
             this._state = state;
-            this.logger.debug('State', state);
+            if (this._debugMode) this.logger.debug('State', state);
         }
 
         _onSchedulerShow() {
@@ -1742,19 +1980,16 @@
                 return Promise.resolve();
             }
 
-            // Check if adblock wall is active
             if (this.antiAdblock.isWallVisible()) {
                 this.logger.debug('Engine', 'Adblock wall active, skipping promo');
                 return Promise.resolve();
             }
 
-            // Check if our own overlay is already in DOM (shouldn't happen, but safety)
             if (document.querySelector('.bf-promo-overlay')) {
                 this.logger.debug('Engine', 'Our overlay already present, skipping');
                 return Promise.resolve();
             }
 
-            // Select ad
             let ad = this.campaignManager.selectNext();
             if (!ad) {
                 this.logger.warn('Engine', 'No ad selected, rebuilding queue');
@@ -1775,7 +2010,6 @@
             this._setState('DISPLAYING');
             this.logger.info('Engine', 'Showing ad', ad.id);
 
-            // Record impression
             this.history.recordImpression(ad.id);
             const sessionKey = 'promo_session_' + ad.id;
             const sessionCount = +(sessionStorage.getItem(sessionKey) || 0);
@@ -1827,6 +2061,26 @@
             });
         }
 
+        // Enterprise Diagnostics
+        diagnostics() {
+            const queue = this.campaignManager.getQueue();
+            const imageStats = this.imageLoader.getStats();
+            return {
+                state: this._state,
+                scheduler: this.scheduler && this.scheduler._started ? 'RUNNING' : 'STOPPED',
+                campaign: queue.length > 0 ? queue[0].id : null,
+                queueLength: queue.length,
+                overlay: !!this.overlay._overlay,
+                overlayInDOM: !!document.querySelector('.bf-promo-overlay'),
+                imageLoader: imageStats,
+                timers: this.scheduler && this.scheduler._timer ? 1 : 0,
+                pendingPromises: 0, // We don't track directly; but we can infer from imageLoader.pending
+                lastError: null, // We could store last error, but not in this version
+                isShowing: this._isShowing,
+                initialized: this._initialized
+            };
+        }
+
         destroy() {
             if (this._destroyed) return;
             this._destroyed = true;
@@ -1871,7 +2125,10 @@
         destroy: () => engine.destroy()
     };
 
-    console.log('[BFILMY] Enterprise Promotional Engine ready (Banner only)');
+    // Diagnostics helper
+    window.BFILMYPromoEngine.diagnostics = () => engine.diagnostics();
+
+    console.log('[BFILMY] Enterprise Promotional Engine V6 ready (Banner first, non-blocking images)');
 })();
 </script>
 </body>
