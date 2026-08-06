@@ -25,32 +25,32 @@
       "subtitle": "The Biggest A Rated Action Event",
       "text": "Only in cinemas August 14",
 
-      "button": "Book Tickets",
-      "buttonUrl": "https://bookmyshow.com/war2",
+      "button": "Mark Your Interest Now",
+      "buttonUrl": "https://in.bookmyshow.com/movies/hyderabad/toxic-a-fairy-tale-for-grown-ups/ET00378770",
 
       "landscape": "https://assets-in.bmscdn.com/discovery-catalog/events/et00378770-kvkanrulrq-landscape.jpg",
       "portrait": "https://in.bmscdn.com/events/moviecard/ET00378770.jpg",
       "logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT-AptUN0-Mo9ZA_uksKkfnWDOGq5yK7vn6O_7Bu0jRu6m2eOHBlPjZ47vu&s=10",
       "background": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQNNX7WshFPQt7eQ3zTKK21eMeuiH5xBST-OuDkgeko1VqWZPjcYIz6Z7q5&s=10",
 
-      "video": "",
-      "trailer": "",
+      "video": "https://www.youtube.com/watch?v=aF08WVSvCok",
+      "trailer": "https://www.youtube.com/watch?v=aF08WVSvCok",
 
       "color": "#d7263d",
       "badge": "Sponsored",
       "sponsor": "KVN",
 
       "start": "2026-08-06",
-      "end": "2026-08-20",
+      "end": "2026-08-26",
 
       "countries": ["IN"],
       "devices": ["mobile", "desktop"],
       "languages": ["en"],
 
       "frequency": 0.75,
-      "sessionCap": 1,
-      "dailyCap": 2,
-      "weeklyCap": 8
+      "sessionCap": 2,
+      "dailyCap": 5,
+      "weeklyCap": 20
     },
 
     {
