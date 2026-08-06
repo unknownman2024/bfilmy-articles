@@ -1,1558 +1,1307 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>BFILMY</title>
-    <style>
-        /* Base styles to match BFILMY theme */
-        :root {
-            --surface: #111;
-            --surface2: #171717;
-            --border: #262626;
-            --border2: #444;
-            --text: #fff;
-            --muted: #888;
-            --accent: #d7263d;
-            --heroTitleGradient: linear-gradient(90deg, #ffffff, #d1d5db, #6b7280);
-        }
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            background: #0a0a0a;
-            font-family: 'Inter', sans-serif;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #fff;
-        }
-        .sample-content {
-            text-align: center;
-            padding: 40px;
-            opacity: 0.3;
-            pointer-events: none;
-            user-select: none;
-        }
-        .sample-content h1 {
-            font-size: 48px;
-            font-weight: 900;
-            letter-spacing: -0.04em;
-            background: var(--heroTitleGradient);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .sample-content p {
-            color: #666;
-            margin-top: 12px;
-            font-size: 14px;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BFILMY</title>
+  <style>
+    /* Base styles – unchanged */
+    :root {
+      --surface: #111;
+      --surface2: #171717;
+      --border: #262626;
+      --border2: #444;
+      --text: #fff;
+      --muted: #888;
+      --accent: #d7263d;
+      --heroTitleGradient: linear-gradient(90deg, #ffffff, #d1d5db, #6b7280);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0a0a0a;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+    .sample-content {
+      text-align: center;
+      padding: 40px;
+      opacity: 0.3;
+      pointer-events: none;
+      user-select: none;
+    }
+    .sample-content h1 {
+      font-size: 48px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      background: var(--heroTitleGradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .sample-content p {
+      color: #666;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+  </style>
 </head>
 <body>
 
-    <!-- SAMPLE PAGE CONTENT (for demo) -->
-    <div class="sample-content">
-        <h1>BFILMY</h1>
-        <p>Box Office Intelligence &bull; Advance Booking &bull; Worldwide Collections</p>
-    </div>
+  <!-- SAMPLE PAGE CONTENT -->
+  <div class="sample-content">
+    <h1>BFILMY</h1>
+    <p>Box Office Intelligence &bull; Advance Booking &bull; Worldwide Collections</p>
+  </div>
 
-    <script>
-        // ========================================================================
-        // 1. ORIGINAL BFILMY ANTI-ADBLOCK SYSTEM (PRESERVED UNCHANGED)
-        // ========================================================================
-        (function() {
-            // Check if user has already chosen to continue without adblock (valid for 24h)
-function shouldShowWall() {
-    try {
-        const ignored = localStorage.getItem('bfilmy_adblock_ignored');
-        if (!ignored) return true;
-        const data = JSON.parse(ignored);
-        // Change 24 hours to 1 second (1000 ms)
-        if (Date.now() - data.timestamp > 1000) {
+  <script>
+    // ========================================================================
+    // 1. ANTI‑ADBLOCK ENGINE (preserved, but now events‑driven)
+    // ========================================================================
+    (function() {
+      'use strict';
+
+      // ----- helper: shouldShowWall (24h ignore) -----
+      function shouldShowWall() {
+        try {
+          const ignored = localStorage.getItem('bfilmy_adblock_ignored');
+          if (!ignored) return true;
+          const data = JSON.parse(ignored);
+          if (Date.now() - data.timestamp > 1000) { // 1 second for testing – revert to 86400000 in production
             localStorage.removeItem('bfilmy_adblock_ignored');
             return true;
+          }
+          return false;
+        } catch (e) { return true; }
+      }
+
+      // ----- build the wall -----
+      function showBFILMYBlock() {
+        if (!document.body) {
+          document.addEventListener("DOMContentLoaded", showBFILMYBlock, { once: true });
+          return;
         }
-        return false;
-    } catch (e) {
-        return true;
-    }
-}
-            function showBFILMYBlock() {
-                if (!document.body) {
-                    document.addEventListener("DOMContentLoaded", showBFILMYBlock, { once: true });
-                    return;
-                }
-                if (document.getElementById("bfilmy-adblock")) return;
+        if (document.getElementById("bfilmy-adblock")) return;
 
-                const style = document.createElement("style");
-                style.textContent = `
-            #bfilmy-adblock {
-              position:fixed; inset:0; z-index:2147483647; display:flex; align-items:center; justify-content:center;
-              padding:24px; background:rgba(0,0,0,.72); backdrop-filter:blur(8px);
-              animation:bfFade .18s ease; overflow-y:auto; -webkit-overflow-scrolling:touch;
-            }
-            #bfilmy-adblock::before { content:""; min-height:24px; display:block; }
-            .bf-panel { width:min(92vw,720px); margin:auto; }
-            @media(max-width:1000px) {
-              #bfilmy-adblock { align-items:flex-start; padding:20px 12px; }
-              .bf-panel { margin-top:20px; margin-bottom:20px; }
-            }
-            @keyframes bfFade { from { opacity:0; } to { opacity:1; } }
-            #bfilmy-adblock * { box-sizing:border-box; font-family:Inter,sans-serif; }
-            .bf-panel {
-              width:min(92vw,720px); background:var(--surface,#111);
-              border:1px solid var(--border,#262626); overflow:hidden;
-            }
-            .bf-top {
-              padding:18px 22px; border-bottom:1px solid var(--border,#262626);
-              display:flex; align-items:center; justify-content:space-between;
-            }
-            .bf-brand {
-              font-size:18px; font-weight:900; letter-spacing:-.04em; color:var(--text,#fff);
-            }
-            .bf-brand::before {
-              content:""; width:8px; height:8px; border-radius:999px; display:inline-block;
-              margin-right:10px; background:var(--accent,#d7263d); vertical-align:middle;
-            }
-            .bf-label {
-              font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase;
-              color:var(--muted,#888);
-            }
-            .bf-body { padding:28px; }
-            .bf-title {
-              font-size:34px; font-weight:900; line-height:.95; letter-spacing:-.05em;
-              background:var(--heroTitleGradient,linear-gradient(90deg,#ffffff,#d1d5db,#6b7280));
-              -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
-              margin-bottom:16px; max-width:520px;
-            }
-            .bf-copy {
-              font-size:14px; line-height:1.9; color:var(--muted,#999);
-              max-width:620px; margin-bottom:24px;
-            }
-            .bf-footer {
-              padding-top:18px; border-top:1px solid var(--border,#262626);
-              display:flex; flex-direction:column; gap:16px;
-            }
-            .bf-status-row {
-              display:flex; align-items:center; justify-content:space-between;
-              flex-wrap:wrap; gap:10px;
-            }
-            .bf-status {
-              display:flex; align-items:center; gap:10px;
-              font-size:11px; font-weight:800; letter-spacing:.14em;
-              text-transform:uppercase; color:var(--muted,#888);
-            }
-            .bf-dot {
-              width:8px; height:8px; border-radius:999px;
-              background:var(--accent,#d7263d); animation:bfPulse 1.5s infinite;
-            }
-            @keyframes bfPulse {
-              0% { opacity:.35; } 50% { opacity:1; } 100% { opacity:.35; }
-            }
-            .bf-actions {
-              display:flex; flex-wrap:wrap; gap:12px; justify-content:flex-end;
-            }
-            .bf-btn {
-              height:42px; padding:0 20px; font-size:11px; font-weight:800;
-              letter-spacing:.12em; text-transform:uppercase; cursor:pointer;
-              border-radius:4px; transition:.15s ease; border:1px solid transparent;
-              background:var(--surface2,#171717); color:var(--text,#fff);
-              border-color:var(--border2,#444);
-            }
-            .bf-btn:hover { border-color:var(--accent,#d7263d); box-shadow:0 0 0 1px var(--accent,#d7263d); }
-            .bf-btn.primary { background:var(--accent,#d7263d); border-color:var(--accent,#d7263d); color:#fff; }
-            .bf-btn.primary:hover { background:#b01e30; border-color:#b01e30; box-shadow:none; }
-            .bf-btn.secondary { background:transparent; border-color:var(--border2,#444); color:var(--text,#fff); }
-            .bf-btn.secondary:hover { border-color:var(--text,#fff); box-shadow:none; }
-            .bf-btn.loading { opacity:.7; pointer-events:none; }
-            .bf-note {
-              font-size:12px; color:var(--muted,#888); flex:1; min-width:120px;
-            }
-            @media(max-width:700px) {
-              .bf-title { font-size:26px; }
-              .bf-body { padding:20px; }
-              .bf-actions { justify-content:stretch; }
-              .bf-actions .bf-btn { flex:1; }
-            }
-          `;
-                document.head.appendChild(style);
+        // Inject wall styles (unchanged)
+        const style = document.createElement("style");
+        style.textContent = `
+          #bfilmy-adblock { position:fixed; inset:0; z-index:2147483647; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(0,0,0,.72); backdrop-filter:blur(8px); animation:bfFade .18s ease; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+          #bfilmy-adblock::before { content:""; min-height:24px; display:block; }
+          .bf-panel { width:min(92vw,720px); margin:auto; }
+          @media(max-width:1000px) { #bfilmy-adblock { align-items:flex-start; padding:20px 12px; } .bf-panel { margin-top:20px; margin-bottom:20px; } }
+          @keyframes bfFade { from { opacity:0; } to { opacity:1; } }
+          #bfilmy-adblock * { box-sizing:border-box; font-family:Inter,sans-serif; }
+          .bf-panel { width:min(92vw,720px); background:var(--surface,#111); border:1px solid var(--border,#262626); overflow:hidden; }
+          .bf-top { padding:18px 22px; border-bottom:1px solid var(--border,#262626); display:flex; align-items:center; justify-content:space-between; }
+          .bf-brand { font-size:18px; font-weight:900; letter-spacing:-.04em; color:var(--text,#fff); }
+          .bf-brand::before { content:""; width:8px; height:8px; border-radius:999px; display:inline-block; margin-right:10px; background:var(--accent,#d7263d); vertical-align:middle; }
+          .bf-label { font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--muted,#888); }
+          .bf-body { padding:28px; }
+          .bf-title { font-size:34px; font-weight:900; line-height:.95; letter-spacing:-.05em; background:var(--heroTitleGradient,linear-gradient(90deg,#ffffff,#d1d5db,#6b7280)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:16px; max-width:520px; }
+          .bf-copy { font-size:14px; line-height:1.9; color:var(--muted,#999); max-width:620px; margin-bottom:24px; }
+          .bf-footer { padding-top:18px; border-top:1px solid var(--border,#262626); display:flex; flex-direction:column; gap:16px; }
+          .bf-status-row { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+          .bf-status { display:flex; align-items:center; gap:10px; font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--muted,#888); }
+          .bf-dot { width:8px; height:8px; border-radius:999px; background:var(--accent,#d7263d); animation:bfPulse 1.5s infinite; }
+          @keyframes bfPulse { 0% { opacity:.35; } 50% { opacity:1; } 100% { opacity:.35; } }
+          .bf-actions { display:flex; flex-wrap:wrap; gap:12px; justify-content:flex-end; }
+          .bf-btn { height:42px; padding:0 20px; font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; cursor:pointer; border-radius:4px; transition:.15s ease; border:1px solid transparent; background:var(--surface2,#171717); color:var(--text,#fff); border-color:var(--border2,#444); }
+          .bf-btn:hover { border-color:var(--accent,#d7263d); box-shadow:0 0 0 1px var(--accent,#d7263d); }
+          .bf-btn.primary { background:var(--accent,#d7263d); border-color:var(--accent,#d7263d); color:#fff; }
+          .bf-btn.primary:hover { background:#b01e30; border-color:#b01e30; box-shadow:none; }
+          .bf-btn.secondary { background:transparent; border-color:var(--border2,#444); color:var(--text,#fff); }
+          .bf-btn.secondary:hover { border-color:var(--text,#fff); box-shadow:none; }
+          .bf-btn.loading { opacity:.7; pointer-events:none; }
+          .bf-note { font-size:12px; color:var(--muted,#888); flex:1; min-width:120px; }
+          @media(max-width:700px) { .bf-title { font-size:26px; } .bf-body { padding:20px; } .bf-actions { justify-content:stretch; } .bf-actions .bf-btn { flex:1; } }
+        `;
+        document.head.appendChild(style);
 
-                const wall = document.createElement("div");
-                wall.id = "bfilmy-adblock";
-                wall.innerHTML = `
-            <div class="bf-panel">
-              <div class="bf-top">
-                <div class="bf-brand"> BFILMY </div>
-                <div class="bf-label"> Advertising Required </div>
+        const wall = document.createElement("div");
+        wall.id = "bfilmy-adblock";
+        wall.innerHTML = `
+          <div class="bf-panel">
+            <div class="bf-top">
+              <div class="bf-brand"> BFILMY </div>
+              <div class="bf-label"> Advertising Required </div>
+            </div>
+            <div class="bf-body">
+              <div class="bf-title"> BFILMY Requires AD Support </div>
+              <div class="bf-copy">
+                BFILMY delivers real-time box office intelligence, advance booking insights,
+                worldwide collection tracking and industry coverage — freely accessible to
+                millions of movie enthusiasts every day. ❤️ Advertising support helps us
+                keep these services fast, accurate and available at no cost.
+                Please allow ads on BFILMY to continue.
               </div>
-              <div class="bf-body">
-                <div class="bf-title"> BFILMY Requires AD Support </div>
-                <div class="bf-copy">
-                  BFILMY delivers real-time box office intelligence, advance booking insights,
-                  worldwide collection tracking and industry coverage — freely accessible to
-                  millions of movie enthusiasts every day. ❤️ Advertising support helps us
-                  keep these services fast, accurate and available at no cost.
-                  Please allow ads on BFILMY to continue.
+              <div class="bf-footer">
+                <div class="bf-status-row">
+                  <div class="bf-status" id="bf-status">
+                    <div class="bf-dot"></div>
+                    <span id="bf-status-text"> Advertising Blocked </span>
+                  </div>
+                  <div class="bf-note">After allowing ads, click the button below to verify.</div>
                 </div>
-                <div class="bf-footer">
-                  <div class="bf-status-row">
-                    <div class="bf-status" id="bf-status">
-                      <div class="bf-dot"></div>
-                      <span id="bf-status-text"> Advertising Blocked </span>
-                    </div>
-                    <div class="bf-note">After allowing ads, click the button below to verify.</div>
-                  </div>
-                  <div class="bf-actions">
-                    <button class="bf-btn secondary" id="bf-skip">Continue Anyway</button>
-                    <button class="bf-btn primary" id="bf-check">Allow Ads &amp; Continue</button>
-                  </div>
+                <div class="bf-actions">
+                  <button class="bf-btn secondary" id="bf-skip">Continue Anyway</button>
+                  <button class="bf-btn primary" id="bf-check">Allow Ads &amp; Continue</button>
                 </div>
               </div>
             </div>
-          `;
-                document.body.appendChild(wall);
-                wall.style.overflowY = "auto";
-                wall.style.webkitOverflowScrolling = "touch";
+          </div>
+        `;
+        document.body.appendChild(wall);
+        wall.style.overflowY = "auto";
+        wall.style.webkitOverflowScrolling = "touch";
 
-                const btnAllow = document.getElementById("bf-check");
-                const btnSkip = document.getElementById("bf-skip");
-                const statusText = document.getElementById("bf-status-text");
+        const btnAllow = document.getElementById("bf-check");
+        const btnSkip = document.getElementById("bf-skip");
+        const statusText = document.getElementById("bf-status-text");
 
-                // ================================================================
-                // MODIFIED: "Continue Anyway" — now triggers promo engine after wall removal
-                // ================================================================
-                btnSkip.addEventListener("click", function() {
-                    try {
-                        localStorage.setItem('bfilmy_adblock_ignored', JSON.stringify({ timestamp: Date
-                            .now() }));
-                    } catch (e) {}
-                    wall.remove();
-                    // ▶ NEW: trigger promotional engine after wall is dismissed
-                    if (typeof BFILMYPromoEngine !== 'undefined' && BFILMYPromoEngine) {
-                        BFILMYPromoEngine.show({ trigger: 'skip' });
-                    }
-                });
+        // ----- "Continue Anyway" – fire event, then remove wall -----
+        btnSkip.addEventListener("click", function() {
+          try {
+            localStorage.setItem('bfilmy_adblock_ignored', JSON.stringify({ timestamp: Date.now() }));
+          } catch (e) {}
+          wall.remove();
+          // 🔔 FIRE EVENT (promo engine listens)
+          document.dispatchEvent(new CustomEvent('bfilmy:adblock:closed', { detail: { action: 'skip' } }));
+        });
 
-                // ================================================================
-                // MODIFIED: "Allow Ads & Continue" — show promo before reload
-                // ================================================================
-                btnAllow.addEventListener("click", function() {
-                    btnAllow.classList.add("loading");
-                    btnAllow.textContent = "VERIFYING...";
-                    statusText.textContent = "Checking advertising access...";
+        // ----- "Allow Ads" – verification logic, then fire event -----
+        btnAllow.addEventListener("click", function() {
+          btnAllow.classList.add("loading");
+          btnAllow.textContent = "VERIFYING...";
+          statusText.textContent = "Checking advertising access...";
 
-                    let adsenseOk = false;
-                    let doubleClickOk = false;
-                    let finished = false;
+          let adsenseOk = false;
+          let doubleClickOk = false;
+          let finished = false;
 
-                    function finishCheck() {
-                        if (finished) return;
-                        if (adsenseOk && doubleClickOk) {
-                            finished = true;
-                            statusText.textContent = "Thank you! Access granted. Reloading...";
-                            btnAllow.textContent = "✔ ACCESS GRANTED";
-                            btnAllow.classList.remove("loading");
-                            // ▶ MODIFIED: show promo before reload
-                            if (typeof BFILMYPromoEngine !== 'undefined' && BFILMYPromoEngine) {
-                                BFILMYPromoEngine.show({
-                                    trigger: 'allow',
-                                    onComplete: function() {
-                                        location.reload();
-                                    }
-                                });
-                            } else {
-                                // fallback: reload after 1.2s
-                                setTimeout(function() {
-                                    location.reload();
-                                }, 1200);
-                            }
-                        }
-                    }
-
-                    // Timeout fallback
-                    setTimeout(function() {
-                        if (finished) return;
-                        statusText.textContent = "Advertising Still Blocked";
-                        btnAllow.classList.remove("loading");
-                        btnAllow.textContent = "TRY AGAIN";
-                    }, 5000);
-
-                    // AdSense check
-                    const test = document.createElement("script");
-                    test.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?check=" + Date
-                    .now();
-                    test.onload = function() {
-                        adsenseOk = true;
-                        if (adsenseOk && doubleClickOk) finishCheck();
-                    };
-                    test.onerror = function() {
-                        finishCheck();
-                    };
-                    document.head.appendChild(test);
-
-                    // DoubleClick check
-                    const img = new Image();
-                    img.onload = function() {
-                        doubleClickOk = true;
-                        if (adsenseOk && doubleClickOk) finishCheck();
-                    };
-                    img.onerror = function() {
-                        finishCheck();
-                    };
-                    img.src = "https://googleads.g.doubleclick.net/pagead/viewthroughconversion/1/?rand=" + Date
-                        .now();
-                });
+          function finishCheck() {
+            if (finished) return;
+            if (adsenseOk && doubleClickOk) {
+              finished = true;
+              statusText.textContent = "Thank you! Access granted. Reloading...";
+              btnAllow.textContent = "✔ ACCESS GRANTED";
+              btnAllow.classList.remove("loading");
+              // Remove wall and fire event (promo engine may show after)
+              wall.remove();
+              document.dispatchEvent(new CustomEvent('bfilmy:adblock:closed', { detail: { action: 'allow' } }));
+              // Reload after short delay (to let promo engine possibly show)
+              setTimeout(function() { location.reload(); }, 1500);
             }
-
-            var adblockDetected = false;
-
-            function triggerAdblock() {
-                if (adblockDetected) return;
-                if (!shouldShowWall()) return;
-                adblockDetected = true;
-                window.adblock = true;
-                showBFILMYBlock();
-            }
-
-            // Detection: AdSense script load failure
-            var adScript = document.createElement("script");
-            adScript.async = true;
-            adScript.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js";
-            adScript.onerror = function() { triggerAdblock(); };
-            var firstScript = document.getElementsByTagName("script")[0];
-            firstScript.parentNode.insertBefore(adScript, firstScript);
-
-            // Detection: DoubleClick fetch
-            function checkDoubleClick() {
-                fetch("https://googleads.g.doubleclick.net/pagead/id", { mode: "no-cors", cache: "no-store" })
-                    .catch(function() { triggerAdblock(); });
-                const img = new Image();
-                img.onerror = function() { triggerAdblock(); };
-                img.src = "https://googleads.g.doubleclick.net/pagead/viewthroughconversion/1/?rand=" + Date.now();
-            }
-
-            // Detection: bait element
-            function checkBait() {
-                if (!document.body) { setTimeout(checkBait, 500); return; }
-                const bait = document.createElement("div");
-                bait.className = "ads ad adsbox ad-banner ad-unit adsense";
-                bait.style.cssText = "position:absolute;left:-9999px;top:-9999px;width:100px;height:100px;";
-                document.body.appendChild(bait);
-                setTimeout(function() {
-                    const blocked = getComputedStyle(bait).display === "none" || bait.offsetWidth === 0 ||
-                        bait.offsetHeight === 0;
-                    bait.remove();
-                    if (blocked) triggerAdblock();
-                }, 500);
-            }
-
-            setTimeout(checkDoubleClick, 1500);
-            setTimeout(checkBait, 2000);
-        })();
-
-
-        // ========================================================================
-        // 2. BFILMY PROMOTIONAL ENGINE (ENTERPRISE-GRADE)
-        // ========================================================================
-        (function() {
-            'use strict';
-
-            // --------------------------------------------------------------------
-            // 2.1 CONFIGURATION & CONSTANTS
-            // --------------------------------------------------------------------
-            const CONFIG_URL = 'https://bfilmyarticles.pages.dev/ads.json';
-            const STORAGE_KEY = 'bfilmyPromoHistory';
-            const CACHE_KEY = 'bfilmyPromoCache';
-            const DEFAULT_SKIP = 4;
-            const DEFAULT_MAX_SESSION = 2;
-            const FETCH_TIMEOUT = 3000;
-            const CACHE_MAX_AGE = 300000; // 5 minutes
-
-            // --------------------------------------------------------------------
-            // 2.2 UTILITY HELPERS
-            // --------------------------------------------------------------------
-            function isInViewport(el) {
-                if (!el) return false;
-                const rect = el.getBoundingClientRect();
-                return rect.top < window.innerHeight && rect.bottom > 0 &&
-                    rect.left < window.innerWidth && rect.right > 0;
-            }
-
-            function debounce(fn, ms) {
-                let timer;
-                return function(...args) {
-                    clearTimeout(timer);
-                    timer = setTimeout(() => fn.apply(this, args), ms);
-                };
-            }
-
-            function safeParseJSON(str, fallback) {
-                try { return JSON.parse(str); } catch (_) { return fallback; }
-            }
-
-            function sanitizeText(str) {
-                if (!str) return '';
-                const div = document.createElement('div');
-                div.textContent = str;
-                return div.innerHTML;
-            }
-
-            function isValidURL(url) {
-                if (!url || typeof url !== 'string') return false;
-                try {
-                    const u = new URL(url);
-                    return u.protocol === 'http:' || u.protocol === 'https:';
-                } catch (_) { return false; }
-            }
-
-            function getDeviceType() {
-                const ua = navigator.userAgent;
-                if (/mobile|android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(ua)) return 'mobile';
-                if (/tablet|ipad|playbook|silk/i.test(ua)) return 'tablet';
-                return 'desktop';
-            }
-
-            function getCountry() {
-                // In production this would come from a geo-IP service
-                // For now we default to 'IN' (India) as a reasonable fallback
-                return 'IN';
-            }
-
-            function getLanguage() {
-                return (navigator.language || 'en').split('-')[0] || 'en';
-            }
-
-            function now() { return Date.now(); }
-
-            function randomBetween(min, max) { return Math.random() * (max - min) + min; }
-
-            // --------------------------------------------------------------------
-            // 2.3 SESSION & HISTORY MANAGEMENT
-            // --------------------------------------------------------------------
-            function loadHistory() {
-                try {
-                    const raw = localStorage.getItem(STORAGE_KEY);
-                    if (!raw) return { shown: [], dailyCount: 0, sessionCount: 0, lastShown: null, lastDismiss: 0 };
-                    const data = safeParseJSON(raw, { shown: [], dailyCount: 0, sessionCount: 0, lastShown: null,
-                        lastDismiss: 0 });
-                    // Reset daily count if new day
-                    const lastDate = data._date || 0;
-                    const today = new Date().toDateString();
-                    if (lastDate !== today) {
-                        data.dailyCount = 0;
-                        data._date = today;
-                    }
-                    return data;
-                } catch (_) {
-                    return { shown: [], dailyCount: 0, sessionCount: 0, lastShown: null, lastDismiss: 0 };
-                }
-            }
-
-            function saveHistory(history) {
-                try {
-                    history._date = new Date().toDateString();
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
-                } catch (_) { /* ignore */ }
-            }
-
-            function recordAdShown(adId) {
-                const history = loadHistory();
-                history.shown.push({ id: adId, ts: now() });
-                history.sessionCount += 1;
-                history.dailyCount += 1;
-                history.lastShown = adId;
-                history.lastDismiss = now();
-                // Trim old entries (keep last 50)
-                if (history.shown.length > 50) {
-                    history.shown = history.shown.slice(-50);
-                }
-                saveHistory(history);
-                return history;
-            }
-
-            function getSessionCount() {
-                const h = loadHistory();
-                return h.sessionCount || 0;
-            }
-
-            function getDailyCount() {
-                const h = loadHistory();
-                return h.dailyCount || 0;
-            }
-
-            // --------------------------------------------------------------------
-            // 2.4 CACHE MANAGEMENT
-            // --------------------------------------------------------------------
-            function getCachedConfig() {
-                try {
-                    const raw = localStorage.getItem(CACHE_KEY);
-                    if (!raw) return null;
-                    const data = safeParseJSON(raw, null);
-                    if (!data || !data._ts) return null;
-                    if (now() - data._ts > CACHE_MAX_AGE) {
-                        localStorage.removeItem(CACHE_KEY);
-                        return null;
-                    }
-                    return data.config;
-                } catch (_) { return null; }
-            }
-
-            function setCachedConfig(config) {
-                try {
-                    localStorage.setItem(CACHE_KEY, JSON.stringify({ config, _ts: now() }));
-                } catch (_) { /* ignore */ }
-            }
-
-            // --------------------------------------------------------------------
-            // 2.5 AD FILTERING
-            // --------------------------------------------------------------------
-            function filterAds(ads, context) {
-                if (!Array.isArray(ads) || ads.length === 0) return [];
-                const nowTs = now();
-                const device = context.device || getDeviceType();
-                const country = context.country || getCountry();
-                const lang = context.language || getLanguage();
-                const sessionCount = context.sessionCount || getSessionCount();
-                const dailyCount = context.dailyCount || getDailyCount();
-                const history = context.history || loadHistory();
-                const shownIds = new Set(history.shown.map(s => s.id));
-
-                return ads.filter(ad => {
-                    // Basic enabled check
-                    if (ad.enabled === false) return false;
-
-                    // Date range
-                    if (ad.start) {
-                        const start = new Date(ad.start).getTime();
-                        if (isNaN(start) || nowTs < start) return false;
-                    }
-                    if (ad.end) {
-                        const end = new Date(ad.end).getTime();
-                        if (isNaN(end) || nowTs > end) return false;
-                    }
-
-                    // Country filter
-                    if (ad.countries && Array.isArray(ad.countries) && ad.countries.length > 0) {
-                        if (!ad.countries.includes(country)) return false;
-                    }
-
-                    // Device filter
-                    if (ad.devices && Array.isArray(ad.devices) && ad.devices.length > 0) {
-                        if (!ad.devices.includes(device)) return false;
-                    }
-
-                    // Language filter
-                    if (ad.languages && Array.isArray(ad.languages) && ad.languages.length > 0) {
-                        if (!ad.languages.includes(lang)) return false;
-                    }
-
-                    // Frequency capping
-                    if (ad.frequency && typeof ad.frequency === 'number') {
-                        // Check how many times this ad has been shown recently
-                        const recentShows = history.shown.filter(s => s.id === ad.id);
-                        if (recentShows.length >= ad.frequency) return false;
-                    }
-
-                    // Session cap (global)
-                    if (context.maxAdsPerSession !== undefined) {
-                        if (sessionCount >= context.maxAdsPerSession) return false;
-                    }
-
-                    // Daily cap (global)
-                    if (context.maxAdsPerDay !== undefined) {
-                        if (dailyCount >= context.maxAdsPerDay) return false;
-                    }
-
-                    // Don't show the same ad twice in a row (if possible)
-                    if (history.lastShown === ad.id && shownIds.size > 0) {
-                        // We'll allow it if it's the only ad available
-                        // but prefer not to show it immediately again
-                        const otherAds = ads.filter(a => a.id !== ad.id && a.enabled !== false);
-                        if (otherAds.length > 0) return false;
-                    }
-
-                    // Check that at least one image URL is valid
-                    const hasImage = ad.landscape || ad.portrait || ad.background || ad.logo;
-                    if (!hasImage) return false;
-
-                    return true;
-                });
-            }
-
-            // --------------------------------------------------------------------
-            // 2.6 WEIGHTED RANDOM SELECTION
-            // --------------------------------------------------------------------
-            function weightedRandomSelect(ads) {
-                if (!ads || ads.length === 0) return null;
-                if (ads.length === 1) return ads[0];
-
-                // Calculate weights based on priority, weight, and a random factor
-                const items = ads.map(ad => {
-                    let w = 1;
-                    if (ad.priority !== undefined && typeof ad.priority === 'number') {
-                        w = w * (ad.priority / 50);
-                    }
-                    if (ad.weight !== undefined && typeof ad.weight === 'number') {
-                        w = w * ad.weight;
-                    }
-                    // Add small random jitter for fairness
-                    w = w * (0.8 + Math.random() * 0.4);
-                    return { ad, weight: Math.max(0.1, w) };
-                });
-
-                // If all weights are zero, fallback to uniform
-                const totalWeight = items.reduce((sum, i) => sum + i.weight, 0);
-                if (totalWeight <= 0) {
-                    return ads[Math.floor(Math.random() * ads.length)];
-                }
-
-                let rand = Math.random() * totalWeight;
-                for (const item of items) {
-                    rand -= item.weight;
-                    if (rand <= 0) {
-                        return item.ad;
-                    }
-                }
-                return items[items.length - 1].ad;
-            }
-
-            // --------------------------------------------------------------------
-            // 2.7 ANALYTICS ENGINE
-            // --------------------------------------------------------------------
-            function fireAnalyticsEvent(eventName, data) {
-                try {
-                    // GA4 (gtag)
-                    if (typeof gtag === 'function') {
-                        gtag('event', eventName, data || {});
-                    }
-                    // Google Tag Manager (dataLayer)
-                    if (typeof dataLayer !== 'undefined' && Array.isArray(dataLayer)) {
-                        dataLayer.push({
-                            event: eventName,
-                            ...(data || {})
-                        });
-                    }
-                    // Facebook Pixel
-                    if (typeof fbq === 'function') {
-                        fbq('track', eventName, data || {});
-                    }
-                    // Custom console for debugging (safe, no-op in production)
-                    if (window._bfilmy_debug) {
-                        console.log('[BFILMY Promo]', eventName, data);
-                    }
-                } catch (_) { /* silently ignore analytics errors */ }
-            }
-
-            // --------------------------------------------------------------------
-            // 2.8 PROMO ENGINE CORE
-            // --------------------------------------------------------------------
-            const BFILMYPromoEngine = {
-
-                // ---- State ----
-                config: null,
-                currentAd: null,
-                isShowing: false,
-                isPreloading: false,
-                preloadedImages: {},
-                abortController: null,
-                _promoElement: null,
-                _countdownTimer: null,
-                _countdownValue: 0,
-                _resolvePromise: null,
-                _onCompleteCallback: null,
-                _isDismissed: false,
-
-                // ---- Public API ----
-
-                /**
-                 * Show a promotional overlay.
-                 * @param {Object} options - { trigger: 'skip'|'allow', onComplete: function, force: boolean }
-                 */
-                show: function(options) {
-                    options = options || {};
-                    if (this.isShowing) return;
-                    if (options.force !== true) {
-                        // Check session cap
-                        const sessionCount = getSessionCount();
-                        const maxSession = this.config ? (this.config.maxAdsPerSession || DEFAULT_MAX_SESSION) :
-                            DEFAULT_MAX_SESSION;
-                        if (sessionCount >= maxSession) {
-                            this._complete(null);
-                            return;
-                        }
-                    }
-
-                    this.isShowing = true;
-                    this._isDismissed = false;
-                    this._onCompleteCallback = options.onComplete || null;
-                    this._resolvePromise = null;
-
-                    // Load config if not already loaded
-                    if (!this.config) {
-                        this._loadConfig().then(() => {
-                            this._prepareAndShow(options);
-                        }).catch(() => {
-                            // Config load failed — silently continue
-                            this.isShowing = false;
-                            this._complete(null);
-                        });
-                    } else {
-                        this._prepareAndShow(options);
-                    }
-                },
-
-                /**
-                 * Preload the promo data in the background.
-                 * Called while the anti-adblock wall is visible.
-                 */
-                preload: function() {
-                    if (this.isPreloading) return;
-                    this.isPreloading = true;
-                    this._loadConfig().then(() => {
-                        this._selectAd().then(ad => {
-                            if (ad) {
-                                this.currentAd = ad;
-                                this._preloadAdImages(ad);
-                            }
-                        }).finally(() => {
-                            this.isPreloading = false;
-                        });
-                    }).catch(() => {
-                        this.isPreloading = false;
-                    });
-                },
-
-                // ---- Internal ----
-
-                _loadConfig: function() {
-                    return new Promise((resolve, reject) => {
-                        // Check cache first
-                        const cached = getCachedConfig();
-                        if (cached) {
-                            this.config = cached;
-                            resolve();
-                            return;
-                        }
-
-                        const controller = new AbortController();
-                        this.abortController = controller;
-
-                        const timeoutId = setTimeout(() => {
-                            controller.abort();
-                            reject(new Error('Fetch timeout'));
-                        }, FETCH_TIMEOUT);
-
-                        fetch(CONFIG_URL, {
-                            signal: controller.signal,
-                            cache: 'default',
-                            headers: { 'Cache-Control': 'max-age=300, stale-while-revalidate' }
-                        }).then(res => {
-                            clearTimeout(timeoutId);
-                            if (!res.ok) throw new Error('HTTP ' + res.status);
-                            return res.json();
-                        }).then(data => {
-                            this.config = data;
-                            setCachedConfig(data);
-                            resolve();
-                        }).catch(err => {
-                            clearTimeout(timeoutId);
-                            // If fetch fails, try one more time from cache (stale)
-                            const stale = localStorage.getItem(CACHE_KEY);
-                            if (stale) {
-                                try {
-                                    const parsed = JSON.parse(stale);
-                                    if (parsed && parsed.config) {
-                                        this.config = parsed.config;
-                                        resolve();
-                                        return;
-                                    }
-                                } catch (_) {}
-                            }
-                            reject(err);
-                        });
-                    });
-                },
-
-                _prepareAndShow: function(options) {
-                    if (!this.config || this.config.enabled === false) {
-                        this.isShowing = false;
-                        this._complete(null);
-                        return;
-                    }
-
-                    // If we already have a preloaded ad, use it
-                    if (this.currentAd) {
-                        this._displayAd(this.currentAd, options);
-                        return;
-                    }
-
-                    this._selectAd().then(ad => {
-                        if (!ad) {
-                            this.isShowing = false;
-                            this._complete(null);
-                            return;
-                        }
-                        this.currentAd = ad;
-                        this._displayAd(ad, options);
-                    }).catch(() => {
-                        this.isShowing = false;
-                        this._complete(null);
-                    });
-                },
-
-                _selectAd: function() {
-                    return new Promise((resolve) => {
-                        if (!this.config || !this.config.ads || this.config.ads.length === 0) {
-                            resolve(null);
-                            return;
-                        }
-
-                        const context = {
-                            device: getDeviceType(),
-                            country: getCountry(),
-                            language: getLanguage(),
-                            sessionCount: getSessionCount(),
-                            dailyCount: getDailyCount(),
-                            history: loadHistory(),
-                            maxAdsPerSession: this.config.maxAdsPerSession || DEFAULT_MAX_SESSION,
-                            maxAdsPerDay: this.config.maxAdsPerDay || 0
-                        };
-
-                        const filtered = filterAds(this.config.ads, context);
-
-                        if (filtered.length === 0) {
-                            resolve(null);
-                            return;
-                        }
-
-                        // Randomize if configured
-                        let candidates = filtered;
-                        if (this.config.randomize !== false) {
-                            candidates = filtered.slice().sort(() => Math.random() - 0.5);
-                        }
-
-                        const selected = weightedRandomSelect(candidates);
-                        resolve(selected || null);
-                    });
-                },
-
-                _preloadAdImages: function(ad) {
-                    if (!ad) return;
-                    const urls = [];
-                    if (ad.landscape && isValidURL(ad.landscape)) urls.push(ad.landscape);
-                    if (ad.portrait && isValidURL(ad.portrait)) urls.push(ad.portrait);
-                    if (ad.background && isValidURL(ad.background)) urls.push(ad.background);
-                    if (ad.logo && isValidURL(ad.logo)) urls.push(ad.logo);
-
-                    for (const url of urls) {
-                        const img = new Image();
-                        img.crossOrigin = 'anonymous';
-                        img.onload = () => { this.preloadedImages[url] = true; };
-                        img.onerror = () => { this.preloadedImages[url] = false; };
-                        img.src = url;
-                    }
-                },
-
-                _isImagePreloaded: function(url) {
-                    return this.preloadedImages[url] === true;
-                },
-
-                _displayAd: function(ad, options) {
-                    // Record that we're showing this ad
-                    recordAdShown(ad.id);
-                    fireAnalyticsEvent('promo_displayed', { ad_id: ad.id, title: ad.title, trigger: options.trigger ||
-                            'unknown' });
-
-                    // Build the overlay
-                    const overlay = this._buildOverlay(ad, options);
-                    document.body.appendChild(overlay);
-                    this._promoElement = overlay;
-
-                    // Trigger entrance animation via requestAnimationFrame
-                    requestAnimationFrame(() => {
-                        overlay.classList.add('bf-promo-visible');
-                        // Stagger child animations
-                        const els = overlay.querySelectorAll('.bf-promo-stagger');
-                        els.forEach((el, i) => {
-                            el.style.transitionDelay = (0.08 * (i + 1)) + 's';
-                            el.classList.add('bf-promo-stagger-in');
-                        });
-                    });
-
-                    // Start countdown
-                    const skipAfter = this.config.skipAfter || DEFAULT_SKIP;
-                    this._startCountdown(skipAfter, ad, options);
-
-                    // Track view
-                    fireAnalyticsEvent('promo_loaded', { ad_id: ad.id, title: ad.title });
-
-                    // If video, attempt autoplay
-                    if (ad.video || ad.trailer) {
-                        this._setupVideo(overlay, ad);
-                    }
-                },
-
-                _buildOverlay: function(ad, options) {
-                    const device = getDeviceType();
-                    const isMobile = device === 'mobile' || device === 'tablet';
-                    const theme = this.config.theme || 'auto';
-                    const accentColor = ad.color || '#d7263d';
-
-                    // Determine which image to use
-                    let mainImage = '';
-                    let bgImage = '';
-                    let logoImage = '';
-
-                    if (isMobile && ad.portrait && isValidURL(ad.portrait)) {
-                        mainImage = ad.portrait;
-                    } else if (ad.landscape && isValidURL(ad.landscape)) {
-                        mainImage = ad.landscape;
-                    } else if (ad.background && isValidURL(ad.background)) {
-                        bgImage = ad.background;
-                    }
-
-                    if (ad.logo && isValidURL(ad.logo)) {
-                        logoImage = ad.logo;
-                    }
-
-                    // Build gradient overlay
-                    const gradient = `linear-gradient(135deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.4) 50%, rgba(0,0,0,0.85) 100%)`;
-
-                    // Build HTML
-                    const wrapper = document.createElement('div');
-                    wrapper.className = 'bf-promo-overlay';
-                    wrapper.setAttribute('role', 'dialog');
-                    wrapper.setAttribute('aria-modal', 'true');
-                    wrapper.setAttribute('aria-label', 'Promotional content');
-
-                    // Apply theme colors
-                    const themeStyle = document.createElement('style');
-                    themeStyle.textContent = `
-                .bf-promo-overlay {
-                  --promo-accent: ${accentColor};
-                  --promo-bg: ${this.config.surface || '#0a0a0a'};
-                  --promo-text: ${this.config.text || '#ffffff'};
-                  --promo-muted: ${this.config.muted || '#888'};
-                  --promo-border: ${this.config.border || '#262626'};
-                }
-              `;
-                    wrapper.appendChild(themeStyle);
-
-                    // Main content
-                    const content = document.createElement('div');
-                    content.className = 'bf-promo-content';
-
-                    // Background image
-                    let bgStyle = '';
-                    if (mainImage) {
-                        bgStyle = `background-image: url('${mainImage}'); background-size: cover; background-position: center;`;
-                    } else if (bgImage) {
-                        bgStyle = `background-image: url('${bgImage}'); background-size: cover; background-position: center;`;
-                    }
-
-                    // Fallback gradient if no image
-                    if (!mainImage && !bgImage) {
-                        bgStyle = `background: radial-gradient(ellipse at center, #1a1a2e 0%, #0a0a0a 100%);`;
-                    }
-
-                    const bgLayer = document.createElement('div');
-                    bgLayer.className = 'bf-promo-bg';
-                    bgLayer.style.cssText = bgStyle + 'position:absolute;inset:0;z-index:0;';
-
-                    // Overlay gradient
-                    const gradLayer = document.createElement('div');
-                    gradLayer.className = 'bf-promo-gradient';
-                    gradLayer.style.cssText =
-                        `position:absolute;inset:0;z-index:1;background:${gradient};pointer-events:none;`;
-
-                    // Content wrapper (z-index 2)
-                    const inner = document.createElement('div');
-                    inner.className = 'bf-promo-inner';
-                    inner.style.cssText =
-                        'position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center;align-items:center;height:100%;padding:40px 28px;text-align:center;';
-
-                    // Logo
-                    if (logoImage) {
-                        const logo = document.createElement('img');
-                        logo.className = 'bf-promo-logo bf-promo-stagger';
-                        logo.src = logoImage;
-                        logo.alt = sanitizeText(ad.title) || 'Promo';
-                        logo.style.cssText =
-                            `max-width:${isMobile ? '180px' : '280px'};max-height:${isMobile ? '80px' : '120px'};object-fit:contain;margin-bottom:20px;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.6));`;
-                        logo.loading = 'lazy';
-                        inner.appendChild(logo);
-                    }
-
-                    // Badge
-                    if (ad.badge) {
-                        const badge = document.createElement('div');
-                        badge.className = 'bf-promo-badge bf-promo-stagger';
-                        badge.textContent = sanitizeText(ad.badge);
-                        badge.style.cssText =
-                            `display:inline-block;padding:4px 14px;border-radius:999px;background:${accentColor};color:#fff;font-size:10px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:12px;`;
-                        inner.appendChild(badge);
-                    }
-
-                    // Title
-                    if (ad.title) {
-                        const title = document.createElement('h2');
-                        title.className = 'bf-promo-title bf-promo-stagger';
-                        title.textContent = sanitizeText(ad.title);
-                        title.style.cssText =
-                            `font-size:${isMobile ? '28px' : '56px'};font-weight:900;line-height:1.05;letter-spacing:-0.04em;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,0.8);margin-bottom:4px;`;
-                        inner.appendChild(title);
-                    }
-
-                    // Subtitle
-                    if (ad.subtitle) {
-                        const sub = document.createElement('p');
-                        sub.className = 'bf-promo-subtitle bf-promo-stagger';
-                        sub.textContent = sanitizeText(ad.subtitle);
-                        sub.style.cssText =
-                            `font-size:${isMobile ? '16px' : '22px'};font-weight:400;color:rgba(255,255,255,0.85);text-shadow:0 2px 12px rgba(0,0,0,0.8);margin-bottom:6px;`;
-                        inner.appendChild(sub);
-                    }
-
-                    // Text
-                    if (ad.text) {
-                        const text = document.createElement('p');
-                        text.className = 'bf-promo-text bf-promo-stagger';
-                        text.textContent = sanitizeText(ad.text);
-                        text.style.cssText =
-                            `font-size:${isMobile ? '13px' : '16px'};color:rgba(255,255,255,0.7);text-shadow:0 2px 8px rgba(0,0,0,0.8);margin-bottom:20px;max-width:600px;`;
-                        inner.appendChild(text);
-                    }
-
-                    // Sponsor
-                    if (ad.sponsor) {
-                        const sponsor = document.createElement('div');
-                        sponsor.className = 'bf-promo-sponsor bf-promo-stagger';
-                        sponsor.textContent = 'Presented by ' + sanitizeText(ad.sponsor);
-                        sponsor.style.cssText =
-                            `font-size:11px;color:rgba(255,255,255,0.5);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:16px;`;
-                        inner.appendChild(sponsor);
-                    }
-
-                    // CTA Button
-                    const ctaWrapper = document.createElement('div');
-                    ctaWrapper.className = 'bf-promo-cta-wrapper bf-promo-stagger';
-                    ctaWrapper.style.cssText =
-                        'display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin-top:4px;';
-
-                    const ctaBtn = document.createElement('button');
-                    ctaBtn.className = 'bf-promo-cta';
-                    ctaBtn.textContent = sanitizeText(ad.button) || 'Explore';
-                    ctaBtn.style.cssText = `
-                padding:14px 40px;
-                border:none;
-                border-radius:8px;
-                background:${accentColor};
-                color:#fff;
-                font-size:${isMobile ? '14px' : '16px'};
-                font-weight:800;
-                letter-spacing:0.04em;
-                cursor:pointer;
-                transition:transform 0.2s ease, box-shadow 0.2s ease;
-                box-shadow:0 8px 32px rgba(0,0,0,0.4);
-                min-width:${isMobile ? '200px' : '240px'};
-                text-transform:uppercase;
-              `;
-                ctaBtn.addEventListener('mouseenter', () => {
-                    ctaBtn.style.transform = 'scale(1.04)';
-                    ctaBtn.style.boxShadow = '0 12px 40px rgba(0,0,0,0.6)';
-                });
-                ctaBtn.addEventListener('mouseleave', () => {
-                    ctaBtn.style.transform = 'scale(1)';
-                    ctaBtn.style.boxShadow = '0 8px 32px rgba(0,0,0,0.4)';
-                });
-                ctaBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    if (ad.buttonUrl && isValidURL(ad.buttonUrl)) {
-                        fireAnalyticsEvent('promo_clicked', { ad_id: ad.id, title: ad.title, url: ad
-                            .buttonUrl });
-                        window.open(ad.buttonUrl, '_blank', 'noopener,noreferrer');
-                    }
-                    // Don't dismiss the promo on CTA click — user should still see the countdown
-                });
-                ctaWrapper.appendChild(ctaBtn);
-                inner.appendChild(ctaWrapper);
-
-                // Countdown / Skip area
-                const footer = document.createElement('div');
-                footer.className = 'bf-promo-footer bf-promo-stagger';
-                footer.style.cssText =
-                    'margin-top:24px;display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;';
-
-                // Progress bar
-                const showProgress = this.config.showProgressBar !== false;
-                if (showProgress) {
-                    const progressWrap = document.createElement('div');
-                    progressWrap.style.cssText =
-                        'width:100%;max-width:320px;height:3px;background:rgba(255,255,255,0.15);border-radius:999px;overflow:hidden;';
-                    const progressBar = document.createElement('div');
-                    progressBar.id = 'bf-promo-progress';
-                    progressBar.style.cssText =
-                        `height:100%;width:100%;background:${accentColor};border-radius:999px;transition:width 0.3s linear;`;
-                    progressWrap.appendChild(progressBar);
-                    footer.appendChild(progressWrap);
-                }
-
-                // Countdown text
-                const countdownWrap = document.createElement('div');
-                countdownWrap.style.cssText =
-                    'display:flex;align-items:center;justify-content:center;gap:12px;color:rgba(255,255,255,0.6);font-size:13px;';
-
-                const countdownText = document.createElement('span');
-                countdownText.id = 'bf-promo-countdown-text';
-                countdownText.textContent = `Continue in ${this.config.skipAfter || DEFAULT_SKIP}s`;
-                countdownWrap.appendChild(countdownText);
-
-                // Skip button (if allowed)
-                const allowSkip = this.config.allowSkip !== false;
-                if (allowSkip) {
-                    const skipBtn = document.createElement('button');
-                    skipBtn.className = 'bf-promo-skip';
-                    skipBtn.textContent = 'Skip ›';
-                    skipBtn.style.cssText =
-                        `background:transparent;border:none;color:rgba(255,255,255,0.5);font-size:13px;cursor:pointer;padding:4px 12px;border-radius:4px;transition:color 0.2s,background 0.2s;`;
-                    skipBtn.addEventListener('mouseenter', () => {
-                        skipBtn.style.color = '#fff';
-                        skipBtn.style.background = 'rgba(255,255,255,0.1)';
-                    });
-                    skipBtn.addEventListener('mouseleave', () => {
-                        skipBtn.style.color = 'rgba(255,255,255,0.5)';
-                        skipBtn.style.background = 'transparent';
-                    });
-                    skipBtn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        this._dismiss('skip');
-                    });
-                    countdownWrap.appendChild(skipBtn);
-                }
-
-                footer.appendChild(countdownWrap);
-                inner.appendChild(footer);
-
-                // Assemble
-                content.appendChild(bgLayer);
-                content.appendChild(gradLayer);
-                content.appendChild(inner);
-                wrapper.appendChild(content);
-
-                // ---- Styles for the overlay ----
-                const overlayStyle = document.createElement('style');
-                overlayStyle.textContent = `
-              .bf-promo-overlay {
-                position:fixed;
-                inset:0;
-                z-index:2147483646;
-                display:flex;
-                align-items:center;
-                justify-content:center;
-                background:rgba(0,0,0,0.85);
-                backdrop-filter:blur(12px);
-                -webkit-backdrop-filter:blur(12px);
-                opacity:0;
-                transition:opacity 0.5s ease, backdrop-filter 0.5s ease;
-                will-change:opacity, backdrop-filter;
-                overflow:hidden;
-              }
-              .bf-promo-overlay.bf-promo-visible {
-                opacity:1;
-                backdrop-filter:blur(12px);
-                -webkit-backdrop-filter:blur(12px);
-              }
-              .bf-promo-content {
-                position:relative;
-                width:min(96vw, 880px);
-                max-height:min(96vh, 720px);
-                aspect-ratio:16/9;
-                border-radius:16px;
-                overflow:hidden;
-                box-shadow:0 32px 80px rgba(0,0,0,0.8);
-                transform:scale(0.92) translateY(12px);
-                transition:transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-                will-change:transform;
-                background:#0a0a0a;
-              }
-              .bf-promo-overlay.bf-promo-visible .bf-promo-content {
-                transform:scale(1) translateY(0);
-              }
-              .bf-promo-inner {
-                position:relative;
-                z-index:2;
-                display:flex;
-                flex-direction:column;
-                justify-content:center;
-                align-items:center;
-                height:100%;
-                padding:32px 24px;
-                text-align:center;
-              }
-              .bf-promo-stagger {
-                opacity:0;
-                transform:translateY(16px) scale(0.96);
-                transition:opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-                           transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-                will-change:opacity, transform;
-              }
-              .bf-promo-stagger.bf-promo-stagger-in {
-                opacity:1;
-                transform:translateY(0) scale(1);
-              }
-
-              @media (max-width: 700px) {
-                .bf-promo-content {
-                  width:min(98vw, 100%);
-                  max-height:min(98vh, 100%);
-                  aspect-ratio:auto;
-                  border-radius:12px;
-                }
-                .bf-promo-inner {
-                  padding:24px 16px;
-                  justify-content:flex-end;
-                }
-                .bf-promo-title {
-                  font-size:26px !important;
-                }
-                .bf-promo-subtitle {
-                  font-size:14px !important;
-                }
-                .bf-promo-text {
-                  font-size:12px !important;
-                }
-                .bf-promo-cta {
-                  padding:12px 28px !important;
-                  font-size:13px !important;
-                  min-width:160px !important;
-                }
-                .bf-promo-logo {
-                  max-width:140px !important;
-                  max-height:60px !important;
-                  margin-bottom:12px !important;
-                }
-              }
-
-              @media (max-width: 400px) {
-                .bf-promo-inner {
-                  padding:16px 12px;
-                }
-                .bf-promo-title {
-                  font-size:20px !important;
-                }
-                .bf-promo-cta {
-                  padding:10px 20px !important;
-                  font-size:12px !important;
-                  min-width:120px !important;
-                }
-              }
-
-              /* Reduced motion */
-              @media (prefers-reduced-motion: reduce) {
-                .bf-promo-overlay,
-                .bf-promo-overlay.bf-promo-visible,
-                .bf-promo-content,
-                .bf-promo-stagger,
-                .bf-promo-stagger.bf-promo-stagger-in {
-                  transition-duration: 0.01ms !important;
-                  animation-duration: 0.01ms !important;
-                }
-              }
-            `;
-                wrapper.appendChild(overlayStyle);
-
-                // ---- Keyboard / Accessibility ----
-                wrapper.addEventListener('keydown', (e) => {
-                    if (e.key === 'Escape') {
-                        e.preventDefault();
-                        this._dismiss('escape');
-                    }
-                    if (e.key === 'Enter' || e.key === ' ') {
-                        if (e.target === wrapper) {
-                            e.preventDefault();
-                            // Focus the CTA if available
-                            const cta = wrapper.querySelector('.bf-promo-cta');
-                            if (cta) cta.focus();
-                        }
-                    }
-                });
-
-                // Focus trap
-                const focusable = wrapper.querySelectorAll(
-                    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
-                if (focusable.length > 0) {
-                    const first = focusable[0];
-                    const last = focusable[focusable.length - 1];
-                    wrapper.addEventListener('keydown', (e) => {
-                        if (e.key === 'Tab') {
-                            if (e.shiftKey && document.activeElement === first) {
-                                e.preventDefault();
-                                last.focus();
-                            } else if (!e.shiftKey && document.activeElement === last) {
-                                e.preventDefault();
-                                first.focus();
-                            }
-                        }
-                    });
-                    // Auto-focus the CTA after animation
-                    setTimeout(() => {
-                        const cta = wrapper.querySelector('.bf-promo-cta');
-                        if (cta) cta.focus();
-                    }, 600);
-                }
-
-                // ---- Click outside to skip? No — that would be accidental. ----
-                // Only skip via button or countdown.
-
-                return wrapper;
-            },
-
-            _setupVideo: function(overlay, ad) {
-                const videoUrl = ad.video || ad.trailer;
-                if (!videoUrl || !isValidURL(videoUrl)) return;
-
-                // Try to find a video element or create one
-                const inner = overlay.querySelector('.bf-promo-inner');
-                if (!inner) return;
-
-                // Check if there's already a video background
-                const existingVideo = overlay.querySelector('.bf-promo-video-bg');
-                if (existingVideo) return;
-
-                const video = document.createElement('video');
-                video.className = 'bf-promo-video-bg';
-                video.src = videoUrl;
-                video.muted = true;
-                video.autoplay = true;
-                video.playsInline = true;
-                video.loop = true;
-                video.preload = 'auto';
-                video.style.cssText =
-                    'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;';
-
-                // Insert video behind the gradient
-                const bgLayer = overlay.querySelector('.bf-promo-bg');
-                if (bgLayer) {
-                    bgLayer.parentNode.insertBefore(video, bgLayer);
-                } else {
-                    const content = overlay.querySelector('.bf-promo-content');
-                    if (content) {
-                        content.insertBefore(video, content.firstChild);
-                    }
-                }
-
-                // Attempt autoplay
-                video.play().catch(() => {
-                    // Autoplay blocked — fallback to image (already present)
-                    video.style.display = 'none';
-                    fireAnalyticsEvent('promo_video_started', { ad_id: ad.id, success: false });
-                });
-
-                video.addEventListener('canplay', () => {
-                    fireAnalyticsEvent('promo_video_started', { ad_id: ad.id, success: true });
-                });
-
-                video.addEventListener('error', () => {
-                    video.style.display = 'none';
-                    fireAnalyticsEvent('promo_video_started', { ad_id: ad.id, success: false, error: true });
-                });
-            },
-
-            _startCountdown: function(seconds, ad, options) {
-                this._countdownValue = seconds;
-                const countdownText = document.getElementById('bf-promo-countdown-text');
-                const progressBar = document.getElementById('bf-promo-progress');
-
-                const total = seconds;
-
-                const update = () => {
-                    if (this._isDismissed) return;
-                    const remaining = this._countdownValue;
-                    if (countdownText) {
-                        countdownText.textContent = `Continue in ${remaining}s`;
-                    }
-                    if (progressBar) {
-                        const pct = ((total - remaining) / total) * 100;
-                        progressBar.style.width = Math.min(100, pct) + '%';
-                    }
-                };
-
-                update();
-
-                this._countdownTimer = setInterval(() => {
-                    this._countdownValue -= 1;
-                    if (this._isDismissed) {
-                        clearInterval(this._countdownTimer);
-                        return;
-                    }
-                    if (this._countdownValue <= 0) {
-                        clearInterval(this._countdownTimer);
-                        this._countdownValue = 0;
-                        if (countdownText) {
-                            countdownText.textContent = 'Continue';
-                        }
-                        if (progressBar) {
-                            progressBar.style.width = '100%';
-                        }
-                        // Auto-dismiss after countdown
-                        this._dismiss('timeout');
-                    } else {
-                        update();
-                    }
-                }, 1000);
-            },
-
-            _dismiss: function(reason) {
-                if (this._isDismissed) return;
-                this._isDismissed = true;
-
-                if (this._countdownTimer) {
-                    clearInterval(this._countdownTimer);
-                    this._countdownTimer = null;
-                }
-
-                fireAnalyticsEvent('promo_completed', {
-                    ad_id: this.currentAd ? this.currentAd.id : 'unknown',
-                    reason: reason,
-                    duration: (this.config.skipAfter || DEFAULT_SKIP) - this._countdownValue
-                });
-
-                // Animate out
-                const overlay = this._promoElement;
-                if (overlay) {
-                    overlay.classList.remove('bf-promo-visible');
-                    overlay.style.opacity = '0';
-                    overlay.style.transform = 'scale(0.96)';
-                    overlay.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
-
-                    setTimeout(() => {
-                        if (overlay.parentNode) {
-                            overlay.parentNode.removeChild(overlay);
-                        }
-                        this.isShowing = false;
-                        this._promoElement = null;
-                        this._complete(reason);
-                    }, 400);
-                } else {
-                    this.isShowing = false;
-                    this._complete(reason);
-                }
-            },
-
-            _complete: function(reason) {
-                if (this._onCompleteCallback) {
-                    try {
-                        this._onCompleteCallback();
-                    } catch (_) {}
-                    this._onCompleteCallback = null;
-                }
-                // Resolve any pending promise
-                if (this._resolvePromise) {
-                    this._resolvePromise(reason);
-                    this._resolvePromise = null;
-                }
-                this.isShowing = false;
-            },
-
-            // ---- Cleanup ----
-            destroy: function() {
-                if (this._countdownTimer) {
-                    clearInterval(this._countdownTimer);
-                    this._countdownTimer = null;
-                }
-                if (this.abortController) {
-                    try { this.abortController.abort(); } catch (_) {}
-                    this.abortController = null;
-                }
-                if (this._promoElement && this._promoElement.parentNode) {
-                    this._promoElement.parentNode.removeChild(this._promoElement);
-                }
-                this._promoElement = null;
-                this.isShowing = false;
-                this.isPreloading = false;
-            }
+          }
+
+          // Timeout fallback
+          setTimeout(function() {
+            if (finished) return;
+            statusText.textContent = "Advertising Still Blocked";
+            btnAllow.classList.remove("loading");
+            btnAllow.textContent = "TRY AGAIN";
+          }, 5000);
+
+          // AdSense test
+          const test = document.createElement("script");
+          test.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?check=" + Date.now();
+          test.onload = function() { adsenseOk = true; if (adsenseOk && doubleClickOk) finishCheck(); };
+          test.onerror = function() { finishCheck(); };
+          document.head.appendChild(test);
+
+          // DoubleClick test
+          const img = new Image();
+          img.onload = function() { doubleClickOk = true; if (adsenseOk && doubleClickOk) finishCheck(); };
+          img.onerror = function() { finishCheck(); };
+          img.src = "https://googleads.g.doubleclick.net/pagead/viewthroughconversion/1/?rand=" + Date.now();
+        });
+      }
+
+      // ----- Detection logic (unchanged) -----
+      var adblockDetected = false;
+
+      function triggerAdblock() {
+        if (adblockDetected) return;
+        if (!shouldShowWall()) return;
+        adblockDetected = true;
+        window.adblock = true;
+        showBFILMYBlock();
+      }
+
+      // AdSense script load failure
+      var adScript = document.createElement("script");
+      adScript.async = true;
+      adScript.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js";
+      adScript.onerror = function() { triggerAdblock(); };
+      var firstScript = document.getElementsByTagName("script")[0];
+      firstScript.parentNode.insertBefore(adScript, firstScript);
+
+      // DoubleClick fetch
+      function checkDoubleClick() {
+        fetch("https://googleads.g.doubleclick.net/pagead/id", { mode: "no-cors", cache: "no-store" })
+          .catch(function() { triggerAdblock(); });
+        const img = new Image();
+        img.onerror = function() { triggerAdblock(); };
+        img.src = "https://googleads.g.doubleclick.net/pagead/viewthroughconversion/1/?rand=" + Date.now();
+      }
+
+      // Bait element
+      function checkBait() {
+        if (!document.body) { setTimeout(checkBait, 500); return; }
+        const bait = document.createElement("div");
+        bait.className = "ads ad adsbox ad-banner ad-unit adsense";
+        bait.style.cssText = "position:absolute;left:-9999px;top:-9999px;width:100px;height:100px;";
+        document.body.appendChild(bait);
+        setTimeout(function() {
+          const blocked = getComputedStyle(bait).display === "none" || bait.offsetWidth === 0 || bait.offsetHeight === 0;
+          bait.remove();
+          if (blocked) triggerAdblock();
+        }, 500);
+      }
+
+      setTimeout(checkDoubleClick, 1500);
+      setTimeout(checkBait, 2000);
+    })();
+
+
+    // ========================================================================
+    // 2. PROMOTIONAL AD ENGINE – ENTERPRISE STANDALONE
+    // ========================================================================
+    (function() {
+      'use strict';
+
+      // ============================================================
+      // 2.1 CONFIGURATION & CONSTANTS
+      // ============================================================
+      const CONFIG_URL = 'https://bfilmyarticles.pages.dev/ads.json';
+      const STORAGE_KEY = 'bfilmyPromoHistory';
+      const CACHE_KEY = 'bfilmyPromoCache';
+      const FETCH_TIMEOUT = 3000;
+      const CACHE_MAX_AGE = 300000; // 5 min
+      const DEFAULT_SKIP = 4;
+      const DEFAULT_MAX_SESSION = 3;
+      const DEFAULT_MAX_DAILY = 8;
+      const DEFAULT_INTERVAL_MIN = 600000; // 10 min
+      const DEFAULT_INTERVAL_MAX = 900000; // 15 min
+      const IDLE_THRESHOLD = 3000; // 3s of no activity before showing
+
+      // ============================================================
+      // 2.2 UTILITIES
+      // ============================================================
+      function now() { return Date.now(); }
+
+      function safeParseJSON(str, fallback) {
+        try { return JSON.parse(str); } catch (_) { return fallback; }
+      }
+
+      function isValidURL(url) {
+        if (!url || typeof url !== 'string') return false;
+        try { const u = new URL(url); return u.protocol === 'http:' || u.protocol === 'https:'; } catch (_) { return false; }
+      }
+
+      function getDeviceType() {
+        const ua = navigator.userAgent;
+        if (/mobile|android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(ua)) return 'mobile';
+        if (/tablet|ipad|playbook|silk/i.test(ua)) return 'tablet';
+        return 'desktop';
+      }
+
+      function getCountry() { return 'IN'; } // fallback; could use geo-IP in production
+
+      function getLanguage() { return (navigator.language || 'en').split('-')[0] || 'en'; }
+
+      function debounce(fn, ms) {
+        let timer;
+        return function(...args) {
+          clearTimeout(timer);
+          timer = setTimeout(() => fn.apply(this, args), ms);
         };
+      }
 
-        // --------------------------------------------------------------------
-        // 2.9 EXPOSE GLOBALLY
-        // --------------------------------------------------------------------
-        window.BFILMYPromoEngine = BFILMYPromoEngine;
+      function randomBetween(min, max) { return Math.random() * (max - min) + min; }
 
-        // --------------------------------------------------------------------
-        // 2.10 PRELOAD STRATEGY — start fetching while wall is visible
-        // --------------------------------------------------------------------
-        // The anti-adblock wall appears on page load (if adblock is detected).
-        // We'll start preloading the promo data immediately.
-        // The preload will happen in the background while the user interacts with the wall.
+      // ============================================================
+      // 2.3 STORAGE / HISTORY MANAGER
+      // ============================================================
+      const History = {
+        _data: null,
 
-        // Wait for DOM to be ready, then preload
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', function() {
-                // Small delay to let the anti-adblock system initialize
-                setTimeout(function() {
-                    if (typeof BFILMYPromoEngine !== 'undefined') {
-                        BFILMYPromoEngine.preload();
-                    }
-                }, 800);
-            });
-        } else {
-            setTimeout(function() {
-                if (typeof BFILMYPromoEngine !== 'undefined') {
-                    BFILMYPromoEngine.preload();
-                }
-            }, 800);
+        load() {
+          if (this._data) return this._data;
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) {
+              this._data = { shown: [], sessionCount: 0, dailyCount: 0, weeklyCount: 0, lastShown: null, lastDismiss: 0,
+                _date: '', _week: '' };
+            } else {
+              this._data = safeParseJSON(raw, { shown: [], sessionCount: 0, dailyCount: 0, weeklyCount: 0, lastShown: null,
+                lastDismiss: 0, _date: '', _week: '' });
+            }
+            // Reset daily/weekly if needed
+            const today = new Date().toDateString();
+            if (this._data._date !== today) {
+              this._data.dailyCount = 0;
+              this._data._date = today;
+            }
+            const weekKey = this._getWeekKey();
+            if (this._data._week !== weekKey) {
+              this._data.weeklyCount = 0;
+              this._data._week = weekKey;
+            }
+            return this._data;
+          } catch (_) {
+            this._data = { shown: [], sessionCount: 0, dailyCount: 0, weeklyCount: 0, lastShown: null, lastDismiss: 0,
+              _date: new Date().toDateString(), _week: this._getWeekKey() };
+            return this._data;
+          }
+        },
+
+        save() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(this._data));
+          } catch (_) {}
+        },
+
+        _getWeekKey() {
+          const d = new Date();
+          const start = new Date(d.getFullYear(), 0, 1);
+          const diff = (d - start + (start.getTimezoneOffset() - d.getTimezoneOffset()) * 60000) / 86400000;
+          return d.getFullYear() + '-W' + String(Math.ceil((diff + start.getDay() + 1) / 7)).padStart(2, '0');
+        },
+
+        recordImpression(adId) {
+          const h = this.load();
+          h.shown.push({ id: adId, ts: now() });
+          h.sessionCount++;
+          h.dailyCount++;
+          h.weeklyCount++;
+          h.lastShown = adId;
+          h.lastDismiss = now();
+          if (h.shown.length > 200) h.shown = h.shown.slice(-200);
+          this.save();
+        },
+
+        getSessionCount() { return this.load().sessionCount || 0; },
+        getDailyCount() { return this.load().dailyCount || 0; },
+        getWeeklyCount() { return this.load().weeklyCount || 0; },
+
+        getShownIds() {
+          const h = this.load();
+          return new Set(h.shown.map(s => s.id));
+        },
+
+        getImpressionCount(adId) {
+          const h = this.load();
+          return h.shown.filter(s => s.id === adId).length;
+        },
+
+        getLastShown() {
+          return this.load().lastShown;
+        }
+      };
+
+      // ============================================================
+      // 2.4 CONFIG CACHE
+      // ============================================================
+      const ConfigCache = {
+        get() {
+          try {
+            const raw = localStorage.getItem(CACHE_KEY);
+            if (!raw) return null;
+            const data = safeParseJSON(raw, null);
+            if (!data || !data._ts || (now() - data._ts > CACHE_MAX_AGE)) {
+              localStorage.removeItem(CACHE_KEY);
+              return null;
+            }
+            return data.config;
+          } catch (_) { return null; }
+        },
+        set(config) {
+          try {
+            localStorage.setItem(CACHE_KEY, JSON.stringify({ config, _ts: now() }));
+          } catch (_) {}
+        }
+      };
+
+      // ============================================================
+      // 2.5 CAMPAIGN FILTER & SELECTION
+      // ============================================================
+      function filterCampaigns(ads, context) {
+        if (!Array.isArray(ads) || ads.length === 0) return [];
+        const nowTs = now();
+        const device = context.device || getDeviceType();
+        const country = context.country || getCountry();
+        const lang = context.language || getLanguage();
+        const sessionCount = context.sessionCount || History.getSessionCount();
+        const dailyCount = context.dailyCount || History.getDailyCount();
+        const weeklyCount = context.weeklyCount || History.getWeeklyCount();
+        const shownIds = History.getShownIds();
+
+        return ads.filter(ad => {
+          if (ad.enabled === false) return false;
+          // Date range
+          if (ad.start) { const s = new Date(ad.start).getTime(); if (isNaN(s) || nowTs < s) return false; }
+          if (ad.end) { const e = new Date(ad.end).getTime(); if (isNaN(e) || nowTs > e) return false; }
+          // Country
+          if (ad.countries && ad.countries.length && !ad.countries.includes(country)) return false;
+          // Device
+          if (ad.devices && ad.devices.length && !ad.devices.includes(device)) return false;
+          // Language
+          if (ad.languages && ad.languages.length && !ad.languages.includes(lang)) return false;
+          // Frequency cap (global per campaign)
+          if (ad.frequency && typeof ad.frequency === 'number') {
+            const count = History.getImpressionCount(ad.id);
+            if (count >= ad.frequency) return false;
+          }
+          // Session cap per campaign (if present)
+          if (ad.sessionCap && typeof ad.sessionCap === 'number') {
+            const count = History.getImpressionCount(ad.id);
+            if (count >= ad.sessionCap) return false;
+          }
+          // Daily cap per campaign
+          if (ad.dailyCap && typeof ad.dailyCap === 'number') {
+            const h = History.load();
+            const today = new Date().toDateString();
+            const dailyShown = h.shown.filter(s => s.id === ad.id && new Date(s.ts).toDateString() === today).length;
+            if (dailyShown >= ad.dailyCap) return false;
+          }
+          // Weekly cap per campaign
+          if (ad.weeklyCap && typeof ad.weeklyCap === 'number') {
+            const h = History.load();
+            const weekKey = h._week;
+            const weeklyShown = h.shown.filter(s => s.id === ad.id && h._week === weekKey).length;
+            if (weeklyShown >= ad.weeklyCap) return false;
+          }
+          // Global session cap
+          if (context.maxAdsPerSession !== undefined && sessionCount >= context.maxAdsPerSession) return false;
+          // Global daily cap
+          if (context.maxAdsPerDay !== undefined && dailyCount >= context.maxAdsPerDay) return false;
+          // Global weekly cap
+          if (context.maxAdsPerWeek !== undefined && weeklyCount >= context.maxAdsPerWeek) return false;
+          // Avoid same ad twice in a row (unless it's the only one)
+          if (History.getLastShown() === ad.id && shownIds.size > 1) return false;
+          // Must have at least one image
+          if (!ad.landscape && !ad.portrait && !ad.background && !ad.logo) return false;
+          return true;
+        });
+      }
+
+      function weightedSelect(ads) {
+        if (!ads || ads.length === 0) return null;
+        if (ads.length === 1) return ads[0];
+        const items = ads.map(ad => {
+          let w = 1;
+          if (ad.priority) w *= (ad.priority / 50);
+          if (ad.weight) w *= ad.weight;
+          w *= (0.8 + Math.random() * 0.4);
+          return { ad, weight: Math.max(0.1, w) };
+        });
+        const total = items.reduce((s, i) => s + i.weight, 0);
+        if (total <= 0) return ads[Math.floor(Math.random() * ads.length)];
+        let r = Math.random() * total;
+        for (const item of items) {
+          r -= item.weight;
+          if (r <= 0) return item.ad;
+        }
+        return items[items.length - 1].ad;
+      }
+
+      // ============================================================
+      // 2.6 PROMO ENGINE – MAIN CLASS
+      // ============================================================
+      class PromoEngine {
+        constructor() {
+          this.config = null;
+          this.queue = [];
+          this.currentAd = null;
+          this.isShowing = false;
+          this.isPreloading = false;
+          this.isPaused = false;
+          this.abortController = null;
+          this._scheduledTimer = null;
+          this._idleTimer = null;
+          this._idleCheckTimer = null;
+          this._isIdle = false;
+          this._isPageVisible = true;
+          this._lastUserActivity = now();
+          this._overlayElement = null;
+          this._countdownTimer = null;
+          this._countdownValue = 0;
+          this._resolveDismiss = null;
+          this._onCompleteCallback = null;
+          this._analyticsQueue = [];
+          this._init();
         }
 
-        // Also preload when the wall is actually shown (redundant safety)
-        const preloadObserver = new MutationObserver(function(mutations) {
-            for (const mutation of mutations) {
-                for (const node of mutation.addedNodes) {
-                    if (node.id === 'bfilmy-adblock') {
-                        // Wall appeared — start preloading
-                        setTimeout(function() {
-                            if (typeof BFILMYPromoEngine !== 'undefined') {
-                                BFILMYPromoEngine.preload();
-                            }
-                        }, 200);
-                        preloadObserver.disconnect();
-                        return;
-                    }
-                }
+        // ----- Initialisation -----
+        _init() {
+          // Load config from cache first
+          const cached = ConfigCache.get();
+          if (cached) {
+            this.config = cached;
+            this._buildQueue();
+          }
+          // Fetch fresh in background
+          this._fetchConfig(true);
+
+          // Set up event listeners
+          document.addEventListener('visibilitychange', () => {
+            this._isPageVisible = !document.hidden;
+            if (this._isPageVisible) this._onVisible();
+            else this._onHidden();
+          });
+
+          window.addEventListener('online', () => { this._fetchConfig(); });
+          window.addEventListener('focus', () => { this._onVisible(); });
+          window.addEventListener('blur', () => { this._onHidden(); });
+
+          // User activity detection (idle)
+          const activityEvents = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'click'];
+          const resetIdle = debounce(() => {
+            this._lastUserActivity = now();
+            this._isIdle = false;
+            this._clearIdleTimer();
+          }, 100);
+          for (const ev of activityEvents) {
+            document.addEventListener(ev, resetIdle, { passive: true });
+          }
+
+          // Start idle checker
+          this._startIdleChecker();
+
+          // Listen to anti‑adblock events
+          document.addEventListener('bfilmy:adblock:closed', (e) => {
+            // When adblock wall is dismissed, we can start our scheduler
+            this._startScheduler();
+          });
+
+          // If no adblock wall appears (no adblock), start scheduler after some delay
+          setTimeout(() => {
+            // If no wall is present and we haven't started yet
+            if (!document.getElementById('bfilmy-adblock')) {
+              this._startScheduler();
             }
-        });
-        preloadObserver.observe(document.body, { childList: true, subtree: true });
+          }, 5000);
 
-        // --------------------------------------------------------------------
-        // 2.11 DEBUG FLAG (safe, not exposed in production)
-        // --------------------------------------------------------------------
-        // If you want to see debug logs, set window._bfilmy_debug = true in console
-        // This is intentionally not documented for production use.
+          // Also load fresh config every 5 min
+          setInterval(() => this._fetchConfig(), 300000);
 
-        console.log('[BFILMY] Promotional Engine initialized (Enterprise v2.0)');
+          // Preload immediately (idle time)
+          if ('requestIdleCallback' in window) {
+            requestIdleCallback(() => this._fetchConfig());
+          } else {
+            setTimeout(() => this._fetchConfig(), 2000);
+          }
 
-        // --------------------------------------------------------------------
-        // 2.12 FUTURE: A/B Testing, Campaign Priorities, Geo Targeting, etc.
-        // The architecture already supports:
-        //   - Multiple campaigns via JSON structure
-        //   - Campaign priorities via 'priority' field
-        //   - Geo targeting via 'countries' array
-        //   - Language targeting via 'languages' array
-        //   - Frequency capping via 'frequency' field
-        //   - Session/daily caps via config
-        //   - Remote feature flags via 'enabled' field
-        //   - Seasonal themes via 'theme' field
-        //   - Multiple CTA types via 'button' and 'buttonUrl'
-        //   - Video/trailer support via 'video' and 'trailer' fields
-        //   - Sponsor takeovers via 'sponsor' and 'badge' fields
-        // All without requiring structural rewrites.
-        // --------------------------------------------------------------------
+          console.log('[BFILMY Promo] Engine initialised (Enterprise)');
+        }
 
+        // ----- Config fetch & cache -----
+        _fetchConfig(silent = false) {
+          if (this.abortController) {
+            try { this.abortController.abort(); } catch (_) {}
+          }
+          this.abortController = new AbortController();
+          const signal = this.abortController.signal;
+
+          fetch(CONFIG_URL, { signal, cache: 'default', headers: { 'Cache-Control': 'max-age=300' } })
+            .then(res => {
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              return res.json();
+            })
+            .then(data => {
+              this.config = data;
+              ConfigCache.set(data);
+              this._buildQueue();
+              if (!silent) console.log('[BFILMY Promo] Config refreshed');
+            })
+            .catch(err => {
+              if (!silent) console.warn('[BFILMY Promo] Fetch failed, using cache', err);
+            });
+        }
+
+        // ----- Queue management -----
+        _buildQueue() {
+          if (!this.config || !this.config.ads || this.config.ads.length === 0) {
+            this.queue = [];
+            return;
+          }
+
+          const context = {
+            device: getDeviceType(),
+            country: getCountry(),
+            language: getLanguage(),
+            sessionCount: History.getSessionCount(),
+            dailyCount: History.getDailyCount(),
+            weeklyCount: History.getWeeklyCount(),
+            maxAdsPerSession: this.config.maxAdsPerSession || DEFAULT_MAX_SESSION,
+            maxAdsPerDay: this.config.maxAdsPerDay || DEFAULT_MAX_DAILY,
+            maxAdsPerWeek: this.config.maxAdsPerWeek || 0,
+          };
+
+          let filtered = filterCampaigns(this.config.ads, context);
+          if (filtered.length === 0) {
+            this.queue = [];
+            return;
+          }
+
+          // Shuffle if randomise enabled
+          if (this.config.randomize !== false) {
+            filtered = filtered.slice().sort(() => Math.random() - 0.5);
+          }
+
+          // Build weighted queue (we can just store all filtered and pick via weighted select each time)
+          // We'll store filtered list and pick from it each time.
+          this.queue = filtered;
+          this._sortQueue();
+        }
+
+        _sortQueue() {
+          // Sort by priority descending, then weight descending
+          this.queue.sort((a, b) => {
+            const pa = a.priority || 0;
+            const pb = b.priority || 0;
+            if (pa !== pb) return pb - pa;
+            return (b.weight || 1) - (a.weight || 1);
+          });
+        }
+
+        _selectNextAd() {
+          if (!this.queue || this.queue.length === 0) {
+            // Try rebuild
+            this._buildQueue();
+            if (!this.queue || this.queue.length === 0) return null;
+          }
+          // Use weighted selection among first few (or all)
+          const candidates = this.queue.slice(0, 10); // consider top 10 for performance
+          return weightedSelect(candidates);
+        }
+
+        // ----- Scheduler -----
+        _startScheduler() {
+          if (this._scheduledTimer) return;
+          // Wait initial 30-60s before first show
+          const initialDelay = randomBetween(30000, 60000);
+          this._scheduleNext(initialDelay);
+          console.log('[BFILMY Promo] Scheduler started');
+        }
+
+        _scheduleNext(delay) {
+          if (this._scheduledTimer) clearTimeout(this._scheduledTimer);
+          this._scheduledTimer = setTimeout(() => {
+            this._scheduledTimer = null;
+            this._tryShowPromo();
+          }, delay);
+        }
+
+        _reschedule() {
+          if (this._scheduledTimer) return;
+          // Random interval between 10-15 min
+          const interval = randomBetween(DEFAULT_INTERVAL_MIN, DEFAULT_INTERVAL_MAX);
+          this._scheduleNext(interval);
+        }
+
+        // ----- Try show promo -----
+        _tryShowPromo() {
+          if (this.isShowing || this.isPaused) {
+            this._reschedule();
+            return;
+          }
+          if (!this._isPageVisible) {
+            this._reschedule();
+            return;
+          }
+          // Check idle
+          if (!this._isIdle) {
+            // Wait until idle
+            this._waitForIdle();
+            return;
+          }
+          // Check if any modal/dialog open
+          if (document.querySelector('.bf-promo-overlay, #bfilmy-adblock, [role="dialog"], .modal, [data-modal]')) {
+            this._reschedule();
+            return;
+          }
+          // Check video fullscreen
+          if (document.fullscreenElement || document.webkitFullscreenElement) {
+            this._reschedule();
+            return;
+          }
+
+          // Select ad
+          const ad = this._selectNextAd();
+          if (!ad) {
+            this._reschedule();
+            return;
+          }
+
+          // Check frequency caps again (just in case)
+          const context = {
+            sessionCount: History.getSessionCount(),
+            dailyCount: History.getDailyCount(),
+            weeklyCount: History.getWeeklyCount(),
+          };
+          const filtered = filterCampaigns([ad], context);
+          if (filtered.length === 0) {
+            this._buildQueue(); // rebuild queue as this ad may be exhausted
+            this._reschedule();
+            return;
+          }
+
+          // Show the ad
+          this.currentAd = ad;
+          this._displayAd(ad);
+        }
+
+        _waitForIdle() {
+          if (this._idleTimer) return;
+          this._idleTimer = setTimeout(() => {
+            this._idleTimer = null;
+            // Check if user is idle now
+            if (now() - this._lastUserActivity > IDLE_THRESHOLD) {
+              this._isIdle = true;
+              this._tryShowPromo();
+            } else {
+              this._reschedule();
+            }
+          }, IDLE_THRESHOLD);
+        }
+
+        _clearIdleTimer() {
+          if (this._idleTimer) { clearTimeout(this._idleTimer);
+            this._idleTimer = null; }
+        }
+
+        _startIdleChecker() {
+          this._idleCheckTimer = setInterval(() => {
+            const idle = now() - this._lastUserActivity > IDLE_THRESHOLD;
+            if (idle !== this._isIdle) {
+              this._isIdle = idle;
+              if (idle && !this.isShowing && this._isPageVisible) {
+                // Could trigger an attempt, but scheduler handles it
+              }
+            }
+          }, 5000);
+        }
+
+        // ----- Visibility / Pause -----
+        _onVisible() {
+          this._isPageVisible = true;
+          if (this.isPaused) {
+            this.isPaused = false;
+            // Resume scheduler if needed
+            this._reschedule();
+          }
+        }
+
+        _onHidden() {
+          this._isPageVisible = false;
+          // Pause any showing promo? Actually we want to keep countdown paused, but overlay might still be visible.
+          // We'll handle in overlay.
+        }
+
+        // ----- Display overlay -----
+        _displayAd(ad) {
+          // Record impression
+          History.recordImpression(ad.id);
+          this._fireAnalytics('promo_displayed', { ad_id: ad.id, title: ad.title });
+
+          const overlay = this._buildOverlay(ad);
+          document.body.appendChild(overlay);
+          this._overlayElement = overlay;
+          this.isShowing = true;
+
+          requestAnimationFrame(() => {
+            overlay.classList.add('bf-promo-visible');
+            const staggered = overlay.querySelectorAll('.bf-promo-stagger');
+            staggered.forEach((el, i) => {
+              el.style.transitionDelay = (0.08 * (i + 1)) + 's';
+              el.classList.add('bf-promo-stagger-in');
+            });
+          });
+
+          // Start countdown
+          const skipAfter = this.config.skipAfter || DEFAULT_SKIP;
+          this._startCountdown(skipAfter, ad);
+
+          // Video autoplay
+          if (ad.video || ad.trailer) {
+            this._setupVideo(overlay, ad);
+          }
+
+          this._fireAnalytics('promo_loaded', { ad_id: ad.id, title: ad.title });
+        }
+
+        _buildOverlay(ad) {
+          const device = getDeviceType();
+          const isMobile = device === 'mobile' || device === 'tablet';
+          const accent = ad.color || '#d7263d';
+
+          // Choose image
+          let mainImage = '';
+          let bgImage = '';
+          let logoImage = '';
+          if (isMobile && ad.portrait && isValidURL(ad.portrait)) mainImage = ad.portrait;
+          else if (ad.landscape && isValidURL(ad.landscape)) mainImage = ad.landscape;
+          else if (ad.background && isValidURL(ad.background)) bgImage = ad.background;
+          if (ad.logo && isValidURL(ad.logo)) logoImage = ad.logo;
+
+          const gradient = 'linear-gradient(135deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.4) 50%, rgba(0,0,0,0.85) 100%)';
+
+          const wrapper = document.createElement('div');
+          wrapper.className = 'bf-promo-overlay';
+          wrapper.setAttribute('role', 'dialog');
+          wrapper.setAttribute('aria-modal', 'true');
+          wrapper.setAttribute('aria-label', 'Promotional content');
+
+          // Theme style
+          const themeStyle = document.createElement('style');
+          themeStyle.textContent = `
+            .bf-promo-overlay {
+              --promo-accent: ${accent};
+              --promo-bg: ${this.config.surface || '#0a0a0a'};
+              --promo-text: ${this.config.text || '#ffffff'};
+              --promo-muted: ${this.config.muted || '#888'};
+              --promo-border: ${this.config.border || '#262626'};
+            }
+          `;
+          wrapper.appendChild(themeStyle);
+
+          // Content
+          const content = document.createElement('div');
+          content.className = 'bf-promo-content';
+
+          let bgStyle = '';
+          if (mainImage) bgStyle = `background-image: url('${mainImage}'); background-size: cover; background-position: center;`;
+          else if (bgImage) bgStyle = `background-image: url('${bgImage}'); background-size: cover; background-position: center;`;
+          else bgStyle = 'background: radial-gradient(ellipse at center, #1a1a2e 0%, #0a0a0a 100%);';
+
+          const bgLayer = document.createElement('div');
+          bgLayer.className = 'bf-promo-bg';
+          bgLayer.style.cssText = bgStyle + 'position:absolute;inset:0;z-index:0;';
+
+          const gradLayer = document.createElement('div');
+          gradLayer.className = 'bf-promo-gradient';
+          gradLayer.style.cssText =
+            `position:absolute;inset:0;z-index:1;background:${gradient};pointer-events:none;`;
+
+          const inner = document.createElement('div');
+          inner.className = 'bf-promo-inner';
+          inner.style.cssText =
+            'position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center;align-items:center;height:100%;padding:40px 28px;text-align:center;';
+
+          // Logo
+          if (logoImage) {
+            const logo = document.createElement('img');
+            logo.className = 'bf-promo-logo bf-promo-stagger';
+            logo.src = logoImage;
+            logo.alt = ad.title || 'Promo';
+            logo.style.cssText =
+              `max-width:${isMobile?'180px':'280px'};max-height:${isMobile?'80px':'120px'};object-fit:contain;margin-bottom:20px;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.6));`;
+            logo.loading = 'lazy';
+            inner.appendChild(logo);
+          }
+
+          // Badge
+          if (ad.badge) {
+            const badge = document.createElement('div');
+            badge.className = 'bf-promo-badge bf-promo-stagger';
+            badge.textContent = ad.badge;
+            badge.style.cssText =
+              `display:inline-block;padding:4px 14px;border-radius:999px;background:${accent};color:#fff;font-size:10px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:12px;`;
+            inner.appendChild(badge);
+          }
+
+          // Title
+          if (ad.title) {
+            const title = document.createElement('h2');
+            title.className = 'bf-promo-title bf-promo-stagger';
+            title.textContent = ad.title;
+            title.style.cssText =
+              `font-size:${isMobile?'28px':'56px'};font-weight:900;line-height:1.05;letter-spacing:-0.04em;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,0.8);margin-bottom:4px;`;
+            inner.appendChild(title);
+          }
+
+          // Subtitle
+          if (ad.subtitle) {
+            const sub = document.createElement('p');
+            sub.className = 'bf-promo-subtitle bf-promo-stagger';
+            sub.textContent = ad.subtitle;
+            sub.style.cssText =
+              `font-size:${isMobile?'16px':'22px'};font-weight:400;color:rgba(255,255,255,0.85);text-shadow:0 2px 12px rgba(0,0,0,0.8);margin-bottom:6px;`;
+            inner.appendChild(sub);
+          }
+
+          // Text
+          if (ad.text) {
+            const text = document.createElement('p');
+            text.className = 'bf-promo-text bf-promo-stagger';
+            text.textContent = ad.text;
+            text.style.cssText =
+              `font-size:${isMobile?'13px':'16px'};color:rgba(255,255,255,0.7);text-shadow:0 2px 8px rgba(0,0,0,0.8);margin-bottom:20px;max-width:600px;`;
+            inner.appendChild(text);
+          }
+
+          // Sponsor
+          if (ad.sponsor) {
+            const sponsor = document.createElement('div');
+            sponsor.className = 'bf-promo-sponsor bf-promo-stagger';
+            sponsor.textContent = 'Presented by ' + ad.sponsor;
+            sponsor.style.cssText =
+              `font-size:11px;color:rgba(255,255,255,0.5);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:16px;`;
+            inner.appendChild(sponsor);
+          }
+
+          // CTA
+          const ctaWrapper = document.createElement('div');
+          ctaWrapper.className = 'bf-promo-cta-wrapper bf-promo-stagger';
+          ctaWrapper.style.cssText =
+            'display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin-top:4px;';
+
+          const ctaBtn = document.createElement('button');
+          ctaBtn.className = 'bf-promo-cta';
+          ctaBtn.textContent = ad.button || 'Explore';
+          ctaBtn.style.cssText = `
+            padding:14px 40px; border:none; border-radius:8px; background:${accent}; color:#fff;
+            font-size:${isMobile?'14px':'16px'}; font-weight:800; letter-spacing:0.04em; cursor:pointer;
+            transition:transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow:0 8px 32px rgba(0,0,0,0.4); min-width:${isMobile?'200px':'240px'}; text-transform:uppercase;
+          `;
+          ctaBtn.addEventListener('mouseenter', () => {
+            ctaBtn.style.transform = 'scale(1.04)';
+            ctaBtn.style.boxShadow = '0 12px 40px rgba(0,0,0,0.6)';
+          });
+          ctaBtn.addEventListener('mouseleave', () => {
+            ctaBtn.style.transform = 'scale(1)';
+            ctaBtn.style.boxShadow = '0 8px 32px rgba(0,0,0,0.4)';
+          });
+          ctaBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (ad.buttonUrl && isValidURL(ad.buttonUrl)) {
+              this._fireAnalytics('promo_clicked', { ad_id: ad.id, title: ad.title, url: ad.buttonUrl });
+              window.open(ad.buttonUrl, '_blank', 'noopener,noreferrer');
+            }
+          });
+          ctaWrapper.appendChild(ctaBtn);
+          inner.appendChild(ctaWrapper);
+
+          // Countdown footer
+          const footer = document.createElement('div');
+          footer.className = 'bf-promo-footer bf-promo-stagger';
+          footer.style.cssText = 'margin-top:24px;display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;';
+
+          const showProgress = this.config.showProgressBar !== false;
+          if (showProgress) {
+            const progressWrap = document.createElement('div');
+            progressWrap.style.cssText =
+              'width:100%;max-width:320px;height:3px;background:rgba(255,255,255,0.15);border-radius:999px;overflow:hidden;';
+            const progressBar = document.createElement('div');
+            progressBar.id = 'bf-promo-progress';
+            progressBar.style.cssText =
+              `height:100%;width:100%;background:${accent};border-radius:999px;transition:width 0.3s linear;`;
+            progressWrap.appendChild(progressBar);
+            footer.appendChild(progressWrap);
+          }
+
+          const countdownWrap = document.createElement('div');
+          countdownWrap.style.cssText =
+            'display:flex;align-items:center;justify-content:center;gap:12px;color:rgba(255,255,255,0.6);font-size:13px;';
+          const countdownText = document.createElement('span');
+          countdownText.id = 'bf-promo-countdown-text';
+          countdownText.textContent = `Continue in ${this.config.skipAfter || DEFAULT_SKIP}s`;
+          countdownWrap.appendChild(countdownText);
+
+          const allowSkip = this.config.allowSkip !== false;
+          if (allowSkip) {
+            const skipBtn = document.createElement('button');
+            skipBtn.className = 'bf-promo-skip';
+            skipBtn.textContent = 'Skip ›';
+            skipBtn.style.cssText =
+              'background:transparent;border:none;color:rgba(255,255,255,0.5);font-size:13px;cursor:pointer;padding:4px 12px;border-radius:4px;transition:color 0.2s,background 0.2s;';
+            skipBtn.addEventListener('mouseenter', () => {
+              skipBtn.style.color = '#fff';
+              skipBtn.style.background = 'rgba(255,255,255,0.1)';
+            });
+            skipBtn.addEventListener('mouseleave', () => {
+              skipBtn.style.color = 'rgba(255,255,255,0.5)';
+              skipBtn.style.background = 'transparent';
+            });
+            skipBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              this._dismiss('skip');
+            });
+            countdownWrap.appendChild(skipBtn);
+          }
+
+          footer.appendChild(countdownWrap);
+          inner.appendChild(footer);
+
+          content.appendChild(bgLayer);
+          content.appendChild(gradLayer);
+          content.appendChild(inner);
+          wrapper.appendChild(content);
+
+          // Global styles for overlay
+          const overlayStyle = document.createElement('style');
+          overlayStyle.textContent = `
+            .bf-promo-overlay {
+              position:fixed; inset:0; z-index:2147483646;
+              display:flex; align-items:center; justify-content:center;
+              background:rgba(0,0,0,0.85); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+              opacity:0; transition:opacity 0.5s ease, backdrop-filter 0.5s ease;
+              will-change:opacity, backdrop-filter; overflow:hidden;
+            }
+            .bf-promo-overlay.bf-promo-visible { opacity:1; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+            .bf-promo-content {
+              position:relative; width:min(96vw, 880px); max-height:min(96vh, 720px);
+              aspect-ratio:16/9; border-radius:16px; overflow:hidden;
+              box-shadow:0 32px 80px rgba(0,0,0,0.8);
+              transform:scale(0.92) translateY(12px);
+              transition:transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+              will-change:transform; background:#0a0a0a;
+            }
+            .bf-promo-overlay.bf-promo-visible .bf-promo-content { transform:scale(1) translateY(0); }
+            .bf-promo-inner {
+              position:relative; z-index:2;
+              display:flex; flex-direction:column; justify-content:center; align-items:center;
+              height:100%; padding:32px 24px; text-align:center;
+            }
+            .bf-promo-stagger {
+              opacity:0; transform:translateY(16px) scale(0.96);
+              transition:opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+                         transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+              will-change:opacity, transform;
+            }
+            .bf-promo-stagger.bf-promo-stagger-in { opacity:1; transform:translateY(0) scale(1); }
+            @media (max-width: 700px) {
+              .bf-promo-content { width:min(98vw,100%); max-height:min(98vh,100%); aspect-ratio:auto; border-radius:12px; }
+              .bf-promo-inner { padding:24px 16px; justify-content:flex-end; }
+              .bf-promo-title { font-size:26px !important; }
+              .bf-promo-subtitle { font-size:14px !important; }
+              .bf-promo-text { font-size:12px !important; }
+              .bf-promo-cta { padding:12px 28px !important; font-size:13px !important; min-width:160px !important; }
+              .bf-promo-logo { max-width:140px !important; max-height:60px !important; margin-bottom:12px !important; }
+            }
+            @media (max-width: 400px) {
+              .bf-promo-inner { padding:16px 12px; }
+              .bf-promo-title { font-size:20px !important; }
+              .bf-promo-cta { padding:10px 20px !important; font-size:12px !important; min-width:120px !important; }
+            }
+            @media (prefers-reduced-motion: reduce) {
+              .bf-promo-overlay, .bf-promo-overlay.bf-promo-visible,
+              .bf-promo-content, .bf-promo-stagger, .bf-promo-stagger.bf-promo-stagger-in {
+                transition-duration: 0.01ms !important;
+              }
+            }
+          `;
+          wrapper.appendChild(overlayStyle);
+
+          // Keyboard / accessibility
+          wrapper.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') { e.preventDefault();
+              this._dismiss('escape'); }
+            if ((e.key === 'Enter' || e.key === ' ') && e.target === wrapper) {
+              e.preventDefault();
+              const cta = wrapper.querySelector('.bf-promo-cta');
+              if (cta) cta.focus();
+            }
+          });
+
+          // Focus trap
+          const focusable = wrapper.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+          if (focusable.length) {
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            wrapper.addEventListener('keydown', (e) => {
+              if (e.key === 'Tab') {
+                if (e.shiftKey && document.activeElement === first) { e.preventDefault();
+                  last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault();
+                  first.focus(); }
+              }
+            });
+            setTimeout(() => {
+              const cta = wrapper.querySelector('.bf-promo-cta');
+              if (cta) cta.focus();
+            }, 600);
+          }
+
+          return wrapper;
+        }
+
+        // ----- Video setup -----
+        _setupVideo(overlay, ad) {
+          const videoUrl = ad.video || ad.trailer;
+          if (!videoUrl || !isValidURL(videoUrl)) return;
+          const inner = overlay.querySelector('.bf-promo-inner');
+          if (!inner) return;
+          const existing = overlay.querySelector('.bf-promo-video-bg');
+          if (existing) return;
+
+          const video = document.createElement('video');
+          video.className = 'bf-promo-video-bg';
+          video.src = videoUrl;
+          video.muted = true;
+          video.autoplay = true;
+          video.playsInline = true;
+          video.loop = true;
+          video.preload = 'auto';
+          video.style.cssText =
+            'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;';
+          const bgLayer = overlay.querySelector('.bf-promo-bg');
+          if (bgLayer) bgLayer.parentNode.insertBefore(video, bgLayer);
+          else {
+            const content = overlay.querySelector('.bf-promo-content');
+            if (content) content.insertBefore(video, content.firstChild);
+          }
+          video.play().catch(() => { video.style.display = 'none';
+            this._fireAnalytics('promo_video_started', { ad_id: ad.id, success: false }); });
+          video.addEventListener('canplay', () => { this._fireAnalytics('promo_video_started', { ad_id: ad.id,
+              success: true }); });
+          video.addEventListener('error', () => { video.style.display = 'none'; });
+        }
+
+        // ----- Countdown -----
+        _startCountdown(seconds, ad) {
+          this._countdownValue = seconds;
+          const countdownText = document.getElementById('bf-promo-countdown-text');
+          const progressBar = document.getElementById('bf-promo-progress');
+          const total = seconds;
+
+          const update = () => {
+            if (this._isDismissed) return;
+            const rem = this._countdownValue;
+            if (countdownText) countdownText.textContent = `Continue in ${rem}s`;
+            if (progressBar) {
+              const pct = ((total - rem) / total) * 100;
+              progressBar.style.width = Math.min(100, pct) + '%';
+            }
+          };
+
+          update();
+
+          this._countdownTimer = setInterval(() => {
+            this._countdownValue -= 1;
+            if (this._isDismissed) { clearInterval(this._countdownTimer); return; }
+            if (this._countdownValue <= 0) {
+              clearInterval(this._countdownTimer);
+              this._countdownValue = 0;
+              if (countdownText) countdownText.textContent = 'Continue';
+              if (progressBar) progressBar.style.width = '100%';
+              this._dismiss('timeout');
+            } else {
+              update();
+            }
+          }, 1000);
+        }
+
+        // ----- Dismiss -----
+        _dismiss(reason) {
+          if (this._isDismissed) return;
+          this._isDismissed = true;
+          if (this._countdownTimer) { clearInterval(this._countdownTimer);
+            this._countdownTimer = null; }
+
+          this._fireAnalytics('promo_completed', {
+            ad_id: this.currentAd ? this.currentAd.id : 'unknown',
+            reason: reason,
+            duration: (this.config.skipAfter || DEFAULT_SKIP) - this._countdownValue
+          });
+
+          const overlay = this._overlayElement;
+          if (overlay) {
+            overlay.classList.remove('bf-promo-visible');
+            overlay.style.opacity = '0';
+            overlay.style.transform = 'scale(0.96)';
+            overlay.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+            setTimeout(() => {
+              if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+              this.isShowing = false;
+              this._overlayElement = null;
+              this._isDismissed = false;
+              this._reschedule();
+              if (this._onCompleteCallback) {
+                try { this._onCompleteCallback(); } catch (_) {}
+                this._onCompleteCallback = null;
+              }
+            }, 400);
+          } else {
+            this.isShowing = false;
+            this._reschedule();
+            if (this._onCompleteCallback) {
+              try { this._onCompleteCallback(); } catch (_) {}
+              this._onCompleteCallback = null;
+            }
+          }
+        }
+
+        // ----- Analytics -----
+        _fireAnalytics(eventName, data) {
+          try {
+            if (typeof gtag === 'function') gtag('event', eventName, data || {});
+            if (typeof dataLayer !== 'undefined' && Array.isArray(dataLayer)) {
+              dataLayer.push({ event: eventName, ...(data || {}) });
+            }
+            if (typeof fbq === 'function') fbq('track', eventName, data || {});
+            if (window._bfilmy_debug) console.log('[BFILMY Promo]', eventName, data);
+          } catch (_) {}
+        }
+
+        // ----- Public API -----
+        show(options) {
+          // Force show (bypass scheduler) – used if needed externally
+          if (this.isShowing) return;
+          this._onCompleteCallback = options?.onComplete || null;
+          this._tryShowPromo();
+        }
+
+        hide() {
+          if (this.isShowing) this._dismiss('manual');
+        }
+
+        pause() { this.isPaused = true; if (this._scheduledTimer) { clearTimeout(this._scheduledTimer);
+            this._scheduledTimer = null; } }
+        resume() { this.isPaused = false;
+          this._reschedule(); }
+        refresh() { this._fetchConfig(); }
+        next() { if (this.isShowing) this._dismiss('next'); }
+        getQueue() { return this.queue.map(a => a.id); }
+        destroy() {
+          if (this._scheduledTimer) clearTimeout(this._scheduledTimer);
+          if (this._countdownTimer) clearInterval(this._countdownTimer);
+          if (this._idleTimer) clearTimeout(this._idleTimer);
+          if (this._idleCheckTimer) clearInterval(this._idleCheckTimer);
+          if (this.abortController) this.abortController.abort();
+          if (this._overlayElement && this._overlayElement.parentNode) this._overlayElement.parentNode.removeChild(this
+            ._overlayElement);
+          // Remove event listeners?
+        }
+      }
+
+      // ============================================================
+      // 2.7 EXPOSE GLOBALLY
+      // ============================================================
+      const engine = new PromoEngine();
+      window.BFILMYPromoEngine = engine;
+      // Expose convenience methods
+      window.BFILMYAds = {
+        show: (options) => engine.show(options),
+        hide: () => engine.hide(),
+        pause: () => engine.pause(),
+        resume: () => engine.resume(),
+        refresh: () => engine.refresh(),
+        next: () => engine.next(),
+        queue: () => engine.getQueue(),
+        scheduler: () => ({ isPaused: engine.isPaused }),
+        analytics: () => ({}), // could expose history
+        destroy: () => engine.destroy(),
+        updateCampaigns: () => engine.refresh()
+      };
+
+      console.log('[BFILMY] Enterprise Promotional Engine ready');
     })();
-</script>
+  </script>
 </body>
 </html>
