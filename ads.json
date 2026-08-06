@@ -46,10 +46,10 @@
       "devices": ["mobile", "desktop"],
       "languages": ["en"],
 
-      "frequency": 0.75,
-      "sessionCap": 2,
-      "dailyCap": 5,
-      "weeklyCap": 20
+      "frequency": 1,
+      "sessionCap": 3,
+      "dailyCap": 8,
+      "weeklyCap": 25
     },
 
     {
