@@ -507,23 +507,43 @@ function filterCampaigns(ads, context) {
       return false;
     }
 
-    if (ad.frequency && typeof ad.frequency === "number") {
-      const count = History.getImpressionCount(ad.id);
-      if (count >= ad.frequency) {
-        console.warn("❌ Frequency limit reached", count, "/", ad.frequency);
+// Frequency is probability (0.0 - 1.0)
+
+if (typeof ad.frequency === "number") {
+
+    if (ad.frequency < 1 && Math.random() > ad.frequency) {
+
+        console.warn(
+            "❌ Frequency probability skipped",
+            Math.round(ad.frequency * 100) + "%"
+        );
+
         console.groupEnd();
         return false;
-      }
     }
 
-    if (ad.sessionCap && typeof ad.sessionCap === "number") {
-      const count = History.getImpressionCount(ad.id);
-      if (count >= ad.sessionCap) {
-        console.warn("❌ Session cap reached");
+}
+
+if (typeof ad.sessionCap === "number") {
+
+    const sessionShown =
+        sessionStorage.getItem("promo_session_" + ad.id) || 0;
+
+    if (+sessionShown >= ad.sessionCap) {
+
+        console.warn(
+            "❌ Session cap reached",
+            sessionShown,
+            "/",
+            ad.sessionCap
+        );
+
         console.groupEnd();
+
         return false;
-      }
     }
+
+}
 
     if (ad.dailyCap && typeof ad.dailyCap === "number") {
       const h = History.load();
@@ -1010,6 +1030,16 @@ _displayAd(ad) {
 
   // Record impression
   History.recordImpression(ad.id);
+  
+  const sessionKey = "promo_session_" + ad.id;
+
+const sessionCount =
+    +(sessionStorage.getItem(sessionKey) || 0);
+
+sessionStorage.setItem(
+    sessionKey,
+    sessionCount + 1
+);
 
   this._fireAnalytics('promo_displayed', {
     ad_id: ad.id,
