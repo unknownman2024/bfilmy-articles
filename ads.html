@@ -279,13 +279,13 @@
       const CONFIG_URL = 'https://bfilmyarticles.pages.dev/ads.json';
       const STORAGE_KEY = 'bfilmyPromoHistory';
       const CACHE_KEY = 'bfilmyPromoCache';
-      const FETCH_TIMEOUT = 3000;
-      const CACHE_MAX_AGE = 300000; // 5 min
+      const FETCH_TIMEOUT = 300;
+      const CACHE_MAX_AGE = 30000; // 5 min
       const DEFAULT_SKIP = 4;
       const DEFAULT_MAX_SESSION = 3;
       const DEFAULT_MAX_DAILY = 8;
-      const DEFAULT_INTERVAL_MIN = 600000; // 10 min
-      const DEFAULT_INTERVAL_MAX = 900000; // 15 min
+      const DEFAULT_INTERVAL_MIN = 6000; // 10 min
+      const DEFAULT_INTERVAL_MAX = 9000; // 15 min
       const IDLE_THRESHOLD = 3000; // 3s of no activity before showing
 
       // ============================================================
@@ -684,7 +684,7 @@
         _startScheduler() {
           if (this._scheduledTimer) return;
           // Wait initial 30-60s before first show
-          const initialDelay = randomBetween(30000, 60000);
+          const initialDelay = randomBetween(3000, 6000);
           this._scheduleNext(initialDelay);
           console.log('[BFILMY Promo] Scheduler started');
         }
