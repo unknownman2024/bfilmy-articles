@@ -1,0 +1,68 @@
+{
+  "items": [
+    {
+      "movie": "Toxic USA Sales",
+      "status": "hot",
+      "alert": "HOT",
+      "release": "2026-08-26",
+      "region": "USA",
+      "priority": 1
+    },
+    {
+      "movie": "Spirit Buzz",
+      "status": "live",
+      "alert": "LIVE",
+      "release": "2026-08-20",
+      "region": "India",
+      "priority": 2
+    },
+    {
+      "movie": "DC Advance",
+      "status": "up",
+      "alert": "UP",
+      "release": "2026-08-07",
+      "region": "Tamil Nadu",
+      "priority": 3
+    },
+    {
+      "movie": "1 Nenokkadine Tracking",
+      "status": "new",
+      "alert": "NEW",
+      "release": "2026-09-01",
+      "region": "Telugu",
+      "priority": 4
+    },
+    {
+      "movie": "Global IMAX Openings",
+      "status": "breaking",
+      "alert": "BREAKING",
+      "release": "2026-08-12",
+      "region": "Worldwide",
+      "priority": 1
+    },
+    {
+      "movie": "Nepal Market Watch",
+      "status": "watch",
+      "alert": "WATCH",
+      "release": "2026-08-18",
+      "region": "Nepal",
+      "priority": 5
+    },
+    {
+      "movie": "UAE Premieres",
+      "status": "up",
+      "alert": "UP",
+      "release": "2026-08-14",
+      "region": "UAE",
+      "priority": 3
+    },
+    {
+      "movie": "Weekend Forecast",
+      "status": "hot",
+      "alert": "HOT",
+      "release": "2026-08-13",
+      "region": "India",
+      "priority": 2
+    }
+  ]
+}
