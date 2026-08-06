@@ -277,16 +277,16 @@
       // 2.1 CONFIGURATION & CONSTANTS
       // ============================================================
       const CONFIG_URL = 'https://bfilmyarticles.pages.dev/ads.json';
-      const STORAGE_KEY = 'bfilmyPromoHistory';
+      const STORAGE_KEY = 'bfilmyPromoHistory_v2';
       const CACHE_KEY = 'bfilmyPromoCache';
       const FETCH_TIMEOUT = 300;
       const CACHE_MAX_AGE = 30000; // 5 min
       const DEFAULT_SKIP = 4;
       const DEFAULT_MAX_SESSION = 3;
       const DEFAULT_MAX_DAILY = 8;
-      const DEFAULT_INTERVAL_MIN = 6000; // 10 min
-      const DEFAULT_INTERVAL_MAX = 9000; // 15 min
-      const IDLE_THRESHOLD = 3000; // 3s of no activity before showing
+      const DEFAULT_INTERVAL_MIN = 60000; // 10 min
+      const DEFAULT_INTERVAL_MAX = 90000; // 15 min
+      const IDLE_THRESHOLD = 1000; // 3s of no activity before showing
 
       // ============================================================
       // 2.2 UTILITIES
@@ -311,7 +311,18 @@
 
       function getCountry() { return 'IN'; } // fallback; could use geo-IP in production
 
-      function getLanguage() { return (navigator.language || 'en').split('-')[0] || 'en'; }
+function getLanguage() {
+    const lang = (navigator.language || 'en').toLowerCase();
+
+    if (lang.startsWith('hi')) return 'hi';
+    if (lang.startsWith('ta')) return 'ta';
+    if (lang.startsWith('te')) return 'te';
+    if (lang.startsWith('ml')) return 'ml';
+    if (lang.startsWith('kn')) return 'kn';
+    if (lang.startsWith('bn')) return 'bn';
+
+    return 'en';
+}
 
       function debounce(fn, ms) {
         let timer;
@@ -429,66 +440,181 @@
       // ============================================================
       // 2.5 CAMPAIGN FILTER & SELECTION
       // ============================================================
-      function filterCampaigns(ads, context) {
-        if (!Array.isArray(ads) || ads.length === 0) return [];
-        const nowTs = now();
-        const device = context.device || getDeviceType();
-        const country = context.country || getCountry();
-        const lang = context.language || getLanguage();
-        const sessionCount = context.sessionCount || History.getSessionCount();
-        const dailyCount = context.dailyCount || History.getDailyCount();
-        const weeklyCount = context.weeklyCount || History.getWeeklyCount();
-        const shownIds = History.getShownIds();
+function filterCampaigns(ads, context) {
 
-        return ads.filter(ad => {
-          if (ad.enabled === false) return false;
-          // Date range
-          if (ad.start) { const s = new Date(ad.start).getTime(); if (isNaN(s) || nowTs < s) return false; }
-          if (ad.end) { const e = new Date(ad.end).getTime(); if (isNaN(e) || nowTs > e) return false; }
-          // Country
-          if (ad.countries && ad.countries.length && !ad.countries.includes(country)) return false;
-          // Device
-          if (ad.devices && ad.devices.length && !ad.devices.includes(device)) return false;
-          // Language
-          if (ad.languages && ad.languages.length && !ad.languages.includes(lang)) return false;
-          // Frequency cap (global per campaign)
-          if (ad.frequency && typeof ad.frequency === 'number') {
-            const count = History.getImpressionCount(ad.id);
-            if (count >= ad.frequency) return false;
-          }
-          // Session cap per campaign (if present)
-          if (ad.sessionCap && typeof ad.sessionCap === 'number') {
-            const count = History.getImpressionCount(ad.id);
-            if (count >= ad.sessionCap) return false;
-          }
-          // Daily cap per campaign
-          if (ad.dailyCap && typeof ad.dailyCap === 'number') {
-            const h = History.load();
-            const today = new Date().toDateString();
-            const dailyShown = h.shown.filter(s => s.id === ad.id && new Date(s.ts).toDateString() === today).length;
-            if (dailyShown >= ad.dailyCap) return false;
-          }
-          // Weekly cap per campaign
-          if (ad.weeklyCap && typeof ad.weeklyCap === 'number') {
-            const h = History.load();
-            const weekKey = h._week;
-            const weeklyShown = h.shown.filter(s => s.id === ad.id && h._week === weekKey).length;
-            if (weeklyShown >= ad.weeklyCap) return false;
-          }
-          // Global session cap
-          if (context.maxAdsPerSession !== undefined && sessionCount >= context.maxAdsPerSession) return false;
-          // Global daily cap
-          if (context.maxAdsPerDay !== undefined && dailyCount >= context.maxAdsPerDay) return false;
-          // Global weekly cap
-          if (context.maxAdsPerWeek !== undefined && weeklyCount >= context.maxAdsPerWeek) return false;
-          // Avoid same ad twice in a row (unless it's the only one)
-          if (History.getLastShown() === ad.id && shownIds.size > 1) return false;
-          // Must have at least one image
-          if (!ad.landscape && !ad.portrait && !ad.background && !ad.logo) return false;
-          return true;
-        });
+  if (!Array.isArray(ads) || ads.length === 0) return [];
+
+  const nowTs = now();
+  const device = context.device || getDeviceType();
+  const country = context.country || getCountry();
+  const lang = context.language || getLanguage();
+  const sessionCount = context.sessionCount || History.getSessionCount();
+  const dailyCount = context.dailyCount || History.getDailyCount();
+  const weeklyCount = context.weeklyCount || History.getWeeklyCount();
+  const shownIds = History.getShownIds();
+
+  console.group("[BFILMY Promo] Campaign Filtering");
+  console.log("Device:", device);
+  console.log("Country:", country);
+  console.log("Language:", lang);
+  console.log("Session:", sessionCount);
+  console.log("Daily:", dailyCount);
+  console.log("Weekly:", weeklyCount);
+
+  const result = ads.filter(ad => {
+
+    console.group("Checking:", ad.id);
+
+    if (ad.enabled === false) {
+      console.warn("❌ Disabled");
+      console.groupEnd();
+      return false;
+    }
+
+    if (ad.start) {
+      const s = new Date(ad.start).getTime();
+      if (isNaN(s) || nowTs < s) {
+        console.warn("❌ Start date not reached", ad.start);
+        console.groupEnd();
+        return false;
       }
+    }
 
+    if (ad.end) {
+      const e = new Date(ad.end).getTime();
+      if (isNaN(e) || nowTs > e) {
+        console.warn("❌ Campaign expired", ad.end);
+        console.groupEnd();
+        return false;
+      }
+    }
+
+    if (ad.countries && ad.countries.length && !ad.countries.includes(country)) {
+      console.warn("❌ Country mismatch", country, ad.countries);
+      console.groupEnd();
+      return false;
+    }
+
+    if (ad.devices && ad.devices.length && !ad.devices.includes(device)) {
+      console.warn("❌ Device mismatch", device, ad.devices);
+      console.groupEnd();
+      return false;
+    }
+
+    if (ad.languages && ad.languages.length && !ad.languages.includes(lang)) {
+      console.warn("❌ Language mismatch", lang, ad.languages);
+      console.groupEnd();
+      return false;
+    }
+
+    if (ad.frequency && typeof ad.frequency === "number") {
+      const count = History.getImpressionCount(ad.id);
+      if (count >= ad.frequency) {
+        console.warn("❌ Frequency limit reached", count, "/", ad.frequency);
+        console.groupEnd();
+        return false;
+      }
+    }
+
+    if (ad.sessionCap && typeof ad.sessionCap === "number") {
+      const count = History.getImpressionCount(ad.id);
+      if (count >= ad.sessionCap) {
+        console.warn("❌ Session cap reached");
+        console.groupEnd();
+        return false;
+      }
+    }
+
+    if (ad.dailyCap && typeof ad.dailyCap === "number") {
+      const h = History.load();
+      const today = new Date().toDateString();
+      const dailyShown = h.shown.filter(s =>
+        s.id === ad.id &&
+        new Date(s.ts).toDateString() === today
+      ).length;
+
+      if (dailyShown >= ad.dailyCap) {
+        console.warn("❌ Daily cap reached");
+        console.groupEnd();
+        return false;
+      }
+    }
+
+    if (ad.weeklyCap && typeof ad.weeklyCap === "number") {
+      const h = History.load();
+      const weekKey = h._week;
+
+      const weeklyShown = h.shown.filter(s =>
+        s.id === ad.id &&
+        h._week === weekKey
+      ).length;
+
+      if (weeklyShown >= ad.weeklyCap) {
+        console.warn("❌ Weekly cap reached");
+        console.groupEnd();
+        return false;
+      }
+    }
+
+    if (
+      context.maxAdsPerSession !== undefined &&
+      sessionCount >= context.maxAdsPerSession
+    ) {
+      console.warn("❌ Global session limit reached");
+      console.groupEnd();
+      return false;
+    }
+
+    if (
+      context.maxAdsPerDay !== undefined &&
+      dailyCount >= context.maxAdsPerDay
+    ) {
+      console.warn("❌ Global daily limit reached");
+      console.groupEnd();
+      return false;
+    }
+
+    if (
+      context.maxAdsPerWeek !== undefined &&
+      weeklyCount >= context.maxAdsPerWeek
+    ) {
+      console.warn("❌ Global weekly limit reached");
+      console.groupEnd();
+      return false;
+    }
+
+    if (
+      History.getLastShown() === ad.id &&
+      shownIds.size > 1
+    ) {
+      console.warn("❌ Same ad shown last time");
+      console.groupEnd();
+      return false;
+    }
+
+    if (
+      !ad.landscape &&
+      !ad.portrait &&
+      !ad.background &&
+      !ad.logo
+    ) {
+      console.warn("❌ No usable image");
+      console.groupEnd();
+      return false;
+    }
+
+    console.log("✅ ACCEPTED");
+    console.groupEnd();
+
+    return true;
+
+  });
+
+  console.log("Final Queue:", result.map(x => x.id));
+  console.groupEnd();
+
+  return result;
+}
       function weightedSelect(ads) {
         if (!ads || ads.length === 0) return null;
         if (ads.length === 1) return ads[0];
@@ -684,7 +810,7 @@
         _startScheduler() {
           if (this._scheduledTimer) return;
           // Wait initial 30-60s before first show
-          const initialDelay = randomBetween(3000, 6000);
+          const initialDelay = 1000;
           this._scheduleNext(initialDelay);
           console.log('[BFILMY Promo] Scheduler started');
         }
@@ -704,57 +830,93 @@
           this._scheduleNext(interval);
         }
 
-        // ----- Try show promo -----
-        _tryShowPromo() {
-          if (this.isShowing || this.isPaused) {
-            this._reschedule();
-            return;
-          }
-          if (!this._isPageVisible) {
-            this._reschedule();
-            return;
-          }
-          // Check idle
-          if (!this._isIdle) {
-            // Wait until idle
-            this._waitForIdle();
-            return;
-          }
-          // Check if any modal/dialog open
-          if (document.querySelector('.bf-promo-overlay, #bfilmy-adblock, [role="dialog"], .modal, [data-modal]')) {
-            this._reschedule();
-            return;
-          }
-          // Check video fullscreen
-          if (document.fullscreenElement || document.webkitFullscreenElement) {
-            this._reschedule();
-            return;
-          }
 
-          // Select ad
-          const ad = this._selectNextAd();
-          if (!ad) {
-            this._reschedule();
-            return;
-          }
 
-          // Check frequency caps again (just in case)
-          const context = {
-            sessionCount: History.getSessionCount(),
-            dailyCount: History.getDailyCount(),
-            weeklyCount: History.getWeeklyCount(),
-          };
-          const filtered = filterCampaigns([ad], context);
-          if (filtered.length === 0) {
-            this._buildQueue(); // rebuild queue as this ad may be exhausted
-            this._reschedule();
-            return;
-          }
 
-          // Show the ad
-          this.currentAd = ad;
-          this._displayAd(ad);
-        }
+
+_tryShowPromo() {
+
+    console.group("[BFILMY Promo] Try Show");
+
+    console.log("Showing:", this.isShowing);
+    console.log("Paused:", this.isPaused);
+    console.log("Page Visible:", this._isPageVisible);
+    console.log("Idle:", this._isIdle);
+    console.log("Queue:", this.queue.map(a => a.id));
+
+    if (this.isShowing || this.isPaused) {
+        console.warn("❌ Blocked: Already showing or paused");
+        console.groupEnd();
+        this._reschedule();
+        return;
+    }
+
+    if (!this._isPageVisible) {
+        console.warn("❌ Blocked: Page hidden");
+        console.groupEnd();
+        this._reschedule();
+        return;
+    }
+
+    // Check idle
+    if (!this._isIdle) {
+        console.warn("❌ Blocked: User not idle");
+        console.groupEnd();
+        this._waitForIdle();
+        return;
+    }
+
+    // Check if any modal/dialog open
+    if (document.querySelector('.bf-promo-overlay, #bfilmy-adblock, [role="dialog"], .modal, [data-modal]')) {
+        console.warn("❌ Blocked: Another modal is open");
+        console.groupEnd();
+        this._reschedule();
+        return;
+    }
+
+    // Check video fullscreen
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+        console.warn("❌ Blocked: Fullscreen mode");
+        console.groupEnd();
+        this._reschedule();
+        return;
+    }
+
+    // Select ad
+    const ad = this._selectNextAd();
+
+    if (!ad) {
+        console.warn("❌ No eligible ad found");
+        console.groupEnd();
+        this._reschedule();
+        return;
+    }
+
+    console.log("✅ Selected Ad:", ad.id);
+
+    // Check frequency caps again
+    const context = {
+        sessionCount: History.getSessionCount(),
+        dailyCount: History.getDailyCount(),
+        weeklyCount: History.getWeeklyCount(),
+    };
+
+    const filtered = filterCampaigns([ad], context);
+
+    if (filtered.length === 0) {
+        console.warn("❌ Selected ad rejected by filterCampaigns()");
+        console.groupEnd();
+        this._buildQueue();
+        this._reschedule();
+        return;
+    }
+
+    console.log("✅ Displaying:", ad.id);
+    console.groupEnd();
+
+    this.currentAd = ad;
+    this._displayAd(ad);
+}
 
         _waitForIdle() {
           if (this._idleTimer) return;
@@ -784,7 +946,7 @@
                 // Could trigger an attempt, but scheduler handles it
               }
             }
-          }, 5000);
+          }, 1000);
         }
 
         // ----- Visibility / Pause -----
@@ -804,12 +966,20 @@
         }
 
         // ----- Display overlay -----
-        _displayAd(ad) {
-          // Record impression
-          History.recordImpression(ad.id);
-          this._fireAnalytics('promo_displayed', { ad_id: ad.id, title: ad.title });
+_displayAd(ad) {
 
-          const overlay = this._buildOverlay(ad);
+  // Reset previous state
+  this._isDismissed = false;
+
+  // Record impression
+  History.recordImpression(ad.id);
+
+  this._fireAnalytics('promo_displayed', {
+    ad_id: ad.id,
+    title: ad.title
+  });
+
+  const overlay = this._buildOverlay(ad);
           document.body.appendChild(overlay);
           this._overlayElement = overlay;
           this.isShowing = true;
@@ -1019,6 +1189,8 @@
             const skipBtn = document.createElement('button');
             skipBtn.className = 'bf-promo-skip';
             skipBtn.textContent = 'Skip ›';
+            skipBtn.disabled = true;
+skipBtn.style.opacity = ".4";
             skipBtn.style.cssText =
               'background:transparent;border:none;color:rgba(255,255,255,0.5);font-size:13px;cursor:pointer;padding:4px 12px;border-radius:4px;transition:color 0.2s,background 0.2s;';
             skipBtn.addEventListener('mouseenter', () => {
