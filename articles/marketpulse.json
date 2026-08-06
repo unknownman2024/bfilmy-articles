@@ -1,0 +1,68 @@
+{
+  "items": [
+    {
+      "title": "Telugu Market",
+      "percentage": "+12.4%",
+      "direction": "up",
+      "icon": "🇮🇳",
+      "status": "bullish",
+      "tooltip": "Strong advance bookings for upcoming releases"
+    },
+    {
+      "title": "Hindi Market",
+      "percentage": "+7.8%",
+      "direction": "up",
+      "icon": "🇮🇳",
+      "status": "bullish",
+      "tooltip": "Steady growth driven by multiplex chains"
+    },
+    {
+      "title": "Tamil Market",
+      "percentage": "-3.1%",
+      "direction": "down",
+      "icon": "🇮🇳",
+      "status": "bearish",
+      "tooltip": "Sluggish weekend due to cricket season"
+    },
+    {
+      "title": "Overseas (USA)",
+      "percentage": "+18.2%",
+      "direction": "up",
+      "icon": "🇺🇸",
+      "status": "bullish",
+      "tooltip": "Strong diaspora turnout for Indian films"
+    },
+    {
+      "title": "Canada",
+      "percentage": "+9.5%",
+      "direction": "up",
+      "icon": "🇨🇦",
+      "status": "bullish",
+      "tooltip": "Growing Punjabi audience"
+    },
+    {
+      "title": "Nepal",
+      "percentage": "-2.0%",
+      "direction": "down",
+      "icon": "🇳🇵",
+      "status": "neutral",
+      "tooltip": "Political instability affecting shows"
+    },
+    {
+      "title": "UAE",
+      "percentage": "+15.3%",
+      "direction": "up",
+      "icon": "🇦🇪",
+      "status": "bullish",
+      "tooltip": "Premier weekend for big releases"
+    },
+    {
+      "title": "Australia",
+      "percentage": "+6.7%",
+      "direction": "up",
+      "icon": "🇦🇺",
+      "status": "bullish",
+      "tooltip": "Consistent performance in major cities"
+    }
+  ]
+}
