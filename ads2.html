@@ -1853,7 +1853,7 @@
     }
 
     // ========================================================================
-    // SCHEDULER – V9 (monotonic, pauses/resumes)
+    // SCHEDULER – V9.1 (supports pending trigger on visibility restore)
     // ========================================================================
     class Scheduler {
         constructor(logger) {
@@ -1876,12 +1876,19 @@
             this._minInterval = 900000;
             this._maxInterval = 900000;
             this._onTrigger = null;
+            this._pendingTrigger = false;  // NEW: flag to trigger when page becomes visible
 
             this._visibilityHandler = () => {
                 if (document.hidden) {
                     this._pauseTimer();
                 } else {
                     this._resumeTimer();
+                    // NEW: if we have a pending trigger, fire it now
+                    if (this._pendingTrigger) {
+                        this._pendingTrigger = false;
+                        this.logger.debug('Scheduler', 'Page visible, firing pending trigger');
+                        this._trigger();
+                    }
                 }
             };
             document.addEventListener('visibilitychange', this._visibilityHandler, { passive: true });
@@ -1990,8 +1997,10 @@
         }
 
         _trigger() {
+            // MODIFIED: if page is hidden, set pending flag instead of rescheduling
             if (this._paused || !this._pageVisible) {
-                this._reschedule();
+                this._pendingTrigger = true;
+                this.logger.debug('Scheduler', 'Page hidden – pending trigger set');
                 return;
             }
 
