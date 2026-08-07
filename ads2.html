@@ -1698,22 +1698,36 @@ if (this._pendingTrigger) {
             }, 1000);
         }
 
-        _schedule(delay) {
-            if (this._timer) {
-                clearTimeout(this._timer);
-                this._timer = null;
-            }
-            if (this._paused) return;
-            const clamped = Math.min(Math.max(delay, this._minInterval), this._maxInterval);
-            this._scheduledStartTime = performance.now();
-            this._scheduledDelay = clamped;
-            this._remainingTime = clamped;
-            this._timerPaused = false;
-            this._timer = setTimeout(() => {
-                this._timer = null;
-                this._trigger();
-            }, clamped);
-        }
+_schedule(delay) {
+    if (this._timer) {
+        clearTimeout(this._timer);
+        this._timer = null;
+    }
+
+    if (this._paused) return;
+
+    // Do NOT clamp the very first delay.
+    let actualDelay;
+
+    if (!this._firstTriggerFired) {
+        actualDelay = Math.max(0, delay);
+    } else {
+        actualDelay = Math.min(
+            Math.max(delay, this._minInterval),
+            this._maxInterval
+        );
+    }
+
+    this._scheduledStartTime = performance.now();
+    this._scheduledDelay = actualDelay;
+    this._remainingTime = actualDelay;
+    this._timerPaused = false;
+
+    this._timer = setTimeout(() => {
+        this._timer = null;
+        this._trigger();
+    }, actualDelay);
+}
 
         _pauseTimer() {
             if (this._timerPaused) return;
@@ -1753,18 +1767,40 @@ if (this._pendingTrigger) {
                 return;
             }
 
-            // Mark first trigger fired
-            this._firstTriggerFired = true;
 
-            const isIdle = Date.now() - this._lastUserActivity > this._idleThreshold;
-            if (!isIdle) {
-                if (this._idleWaitStart && (Date.now() - this._idleWaitStart > this._maxIdleWait)) {
-                    this.logger.debug('Scheduler', 'Idle wait timeout, forcing trigger');
-                } else {
-                    this._schedule(this._idleThreshold);
-                    return;
-                }
-            }
+
+
+
+
+// Skip idle detection for the very first impression.
+if (this._firstTriggerFired) {
+
+    const isIdle =
+        Date.now() - this._lastUserActivity > this._idleThreshold;
+
+    if (!isIdle) {
+
+        if (
+            this._idleWaitStart &&
+            (Date.now() - this._idleWaitStart > this._maxIdleWait)
+        ) {
+
+            this.logger.debug(
+                'Scheduler',
+                'Idle wait timeout, forcing trigger'
+            );
+
+        } else {
+
+            this._schedule(this._idleThreshold);
+            return;
+
+        }
+    }
+}
+
+// First successful trigger.
+this._firstTriggerFired = true;
 
             if (this._onTrigger) {
                 try {
