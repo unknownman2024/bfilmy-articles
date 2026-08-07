@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>BFILMY Promo Engine – Enterprise V9.1 </title>
+    <title>BFILMY Promo Engine – Enterprise V9 (Fixed)</title>
 </head>
 <body>
 <script>
@@ -12,6 +12,7 @@
  * ========================================================================
  * FIXED: Removed duplicate singleton check from PromoEngine constructor.
  *        Improved error handling so global is always assigned.
+ *        FIXED: Scheduler now updates _pageVisible on visibilitychange.
  * ========================================================================
  */
 
@@ -1853,7 +1854,7 @@
     }
 
     // ========================================================================
-    // SCHEDULER – V9.1 (supports pending trigger on visibility restore)
+    // SCHEDULER – V9.2 (fixed visibility handling)
     // ========================================================================
     class Scheduler {
         constructor(logger) {
@@ -1876,14 +1877,15 @@
             this._minInterval = 900000;
             this._maxInterval = 900000;
             this._onTrigger = null;
-            this._pendingTrigger = false;  // NEW: flag to trigger when page becomes visible
+            this._pendingTrigger = false;
 
             this._visibilityHandler = () => {
                 if (document.hidden) {
+                    this._pageVisible = false;   // FIXED: update page visibility
                     this._pauseTimer();
                 } else {
+                    this._pageVisible = true;    // FIXED: update page visibility
                     this._resumeTimer();
-                    // NEW: if we have a pending trigger, fire it now
                     if (this._pendingTrigger) {
                         this._pendingTrigger = false;
                         this.logger.debug('Scheduler', 'Page visible, firing pending trigger');
@@ -1997,7 +1999,6 @@
         }
 
         _trigger() {
-            // MODIFIED: if page is hidden, set pending flag instead of rescheduling
             if (this._paused || !this._pageVisible) {
                 this._pendingTrigger = true;
                 this.logger.debug('Scheduler', 'Page hidden – pending trigger set');
@@ -2389,7 +2390,7 @@
         window.BFILMYPromoEngine.diagnostics = () => engine.diagnostics();
     }
 
-    console.log('[BFILMY] Enterprise Promotional Engine V9 ready (FIXED – singleton guard removed, error handling improved)');
+    console.log('[BFILMY] Enterprise Promotional Engine V9 ready (FIXED – singleton guard removed, error handling improved, scheduler visibility fixed)');
 })();
 </script>
 </body>
