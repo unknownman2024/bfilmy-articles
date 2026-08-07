@@ -30,23 +30,15 @@
       if (this.levels[level] < this.levels[this.level]) return;
       const prefix = `[BFILMY][${tag}]`;
       switch (level) {
-        case 'debug':
-          console.debug(prefix, ...args);
-          break;
-        case 'info':
-          console.info(prefix, ...args);
-          break;
-        case 'warn':
-          console.warn(prefix, ...args);
-          break;
-        case 'error':
-          console.error(prefix, ...args);
-          break;
+        case 'debug': console.debug(prefix, ...args); break;
+        case 'info':  console.info(prefix, ...args); break;
+        case 'warn':  console.warn(prefix, ...args); break;
+        case 'error': console.error(prefix, ...args); break;
       }
     }
     debug(tag, ...args) { this._log('debug', tag, ...args); }
-    info(tag, ...args) { this._log('info', tag, ...args); }
-    warn(tag, ...args) { this._log('warn', tag, ...args); }
+    info(tag, ...args)  { this._log('info', tag, ...args); }
+    warn(tag, ...args)  { this._log('warn', tag, ...args); }
     error(tag, ...args) { this._log('error', tag, ...args); }
     setLevel(level) { if (this.levels[level] !== undefined) this.level = level; }
   }
@@ -82,7 +74,6 @@
     timeoutPromise: (ms, message = 'Timeout') => new Promise((_, reject) => { const id = setTimeout(() => { clearTimeout(id); reject(new Error(message)); }, ms); return () => clearTimeout(id); }),
     isCooldownExpired: (lastTimestamp, cooldownMs) => { if (!lastTimestamp) return true; return (Date.now() - lastTimestamp) >= cooldownMs; },
     getRemainingCooldown: (lastTimestamp, cooldownMs) => { if (!lastTimestamp) return 0; const elapsed = Date.now() - lastTimestamp; return Math.max(0, cooldownMs - elapsed); },
-    // NEW: UUID v4 generator
     generateUUID: () => {
       return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
         const r = Math.random() * 16 | 0;
@@ -213,7 +204,7 @@
   }
 
   // ========================================================================
-  // HISTORY MANAGER (unchanged)
+  // HISTORY MANAGER (unchanged – session resets on browser restart)
   // ========================================================================
   class HistoryManager {
     constructor(logger) {
@@ -247,6 +238,7 @@
           this._data._week = weekKey;
         }
 
+        // Session resets when sessionStorage is cleared (browser restart or new tab)
         if (!sessionStorage.getItem(this.SESSION_FLAG)) {
           this._data.sessionCount = 0;
           this._data.sessionStart = Utils.now();
@@ -1678,44 +1670,34 @@
     }
   }
 
-// ---- 5. BeaconTransport (CORS-friendly) ----
-class BeaconTransport {
-  constructor(logger, endpoint) {
-    this.logger = logger;
-    this.endpoint = endpoint;
-  }
-
-  async send(batch) {
-    const payload = JSON.stringify(batch);
-
-    // 1. Use sendBeacon (cross-origin allowed, no preflight)
-    if (navigator && navigator.sendBeacon) {
-      const blob = new Blob([payload], { type: 'application/json' });
-      const sent = navigator.sendBeacon(this.endpoint, blob);
-      if (sent) {
-        this.logger.debug('BeaconTransport', 'Sent via sendBeacon');
-        return { success: true };
-      }
-      this.logger.warn('BeaconTransport', 'sendBeacon returned false, falling back to fetch');
+  // ---- 5. BeaconTransport (CORS-safe: sendBeacon only) ----
+  class BeaconTransport {
+    constructor(logger, endpoint) {
+      this.logger = logger;
+      this.endpoint = endpoint;
     }
 
-    // 2. Fallback: fetch with mode: 'no-cors' (avoids CORS preflight)
-    try {
-      await fetch(this.endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: payload,
-        keepalive: true,
-        mode: 'no-cors' // Prevents CORS errors, but response is opaque
-      });
-      // With 'no-cors', we cannot read the response, but the request is sent.
-      return { success: true };
-    } catch (e) {
-      this.logger.warn('BeaconTransport', 'Fetch fallback failed', e);
+    async send(batch) {
+      const payload = JSON.stringify(batch);
+
+      if (navigator && navigator.sendBeacon) {
+        const blob = new Blob([payload], { type: 'application/json' });
+        const sent = navigator.sendBeacon(this.endpoint, blob);
+        if (sent) {
+          this.logger.debug('BeaconTransport', '✅ Sent via sendBeacon');
+          return { success: true };
+        }
+        this.logger.warn('BeaconTransport', '❌ sendBeacon returned false');
+      } else {
+        this.logger.warn('BeaconTransport', '❌ sendBeacon not available');
+      }
+
+      // No fetch fallback – to avoid CORS errors.
+      // Events will be stored offline and retried later.
       return { success: false };
     }
   }
-}
+
   // ---- 6. GoogleAppsScriptAdapter ----
   class GoogleAppsScriptAdapter {
     constructor(sessionManager, config = {}) {
