@@ -77,9 +77,9 @@
       "countries": ["IN", "US", "GB"],
       "devices": ["mobile", "desktop"],
       "languages": ["en", "hi"],
-      "frequency": 0.50,
-      "sessionCap": 1,
-      "dailyCap": 5,
+      "frequency": 1,
+      "sessionCap": 3,
+      "dailyCap": 10,
       "weeklyCap": 35
     },
     {
