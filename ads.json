@@ -51,7 +51,8 @@
       "frequency": 1,
       "sessionCap": 3,
       "dailyCap": 8,
-      "weeklyCap": 25
+      "weeklyCap": 25,
+      "totalCap": 15
     },
     {
       "id": "awarapan-2",
@@ -80,7 +81,8 @@
       "frequency": 1,
       "sessionCap": 3,
       "dailyCap": 10,
-      "weeklyCap": 35
+      "weeklyCap": 35,
+      "totalCap": 10
     },
     {
       "id": "pathaan2",
@@ -109,7 +111,8 @@
       "frequency": 0.30,
       "sessionCap": 1,
       "dailyCap": 1,
-      "weeklyCap": 4
+      "weeklyCap": 4,
+      "totalCap": 1
     },
     {
       "id": "dunki",
@@ -138,7 +141,8 @@
       "frequency": 0.40,
       "sessionCap": 1,
       "dailyCap": 2,
-      "weeklyCap": 5
+      "weeklyCap": 5,
+      "totalCap": 2
     },
     {
       "id": "jawan",
@@ -167,7 +171,8 @@
       "frequency": 0.60,
       "sessionCap": 1,
       "dailyCap": 2,
-      "weeklyCap": 5
+      "weeklyCap": 5,
+      "totalCap": 2
     }
   ]
 }
