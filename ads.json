@@ -16,7 +16,7 @@
   "firstAdDelay": 100,
   "minInterval": 900000,
   "cooldownAfterClose": 300000,
-  "visibilityCooldown": 10000,
+  "visibilityCooldown": 0,
   "resumeDelay": 5000,
   "imageLoadTimeout": 400,
   "logLevel": "info",
