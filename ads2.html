@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>BFILMY Promo Engine – Enterprise V9.2</title>
+    <title>BFILMY Promo Engine – Enterprise V10.2</title>
 </head>
 <body>
 <script>
 /*
  * ========================================================================
- * BFILMY Promotional Banner Engine – Enterprise Edition V9.2
+ * BFILMY Promotional Banner Engine – Enterprise Edition V10.2
  * ========================================================================
  * FIXES:
  *   - Scheduler updates _pageVisible on visibilitychange.
@@ -93,7 +93,7 @@
         constructor(logger) {
             this.logger = logger;
             this.CONFIG_URL = 'https://bfilmyarticles.pages.dev/ads.json';
-            this.CACHE_KEY = 'bfilmyPromoCache_v9';
+            this.CACHE_KEY = 'bfilmyPromoCache_v10';
             this.FETCH_TIMEOUT = 5000;
             this.CACHE_MAX_AGE = 300000;
             this._currentConfig = null;
@@ -212,7 +212,7 @@
     class HistoryManager {
         constructor(logger) {
             this.logger = logger;
-            this.STORAGE_KEY = 'bfilmyPromoHistory_v9';
+            this.STORAGE_KEY = 'bfilmyPromoHistory_v10';
             this._data = null;
             this._loaded = false;
         }
@@ -1597,7 +1597,7 @@
     }
 
     // ========================================================================
-    // SCHEDULER – V9.2 (fixed visibility + safeguard)
+    // SCHEDULER – V10.2 (fixed visibility + safeguard)
     // ========================================================================
     class Scheduler {
         constructor(logger) {
@@ -1861,7 +1861,7 @@
         async init() {
             if (this._initialized || this._destroyed) return;
             this._setState('LOADING_CONFIG');
-            this.logger.info('Engine', 'Initialising V9...');
+            this.logger.info('Engine', 'Initialising V10...');
 
             try {
                 this._config = await this.configManager.load();
@@ -1907,7 +1907,7 @@
 
             this._initialized = true;
             this._setState('IDLE');
-            this.logger.info('Engine', 'Initialisation complete V9');
+            this.logger.info('Engine', 'Initialisation complete V10');
 
             // POST-INIT SAFEGUARD: if the page is hidden, schedule a trigger when visible
             if (document.hidden) {
@@ -2152,7 +2152,7 @@
         window.BFILMYPromoEngine.diagnostics = () => engine.diagnostics();
     }
 
-    console.log('[BFILMY] Enterprise Promotional Engine V9.2 ready (scheduler visibility fixed + post-init safeguard)');
+    console.log('[BFILMY] Enterprise Promotional Engine V10.2 ready (scheduler visibility fixed + post-init safeguard)');
 })();
 </script>
 </body>
