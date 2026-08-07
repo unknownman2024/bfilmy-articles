@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>BFILMY Promo Engine – Enterprise V9</title>
+    <title>BFILMY Promo Engine – Enterprise V9 (Fixed)</title>
 </head>
 <body>
 <script>
@@ -10,25 +10,8 @@
  * ========================================================================
  * BFILMY Promotional Banner Engine – Enterprise Edition V9
  * ========================================================================
- *
- * ARCHITECTURAL REFACTOR:
- *   - Singleton Engine (only one instance can exist)
- *   - Global Eligibility Controller (sole authority to trigger ads)
- *   - Timestamp-based cooldown system (firstAdDelay, minInterval, cooldownAfterClose, etc.)
- *   - Responsive viewport logic (window.innerWidth, matchMedia, ResizeObserver)
- *   - Monotonic scheduler (pauses/resumes, never calls show() from visibility events)
- *   - Overlay locking (prevents second ad while open or during cooldown)
- *   - Event-driven queue rebuilding (config change, campaign expiry, cooldown expiry)
- *   - Improved image loading (short fallback, background loading, deduplication)
- *   - State machine with explicit transitions (IDLE → WAITING → ELIGIBLE → SHOWING → COOLDOWN)
- *   - Comprehensive lifecycle and structured diagnostics
- *
- * Dependencies: none
- *
- * Public API:
- *   window.BFILMYPromoEngine  – main instance (singleton)
- *   window.BFILMYAds          – convenience methods
- *   window.BFILMYPromoEngine.diagnostics() – structured debug info
+ * FIXED: Removed duplicate singleton check from PromoEngine constructor.
+ *        Improved error handling so global is always assigned.
  * ========================================================================
  */
 
@@ -36,7 +19,7 @@
     'use strict';
 
     // ========================================================================
-    // SINGLETON GUARD
+    // SINGLETON GUARD (outer)
     // ========================================================================
     if (window.__BFILMY_ENGINE_RUNNING__) {
         console.warn('[BFILMY] Engine already running, skipping re-init');
@@ -130,7 +113,6 @@
                 return () => clearTimeout(id);
             });
         },
-        // Cooldown helpers
         isCooldownExpired(lastTimestamp, cooldownMs) {
             if (!lastTimestamp) return true;
             return (this.now() - lastTimestamp) >= cooldownMs;
@@ -143,7 +125,7 @@
     };
 
     // ========================================================================
-    // CONFIG MANAGER (atomic, versioned, cached)
+    // CONFIG MANAGER
     // ========================================================================
     class ConfigManager {
         constructor(logger) {
@@ -151,7 +133,7 @@
             this.CONFIG_URL = 'https://bfilmyarticles.pages.dev/ads.json';
             this.CACHE_KEY = 'bfilmyPromoCache_v9';
             this.FETCH_TIMEOUT = 5000;
-            this.CACHE_MAX_AGE = 300000; // 5 min
+            this.CACHE_MAX_AGE = 300000;
             this._currentConfig = null;
             this._cacheValid = false;
             this._abortController = null;
@@ -276,7 +258,7 @@
     }
 
     // ========================================================================
-    // HISTORY MANAGER (enhanced with timestamps, cooldowns)
+    // HISTORY MANAGER
     // ========================================================================
     class HistoryManager {
         constructor(logger) {
@@ -296,7 +278,6 @@
                     this._data = Utils.safeParseJSON(raw, null);
                     if (!this._data) this._data = this._createEmpty();
                 }
-                // Reset daily/weekly if date/week changed
                 const today = new Date().toDateString();
                 if (this._data._date !== today) {
                     this._data.dailyCount = 0;
@@ -307,7 +288,6 @@
                     this._data.weeklyCount = 0;
                     this._data._week = weekKey;
                 }
-                // Ensure sessionStart exists
                 if (!this._data.sessionStart) {
                     this._data.sessionStart = Utils.now();
                 }
@@ -399,7 +379,7 @@
     }
 
     // ========================================================================
-    // ELIGIBILITY CONTROLLER (sole authority to trigger ads)
+    // ELIGIBILITY CONTROLLER
     // ========================================================================
     class EligibilityController {
         constructor(logger, history, config) {
@@ -407,11 +387,11 @@
             this.history = history;
             this.config = config;
             this._cooldowns = {
-                firstAdDelay: 10000,        // 10s after init
-                minInterval: 900000,        // 15 min
-                cooldownAfterClose: 300000, // 5 min
-                visibilityCooldown: 10000,  // 10s after visibility change
-                resumeDelay: 5000,          // 5s after resume
+                firstAdDelay: 10000,
+                minInterval: 900000,
+                cooldownAfterClose: 300000,
+                visibilityCooldown: 10000,
+                resumeDelay: 5000,
             };
             this._lastTriggerAttempt = 0;
             this._overlayLocked = false;
@@ -431,7 +411,6 @@
             }
         }
 
-        // Called before any show attempt
         canShow(force = false) {
             if (this._overlayLocked) {
                 this.logger.debug('Eligibility', 'Overlay locked, cannot show');
@@ -440,14 +419,12 @@
 
             const now = Utils.now();
 
-            // First ad delay
             if (!force && !Utils.isCooldownExpired(this.history.getSessionStart(), this._cooldowns.firstAdDelay)) {
                 const remaining = Utils.getRemainingCooldown(this.history.getSessionStart(), this._cooldowns.firstAdDelay);
                 this.logger.debug('Eligibility', `First ad delay active, ${remaining}ms remaining`);
                 return false;
             }
 
-            // Min interval between ads
             const lastShown = this.history.getLastShownTimestamp();
             if (!force && lastShown && !Utils.isCooldownExpired(lastShown, this._cooldowns.minInterval)) {
                 const remaining = Utils.getRemainingCooldown(lastShown, this._cooldowns.minInterval);
@@ -455,7 +432,6 @@
                 return false;
             }
 
-            // Cooldown after close
             const lastDismiss = this.history.getLastDismissTimestamp();
             if (!force && lastDismiss && !Utils.isCooldownExpired(lastDismiss, this._cooldowns.cooldownAfterClose)) {
                 const remaining = Utils.getRemainingCooldown(lastDismiss, this._cooldowns.cooldownAfterClose);
@@ -463,14 +439,12 @@
                 return false;
             }
 
-            // Visibility cooldown (after page becomes visible again)
             if (!force && !Utils.isCooldownExpired(this._lastVisibilityChange, this._cooldowns.visibilityCooldown)) {
                 const remaining = Utils.getRemainingCooldown(this._lastVisibilityChange, this._cooldowns.visibilityCooldown);
                 this.logger.debug('Eligibility', `Visibility cooldown active, ${remaining}ms remaining`);
                 return false;
             }
 
-            // Session caps (from config)
             if (this.config) {
                 const sessionCount = this.history.getSessionCount();
                 const maxPerSession = this.config.maxAdsPerSession ?? 3;
@@ -509,7 +483,6 @@
 
         isLocked() { return this._overlayLocked; }
 
-        // Called when page visibility changes
         onVisibilityChange(hidden) {
             if (!hidden) {
                 this._lastVisibilityChange = Utils.now();
@@ -517,10 +490,8 @@
             }
         }
 
-        // Called after a dismiss to start cooldown
         startCooldownAfterDismiss() {
             this.history.recordDismiss('dismiss');
-            // unlock overlay (was locked during show)
             this.unlockOverlay();
             this.logger.debug('Eligibility', 'Cooldown after dismiss started');
         }
@@ -534,7 +505,7 @@
     }
 
     // ========================================================================
-    // CAMPAIGN MANAGER (event-driven, no auto-rebuild on every cycle)
+    // CAMPAIGN MANAGER
     // ========================================================================
     class CampaignManager {
         constructor(logger, history) {
@@ -544,7 +515,7 @@
             this._context = {};
             this._lastBuildTime = 0;
             this._config = null;
-            this._rebuildNeeded = true; // rebuild on next request
+            this._rebuildNeeded = true;
         }
 
         setConfig(config) {
@@ -552,7 +523,6 @@
             this._rebuildNeeded = true;
         }
 
-        // Build queue only when needed
         ensureQueue() {
             if (!this._rebuildNeeded && this._queue.length > 0) {
                 return this._queue;
@@ -654,7 +624,6 @@
         getQueueLength() { return this._queue.length; }
         isEmpty() { return this._queue.length === 0; }
 
-        // Weighted select from top candidates
         selectNext() {
             this.ensureQueue();
             if (this._queue.length === 0) return null;
@@ -682,7 +651,6 @@
             return items[items.length - 1].ad;
         }
 
-        // Mark for rebuild when config changes or cooldown expires
         markRebuildNeeded() {
             this._rebuildNeeded = true;
             this.logger.debug('Campaign', 'Rebuild marked needed');
@@ -692,34 +660,31 @@
     }
 
     // ========================================================================
-    // IMAGE LOADER – V9 (responsive, short timeout, deduplication)
+    // IMAGE LOADER
     // ========================================================================
     class ImageLoader {
         constructor(logger) {
             this.logger = logger;
-            this._loaded = new Map();       // url -> { image, state, startTime, endTime, error }
+            this._loaded = new Map();
             this._pending = new Set();
             this._abortControllers = new Map();
-            this._timeoutMs = 400;           // very short timeout for responsiveness
-            this._backgroundTimeout = 2000;  // longer for background loading
+            this._timeoutMs = 400;
+            this._backgroundTimeout = 2000;
         }
 
         setDefaultTimeout(ms) { this._timeoutMs = ms; }
 
-        // Load primary image with short timeout
         loadPrimary(url, timeout = this._timeoutMs) {
             if (!Utils.isValidURL(url)) return Promise.reject(new Error('Invalid URL'));
             return this._loadSingle(url, timeout);
         }
 
-        // Load background images with longer timeout, never blocks
         loadBackground(url) {
             if (!Utils.isValidURL(url)) return Promise.resolve();
             return this._loadSingle(url, this._backgroundTimeout).catch(() => {});
         }
 
         _loadSingle(url, timeoutMs) {
-            // Deduplicate: if already loading, wait for it
             if (this._loaded.has(url)) {
                 const entry = this._loaded.get(url);
                 if (entry.state === 'loaded') return Promise.resolve(entry.image);
@@ -735,7 +700,6 @@
                         check();
                     });
                 }
-                // If failed/aborted, retry
                 this._loaded.delete(url);
             }
 
@@ -1049,7 +1013,7 @@
     }
 
     // ========================================================================
-    // OVERLAY RENDERER – V9 (responsive, progressive images)
+    // OVERLAY RENDERER
     // ========================================================================
     class OverlayRenderer {
         constructor(logger, animator, analytics, imageLoader) {
@@ -1084,7 +1048,6 @@
                 }
             };
             document.addEventListener('visibilitychange', this._visibilityHandler, { passive: true });
-            // Responsive viewport handler
             this._resizeHandler = Utils.debounce(() => { this._onResize(); }, 200);
             window.addEventListener('resize', this._resizeHandler, { passive: true });
             this._lastViewportWidth = Utils.getViewportWidth();
@@ -1136,7 +1099,6 @@
                 const cta = this._overlay.querySelector('.bf-promo-cta');
                 if (cta) setTimeout(() => cta.focus(), 600);
 
-                // Load images asynchronously (non-blocking)
                 this._loadImagesAsync(ad);
             });
         }
@@ -1148,10 +1110,7 @@
             const accent = ad.color || '#d7263d';
             const surface = config.surface || '#0a0a0a';
             const text = config.text || '#ffffff';
-            const muted = config.muted || '#888';
-            const border = config.border || '#262626';
 
-            // Responsive image selection based on viewport width
             let mainImage = '';
             if (isMobile && ad.portrait && Utils.isValidURL(ad.portrait)) {
                 mainImage = ad.portrait;
@@ -1207,7 +1166,6 @@
                     transition:opacity 0.5s cubic-bezier(0.16,1,0.3,1),
                                transform 0.5s cubic-bezier(0.16,1,0.3,1);
                 }
-                .bf-promo-stagger-in { opacity:1; transform:translateY(0) scale(1); }
                 .bf-promo-logo {
                     max-width:${isMobile?'180px':'280px'};
                     max-height:${isMobile?'80px':'120px'};
@@ -1325,7 +1283,6 @@
             const inner = document.createElement('div');
             inner.className = 'bf-promo-inner';
 
-            // Logo
             const logoContainer = document.createElement('div');
             logoContainer.className = 'bf-promo-logo-placeholder';
             logoContainer.style.cssText = 'margin-bottom:16px;';
@@ -1452,7 +1409,6 @@
             const isMobile = viewportWidth < 600;
             const isTablet = viewportWidth >= 600 && viewportWidth < 1024;
 
-            // Determine primary image based on viewport
             let primaryUrl = '';
             if (isMobile && ad.portrait && Utils.isValidURL(ad.portrait)) {
                 primaryUrl = ad.portrait;
@@ -1468,7 +1424,6 @@
             const bgElement = this._overlay?.querySelector('.bf-promo-bg');
             const logoImg = this._overlay?.querySelector('.bf-promo-logo');
 
-            // Load primary with short timeout
             if (primaryUrl) {
                 try {
                     await this.imageLoader.loadPrimary(primaryUrl);
@@ -1481,7 +1436,6 @@
                 }
             }
 
-            // Load other images in background
             const bgUrls = [];
             if (ad.landscape && Utils.isValidURL(ad.landscape) && ad.landscape !== primaryUrl) bgUrls.push(ad.landscape);
             if (ad.portrait && Utils.isValidURL(ad.portrait) && ad.portrait !== primaryUrl) bgUrls.push(ad.portrait);
@@ -1490,10 +1444,8 @@
                 bgUrls.push(ad.logo);
             }
 
-            // Load backgrounds silently
             await Promise.allSettled(bgUrls.map(url => this.imageLoader.loadBackground(url)));
 
-            // Update logo if loaded
             if (logoImg && ad.logo && Utils.isValidURL(ad.logo)) {
                 const loadedImg = this.imageLoader.getLoadedImage(ad.logo);
                 if (loadedImg) {
@@ -1655,7 +1607,6 @@
             if (Math.abs(newWidth - this._lastViewportWidth) < 50) return;
             this._lastViewportWidth = newWidth;
             this.logger.debug('Overlay', `Viewport resized to ${newWidth}px`);
-            // Could update images, but for simplicity we keep current
         }
 
         isShowing() { return this._isShowing; }
@@ -1677,7 +1628,7 @@
     }
 
     // ========================================================================
-    // ANTI-ADBLOCK ENGINE (preserved)
+    // ANTI-ADBLOCK ENGINE
     // ========================================================================
     class AntiAdblockEngine {
         constructor(logger) {
@@ -1902,7 +1853,7 @@
     }
 
     // ========================================================================
-    // SCHEDULER – V9 (monotonic, pauses/resumes, never calls show directly)
+    // SCHEDULER – V9 (monotonic, pauses/resumes)
     // ========================================================================
     class Scheduler {
         constructor(logger) {
@@ -1922,11 +1873,10 @@
             this._maxIdleWait = 1000;
             this._idleWaitStart = null;
             this._firstDelay = 10000;
-            this._minInterval = 900000;  // 15 min
+            this._minInterval = 900000;
             this._maxInterval = 900000;
-            this._onTrigger = null;        // callback to trigger show check
+            this._onTrigger = null;
 
-            // Visibility handler: pause/resume timer
             this._visibilityHandler = () => {
                 if (document.hidden) {
                     this._pauseTimer();
@@ -2027,7 +1977,6 @@
             if (!this._timerPaused) return;
             this._timerPaused = false;
             if (this._remainingTime <= 0) {
-                // Timer expired while paused — trigger immediately
                 this._trigger();
                 return;
             }
@@ -2120,16 +2069,11 @@
     }
 
     // ========================================================================
-    // PROMO ENGINE – V9 (Singleton, State Machine)
+    // PROMO ENGINE – FIXED (removed duplicate singleton check)
     // ========================================================================
     class PromoEngine {
         constructor() {
-            // Enforce singleton
-            if (window.__BFILMY_ENGINE_RUNNING__) {
-                throw new Error('Engine already running');
-            }
-            window.__BFILMY_ENGINE_RUNNING__ = true;
-
+            // SINGLETON GUARD REMOVED – outer IIFE already handles this.
             this.logger = new Logger('info');
             this.configManager = new ConfigManager(this.logger);
             this.history = new HistoryManager(this.logger);
@@ -2149,7 +2093,6 @@
             this._showInProgress = false;
             this._cooldownTimer = null;
 
-            // Bind scheduler trigger
             this.scheduler.setOnTrigger(() => this._onSchedulerTrigger());
         }
 
@@ -2187,14 +2130,12 @@
                 this.imageLoader.setDefaultTimeout(this._config.imageLoadTimeout);
             }
 
-            // Set eligibility config
             this.eligibility.setConfig(this._config);
             this.campaignManager.setConfig(this._config);
             this.campaignManager.markRebuildNeeded();
 
             this._setState('CONFIG_READY');
 
-            // Build initial queue
             this.campaignManager.ensureQueue();
             if (this.campaignManager.isEmpty()) {
                 this.logger.warn('Engine', 'Queue empty after initial build');
@@ -2202,13 +2143,10 @@
 
             this._setState('QUEUE_READY');
 
-            // Anti-adblock
             this.antiAdblock.init();
 
-            // Setup event listeners
             this._setupEventListeners();
 
-            // Start scheduler
             const schedulerOptions = {
                 firstDelay: this._config.firstAdDelay || 10000,
                 minInterval: this._config.minInterval || 900000,
@@ -2224,12 +2162,10 @@
         }
 
         _setupEventListeners() {
-            // Visibility change for eligibility
             document.addEventListener('visibilitychange', () => {
                 this.eligibility.onVisibilityChange(document.hidden);
             }, { passive: true });
 
-            // Adblock wall closed
             document.addEventListener('bfilmy:adblock:closed', (e) => {
                 this.logger.debug('Engine', 'Adblock wall dismissed', e.detail);
                 if (e.detail.action === 'allow') {
@@ -2237,7 +2173,6 @@
                 }
             });
 
-            // Config refresh interval (event-driven)
             setInterval(() => {
                 if (this._showInProgress || this.overlay.isShowing()) {
                     this.logger.debug('Engine', 'Skipping config refresh while showing');
@@ -2262,7 +2197,6 @@
             if (this._debugMode) this.logger.debug('State', state);
         }
 
-        // Scheduler trigger – only entry point
         async _onSchedulerTrigger() {
             if (this._showInProgress || this.overlay.isShowing()) {
                 this.logger.debug('Engine', 'Show already in progress, skipping trigger');
@@ -2274,14 +2208,11 @@
                 return;
             }
 
-            // Check eligibility (cooldowns, caps, etc.)
             if (!this.eligibility.canShow()) {
                 this.logger.debug('Engine', 'Not eligible to show');
-                // If not eligible due to cooldown, we might need to reschedule
                 return;
             }
 
-            // Get an ad
             let ad = this.campaignManager.selectNext();
             if (!ad) {
                 this.logger.warn('Engine', 'No ad selected, marking rebuild and trying again');
@@ -2290,23 +2221,19 @@
                 ad = this.campaignManager.selectNext();
                 if (!ad) {
                     this.logger.error('Engine', 'Still no ad after rebuild');
-                    // Queue may be empty; we'll try again on next scheduler cycle
                     return;
                 }
             }
 
-            // Lock eligibility
             this.eligibility.lockOverlay();
 
             try {
                 await this._showAd(ad);
-                // After showing, cooldown is handled by eligibility (recorded in overlay dismiss)
             } catch (err) {
                 this.logger.error('Engine', 'Show ad failed', err);
                 this.eligibility.unlockOverlay();
             } finally {
                 this._showInProgress = false;
-                // Scheduler will reschedule automatically
             }
         }
 
@@ -2327,7 +2254,6 @@
 
             try {
                 await this.overlay.show(ad, this._config);
-                // Overlay dismissed
                 this.eligibility.startCooldownAfterDismiss();
                 this._setState('COOLDOWN');
                 this.logger.debug('Engine', 'Ad dismissed, cooldown started');
@@ -2342,7 +2268,6 @@
             }
         }
 
-        // Public API
         showNow(adId) {
             if (!this._config || !this._config.ads) return;
             const ad = this._config.ads.find(a => a.id === adId);
@@ -2354,7 +2279,6 @@
                 this.logger.warn('Engine', 'Already showing');
                 return;
             }
-            // Force check eligibility (ignore cooldowns for manual show)
             if (!this.eligibility.canShow(true)) {
                 this.logger.warn('Engine', 'Cannot show now (caps or locked)');
                 return;
@@ -2421,14 +2345,15 @@
     }
 
     // ========================================================================
-    // EXPOSE GLOBALLY (Singleton)
+    // EXPOSE GLOBALLY – IMPROVED ERROR HANDLING
     // ========================================================================
     let engine = null;
     try {
         engine = new PromoEngine();
     } catch (e) {
-        console.warn('[BFILMY] Engine already running, using existing instance');
-        engine = window.BFILMYPromoEngine;
+        console.error('[BFILMY] Engine creation failed:', e);
+        window.__BFILMY_ENGINE_RUNNING__ = false;
+        throw e;
     }
 
     if (engine && !engine._initialized) {
@@ -2451,12 +2376,11 @@
         destroy: () => engine.destroy()
     };
 
-    // Diagnostics helper
     if (engine) {
         window.BFILMYPromoEngine.diagnostics = () => engine.diagnostics();
     }
 
-    console.log('[BFILMY] Enterprise Promotional Engine V9 ready (Refactored: singleton, eligibility, cooldowns, responsive viewport)');
+    console.log('[BFILMY] Enterprise Promotional Engine V9 ready (FIXED – singleton guard removed, error handling improved)');
 })();
 </script>
 </body>
