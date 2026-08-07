@@ -1,5 +1,157 @@
 [
   {
+    "slug": "korean-kanakaraju-review",
+    "title": "Korean Kanakaraju Review: Satya Delivers The Laughs But The Film Never Takes Off",
+    "shortTitle": "Korean Kanakaraju Review",
+    "summary": "BFILMY reviews Korean Kanakaraju starring Varun Tej and directed by Merlapaka Gandhi, analyzing performances, comedy, horror elements, technical aspects, screenplay, and overall theatrical experience.",
+    "description": "An in-depth BFILMY review breaking down Korean Kanakaraju's performances, Satya's standout comedy, Varun Tej's sincere performance, the weak second half, technical aspects, and disappointing climax.",
+    "excerpt": "An interesting horror-comedy premise with genuine laughs from Satya, but weak writing, a dragging second half, and an underwhelming AI-generated climax prevent Korean Kanakaraju from reaching its full potential.",
+    "image": "https://bfilmyarticles.pages.dev/images/2026/KOKA.jpeg",
+    "thumbnail": "https://bfilmyarticles.pages.dev/images/2026/KOKA.jpeg",
+    "coverImage": "https://bfilmyarticles.pages.dev/images/2026/KOKA.jpeg",
+    "ogImage": "https://bfilmyarticles.pages.dev/images/2026/KOKA.jpeg",
+    "heroPosition": "center center",
+    "date": "August 7, 2026",
+    "isoDate": "2026-08-07T09:00:00+05:30",
+    "updated": "August 7, 2026 • 9:00 AM IST",
+    "updatedISO": "2026-08-07T09:00:00+05:30",
+    "published": true,
+    "featured": true,
+    "trending": true,
+    "editorPick": true,
+    "breaking": false,
+    "priority": 1,
+    "language": "en",
+    "region": "IN",
+    "review": true,
+    "stars": 2,
+    "reviewType": "Movie Review",
+    "verdict": "Below Average",
+    "pros": [
+      "Satya steals the show with hilarious comedy",
+      "Interesting horror-comedy premise",
+      "Decent first half and interval block",
+      "Good cinematography",
+      "Varun Tej delivers a sincere performance",
+      "WhatsApp video call sequence is genuinely hilarious",
+      "A few entertaining comedy moments throughout"
+    ],
+    "cons": [
+      "Weak screenplay",
+      "Sluggish and repetitive second half",
+      "Story loses direction after shifting to Korea",
+      "Poorly executed AI-generated climax fight",
+      "Repetitive and overly loud background score",
+      "Weak editing affects pacing",
+      "Ritika Nayak gets very little scope",
+      "Horror elements lack impact"
+    ],
+    "author": {
+      "name": "BFILMY Editorial Team",
+      "slug": "bfilmy-editorial-team",
+      "role": "Movie Reviews & Trade Analysis"
+    },
+    "category": "Movie Review",
+    "subcategory": "Telugu Movie Reviews",
+    "categories": [
+      "Movie Review",
+      "Telugu Cinema",
+      "Horror Comedy"
+    ],
+    "tags": [
+      "Korean Kanakaraju",
+      "Varun Tej",
+      "Satya",
+      "Merlapaka Gandhi",
+      "Ritika Nayak",
+      "S Thaman",
+      "Telugu Cinema",
+      "Movie Review",
+      "Horror Comedy",
+      "BFILMY Review"
+    ],
+    "breadcrumbs": [
+      "Home",
+      "Reviews",
+      "Movie Review",
+      "Korean Kanakaraju Review"
+    ],
+    "metrics": {
+      "views": "0",
+      "likes": "0",
+      "shares": "0",
+      "comments": 0,
+      "engagement": "Medium"
+    },
+    "theme": {
+      "accentColor": "#c81d25",
+      "themeColor": "#0f172a"
+    },
+    "movie": {
+      "name": "Korean Kanakaraju",
+      "originalTitle": "Korean Kanakaraju",
+      "language": "Telugu",
+      "dubLanguages": [],
+      "genres": [
+        "Horror Comedy",
+        "Fantasy Comedy",
+        "Commercial Entertainer"
+      ],
+      "stars": [
+        "Varun Tej",
+        "Ritika Nayak",
+        "Satya",
+        "VTV Ganesh",
+        "Bulliraju"
+      ],
+      "director": "Merlapaka Gandhi",
+      "musicDirector": "S. Thaman",
+      "production": "Rajeev Reddy Eduguru, Pramod Uppalapati, Vamsi Krishna Reddy",
+      "releaseDate": "August 7, 2026",
+      "formats": [
+        "2D"
+      ],
+      "marketPositioning": "Commercial Horror Comedy"
+    },
+    "boxOffice": {
+      "trackingStatus": "Mixed",
+      "expectedOpening": "Average Opening Expected",
+      "advanceBuzz": "Moderate",
+      "premiumDemand": "Average",
+      "overseasInterest": "Moderate",
+      "usaPotential": "Average",
+      "fanHype": "Moderate"
+    },
+    "seo": {
+      "title": "Korean Kanakaraju Review: Satya Delivers The Laughs But The Film Never Takes Off",
+      "metaTitle": "Korean Kanakaraju Review: Funny Moments Can't Save A Weak Second Half",
+      "description": "BFILMY reviews Korean Kanakaraju starring Varun Tej and directed by Merlapaka Gandhi, analyzing performances, comedy, horror elements, screenplay, technical aspects, and overall theatrical impact.",
+      "focusKeyword": "Korean Kanakaraju Review",
+      "keywords": [
+        "Korean Kanakaraju Review",
+        "Korean Kanakaraju Movie Review",
+        "Varun Tej Review",
+        "Satya Comedy",
+        "Merlapaka Gandhi Review",
+        "Korean Kanakaraju Rating",
+        "Telugu Movie Review",
+        "Thaman BGM",
+        "Ritika Nayak",
+        "BFILMY Review"
+      ],
+      "newsKeywords": [
+        "Korean Kanakaraju",
+        "Varun Tej",
+        "Satya",
+        "Merlapaka Gandhi",
+        "Telugu Cinema"
+      ],
+      "canonical": "https://bfilmy.pages.dev/article/korean-kanakaraju-review",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
+      "schemaType": "ReviewNewsArticle"
+    }
+  },
+  {
     "slug": "welcome-to-the-jungle-day-1-worldwide-box-office",
     "title": "Welcome To The Jungle Day 1 Worldwide Box Office: Film Opens With ₹29.72 Crore Worldwide, Day 2 Advance Signals Healthy Weekend",
     "shortTitle": "Welcome To The Jungle Day 1 Worldwide",
