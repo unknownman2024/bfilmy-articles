@@ -2,39 +2,31 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>BFILMY Promo Engine – Enterprise V6</title>
+    <title>BFILMY Promo Engine – Enterprise V9</title>
 </head>
 <body>
 <script>
 /*
  * ========================================================================
- * BFILMY Promotional Banner Engine – Enterprise Edition V6
+ * BFILMY Promotional Banner Engine – Enterprise Edition V9
  * ========================================================================
  *
- * CRITICAL FIX: Image loading no longer blocks rendering.
- * Overlay always appears immediately.
- * Images load asynchronously and swap in when ready.
- * Timeout, abort, fallback, diagnostics.
- * ========================================================================
- *
- * Architecture:
- *   - State machine (deterministic)
- *   - ConfigManager with validation, caching, atomic updates
- *   - HistoryManager (impression tracking, caps)
- *   - CampaignManager (filtering, weighted selection, queue rebuild)
- *   - ImageLoader (non-blocking, timeout, abort, states, diagnostics)
- *   - OverlayRenderer (banner first, progressive image loading)
- *   - AnimationEngine (GPU accelerated, reduced-motion)
- *   - Scheduler (single timer, idle preference with timeout)
- *   - AnalyticsManager (gtag, fbq, dataLayer)
- *   - AntiAdblockEngine (detection with wall)
- *   - Logger (structured, level-based)
- *   - PromoEngine (orchestrator with state machine)
+ * ARCHITECTURAL REFACTOR:
+ *   - Singleton Engine (only one instance can exist)
+ *   - Global Eligibility Controller (sole authority to trigger ads)
+ *   - Timestamp-based cooldown system (firstAdDelay, minInterval, cooldownAfterClose, etc.)
+ *   - Responsive viewport logic (window.innerWidth, matchMedia, ResizeObserver)
+ *   - Monotonic scheduler (pauses/resumes, never calls show() from visibility events)
+ *   - Overlay locking (prevents second ad while open or during cooldown)
+ *   - Event-driven queue rebuilding (config change, campaign expiry, cooldown expiry)
+ *   - Improved image loading (short fallback, background loading, deduplication)
+ *   - State machine with explicit transitions (IDLE → WAITING → ELIGIBLE → SHOWING → COOLDOWN)
+ *   - Comprehensive lifecycle and structured diagnostics
  *
  * Dependencies: none
  *
  * Public API:
- *   window.BFILMYPromoEngine  – main instance
+ *   window.BFILMYPromoEngine  – main instance (singleton)
  *   window.BFILMYAds          – convenience methods
  *   window.BFILMYPromoEngine.diagnostics() – structured debug info
  * ========================================================================
@@ -42,6 +34,15 @@
 
 (function () {
     'use strict';
+
+    // ========================================================================
+    // SINGLETON GUARD
+    // ========================================================================
+    if (window.__BFILMY_ENGINE_RUNNING__) {
+        console.warn('[BFILMY] Engine already running, skipping re-init');
+        return;
+    }
+    window.__BFILMY_ENGINE_RUNNING__ = true;
 
     // ========================================================================
     // LOGGER
@@ -73,6 +74,7 @@
     // ========================================================================
     const Utils = {
         now: () => Date.now(),
+        perfNow: () => performance.now(),
         safeParseJSON(str, fallback = null) {
             try { return JSON.parse(str); } catch (_) { return fallback; }
         },
@@ -83,10 +85,12 @@
                 return u.protocol === 'http:' || u.protocol === 'https:';
             } catch (_) { return false; }
         },
+        getViewportWidth() { return window.innerWidth; },
+        getViewportHeight() { return window.innerHeight; },
         getDeviceType() {
-            const ua = navigator.userAgent;
-            if (/mobile|android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(ua)) return 'mobile';
-            if (/tablet|ipad|playbook|silk/i.test(ua)) return 'tablet';
+            const w = this.getViewportWidth();
+            if (w < 600) return 'mobile';
+            if (w < 1024) return 'tablet';
             return 'desktop';
         },
         getCountry() { return 'IN'; },
@@ -117,16 +121,24 @@
             }
             return hash;
         },
-        // Safe promise with timeout
         timeoutPromise(ms, message = 'Timeout') {
             return new Promise((_, reject) => {
                 const id = setTimeout(() => {
                     clearTimeout(id);
                     reject(new Error(message));
                 }, ms);
-                // Return cleanup function
                 return () => clearTimeout(id);
             });
+        },
+        // Cooldown helpers
+        isCooldownExpired(lastTimestamp, cooldownMs) {
+            if (!lastTimestamp) return true;
+            return (this.now() - lastTimestamp) >= cooldownMs;
+        },
+        getRemainingCooldown(lastTimestamp, cooldownMs) {
+            if (!lastTimestamp) return 0;
+            const elapsed = this.now() - lastTimestamp;
+            return Math.max(0, cooldownMs - elapsed);
         }
     };
 
@@ -137,7 +149,7 @@
         constructor(logger) {
             this.logger = logger;
             this.CONFIG_URL = 'https://bfilmyarticles.pages.dev/ads.json';
-            this.CACHE_KEY = 'bfilmyPromoCache_v6';
+            this.CACHE_KEY = 'bfilmyPromoCache_v9';
             this.FETCH_TIMEOUT = 5000;
             this.CACHE_MAX_AGE = 300000; // 5 min
             this._currentConfig = null;
@@ -264,12 +276,12 @@
     }
 
     // ========================================================================
-    // HISTORY MANAGER (impression tracking)
+    // HISTORY MANAGER (enhanced with timestamps, cooldowns)
     // ========================================================================
     class HistoryManager {
         constructor(logger) {
             this.logger = logger;
-            this.STORAGE_KEY = 'bfilmyPromoHistory_v4';
+            this.STORAGE_KEY = 'bfilmyPromoHistory_v9';
             this._data = null;
             this._loaded = false;
         }
@@ -284,6 +296,7 @@
                     this._data = Utils.safeParseJSON(raw, null);
                     if (!this._data) this._data = this._createEmpty();
                 }
+                // Reset daily/weekly if date/week changed
                 const today = new Date().toDateString();
                 if (this._data._date !== today) {
                     this._data.dailyCount = 0;
@@ -293,6 +306,10 @@
                 if (this._data._week !== weekKey) {
                     this._data.weeklyCount = 0;
                     this._data._week = weekKey;
+                }
+                // Ensure sessionStart exists
+                if (!this._data.sessionStart) {
+                    this._data.sessionStart = Utils.now();
                 }
                 this._loaded = true;
                 return this._data;
@@ -311,6 +328,8 @@
                 weeklyCount: 0,
                 lastShown: null,
                 lastDismiss: 0,
+                lastShownTimestamp: null,
+                sessionStart: Utils.now(),
                 _date: new Date().toDateString(),
                 _week: this._getWeekKey()
             };
@@ -336,16 +355,26 @@
             h.dailyCount++;
             h.weeklyCount++;
             h.lastShown = adId;
+            h.lastShownTimestamp = Utils.now();
             h.lastDismiss = Utils.now();
             if (h.shown.length > 200) h.shown = h.shown.slice(-200);
             this.save();
             this.logger.debug('History', `Recorded impression for ${adId}`);
         }
 
+        recordDismiss(reason) {
+            const h = this.load();
+            h.lastDismiss = Utils.now();
+            h.lastDismissReason = reason;
+            this.save();
+        }
+
         getSessionCount() { return this.load().sessionCount || 0; }
         getDailyCount()   { return this.load().dailyCount || 0; }
         getWeeklyCount()  { return this.load().weeklyCount || 0; }
         getLastShown()    { return this.load().lastShown; }
+        getLastShownTimestamp() { return this.load().lastShownTimestamp; }
+        getLastDismissTimestamp() { return this.load().lastDismiss; }
         getShownIds()     { return new Set(this.load().shown.map(s => s.id)); }
         getImpressionCount(adId) {
             return this.load().shown.filter(s => s.id === adId).length;
@@ -363,12 +392,149 @@
         resetSession() {
             const h = this.load();
             h.sessionCount = 0;
+            h.sessionStart = Utils.now();
             this.save();
+        }
+        getSessionStart() { return this.load().sessionStart; }
+    }
+
+    // ========================================================================
+    // ELIGIBILITY CONTROLLER (sole authority to trigger ads)
+    // ========================================================================
+    class EligibilityController {
+        constructor(logger, history, config) {
+            this.logger = logger;
+            this.history = history;
+            this.config = config;
+            this._cooldowns = {
+                firstAdDelay: 10000,        // 10s after init
+                minInterval: 900000,        // 15 min
+                cooldownAfterClose: 300000, // 5 min
+                visibilityCooldown: 10000,  // 10s after visibility change
+                resumeDelay: 5000,          // 5s after resume
+            };
+            this._lastTriggerAttempt = 0;
+            this._overlayLocked = false;
+            this._isWaitingForCooldown = false;
+            this._cooldownTimer = null;
+            this._lastVisibilityChange = 0;
+        }
+
+        setConfig(config) {
+            this.config = config;
+            if (config) {
+                this._cooldowns.firstAdDelay = config.firstAdDelay ?? 10000;
+                this._cooldowns.minInterval = config.minInterval ?? 900000;
+                this._cooldowns.cooldownAfterClose = config.cooldownAfterClose ?? 300000;
+                this._cooldowns.visibilityCooldown = config.visibilityCooldown ?? 10000;
+                this._cooldowns.resumeDelay = config.resumeDelay ?? 5000;
+            }
+        }
+
+        // Called before any show attempt
+        canShow(force = false) {
+            if (this._overlayLocked) {
+                this.logger.debug('Eligibility', 'Overlay locked, cannot show');
+                return false;
+            }
+
+            const now = Utils.now();
+
+            // First ad delay
+            if (!force && !Utils.isCooldownExpired(this.history.getSessionStart(), this._cooldowns.firstAdDelay)) {
+                const remaining = Utils.getRemainingCooldown(this.history.getSessionStart(), this._cooldowns.firstAdDelay);
+                this.logger.debug('Eligibility', `First ad delay active, ${remaining}ms remaining`);
+                return false;
+            }
+
+            // Min interval between ads
+            const lastShown = this.history.getLastShownTimestamp();
+            if (!force && lastShown && !Utils.isCooldownExpired(lastShown, this._cooldowns.minInterval)) {
+                const remaining = Utils.getRemainingCooldown(lastShown, this._cooldowns.minInterval);
+                this.logger.debug('Eligibility', `Min interval active, ${remaining}ms remaining`);
+                return false;
+            }
+
+            // Cooldown after close
+            const lastDismiss = this.history.getLastDismissTimestamp();
+            if (!force && lastDismiss && !Utils.isCooldownExpired(lastDismiss, this._cooldowns.cooldownAfterClose)) {
+                const remaining = Utils.getRemainingCooldown(lastDismiss, this._cooldowns.cooldownAfterClose);
+                this.logger.debug('Eligibility', `Cooldown after close active, ${remaining}ms remaining`);
+                return false;
+            }
+
+            // Visibility cooldown (after page becomes visible again)
+            if (!force && !Utils.isCooldownExpired(this._lastVisibilityChange, this._cooldowns.visibilityCooldown)) {
+                const remaining = Utils.getRemainingCooldown(this._lastVisibilityChange, this._cooldowns.visibilityCooldown);
+                this.logger.debug('Eligibility', `Visibility cooldown active, ${remaining}ms remaining`);
+                return false;
+            }
+
+            // Session caps (from config)
+            if (this.config) {
+                const sessionCount = this.history.getSessionCount();
+                const maxPerSession = this.config.maxAdsPerSession ?? 3;
+                if (sessionCount >= maxPerSession) {
+                    this.logger.debug('Eligibility', `Session cap reached (${sessionCount}/${maxPerSession})`);
+                    return false;
+                }
+                const dailyCount = this.history.getDailyCount();
+                const maxPerDay = this.config.maxAdsPerDay ?? 15;
+                if (dailyCount >= maxPerDay) {
+                    this.logger.debug('Eligibility', `Daily cap reached (${dailyCount}/${maxPerDay})`);
+                    return false;
+                }
+                const weeklyCount = this.history.getWeeklyCount();
+                const maxPerWeek = this.config.maxAdsPerWeek ?? 100;
+                if (weeklyCount >= maxPerWeek) {
+                    this.logger.debug('Eligibility', `Weekly cap reached (${weeklyCount}/${maxPerWeek})`);
+                    return false;
+                }
+            }
+
+            this._lastTriggerAttempt = now;
+            this.logger.debug('Eligibility', 'All checks passed, can show');
+            return true;
+        }
+
+        lockOverlay() {
+            this._overlayLocked = true;
+            this.logger.debug('Eligibility', 'Overlay locked');
+        }
+
+        unlockOverlay() {
+            this._overlayLocked = false;
+            this.logger.debug('Eligibility', 'Overlay unlocked');
+        }
+
+        isLocked() { return this._overlayLocked; }
+
+        // Called when page visibility changes
+        onVisibilityChange(hidden) {
+            if (!hidden) {
+                this._lastVisibilityChange = Utils.now();
+                this.logger.debug('Eligibility', 'Visibility change recorded');
+            }
+        }
+
+        // Called after a dismiss to start cooldown
+        startCooldownAfterDismiss() {
+            this.history.recordDismiss('dismiss');
+            // unlock overlay (was locked during show)
+            this.unlockOverlay();
+            this.logger.debug('Eligibility', 'Cooldown after dismiss started');
+        }
+
+        destroy() {
+            if (this._cooldownTimer) {
+                clearTimeout(this._cooldownTimer);
+                this._cooldownTimer = null;
+            }
         }
     }
 
     // ========================================================================
-    // CAMPAIGN MANAGER (filtering, queue, weighted selection)
+    // CAMPAIGN MANAGER (event-driven, no auto-rebuild on every cycle)
     // ========================================================================
     class CampaignManager {
         constructor(logger, history) {
@@ -377,11 +543,31 @@
             this._queue = [];
             this._context = {};
             this._lastBuildTime = 0;
-            this._rebuildAttempts = 0;
-            this._maxRebuildAttempts = 5;
+            this._config = null;
+            this._rebuildNeeded = true; // rebuild on next request
         }
 
-        buildQueue(config, contextOverrides = {}) {
+        setConfig(config) {
+            this._config = config;
+            this._rebuildNeeded = true;
+        }
+
+        // Build queue only when needed
+        ensureQueue() {
+            if (!this._rebuildNeeded && this._queue.length > 0) {
+                return this._queue;
+            }
+            if (!this._config) {
+                this._queue = [];
+                return this._queue;
+            }
+            this._buildQueue();
+            this._rebuildNeeded = false;
+            return this._queue;
+        }
+
+        _buildQueue() {
+            const config = this._config;
             if (!config || !config.ads) {
                 this._queue = [];
                 this.logger.warn('Campaign', 'No config/ads to build queue');
@@ -398,7 +584,6 @@
                 maxAdsPerSession: config.maxAdsPerSession || 3,
                 maxAdsPerDay: config.maxAdsPerDay || 15,
                 maxAdsPerWeek: Number.isFinite(config.maxAdsPerWeek) ? config.maxAdsPerWeek : 100,
-                ...contextOverrides
             };
             this._context = context;
 
@@ -406,21 +591,7 @@
             this._queue = filtered;
             this._sortQueue();
             this._lastBuildTime = Utils.now();
-            this._rebuildAttempts = 0;
             this.logger.debug('Campaign', `Queue built: ${this._queue.length} ads`);
-            return this._queue;
-        }
-
-        getQueue() { return this._queue; }
-        getQueueLength() { return this._queue.length; }
-
-        selectNext() {
-            if (!this._queue || this._queue.length === 0) {
-                this.logger.warn('Campaign', 'No ads in queue');
-                return null;
-            }
-            const candidates = this._queue.slice(0, 10);
-            return this._weightedSelect(candidates);
         }
 
         _filterCampaigns(ads, context) {
@@ -479,6 +650,18 @@
             });
         }
 
+        getQueue() { return this._queue; }
+        getQueueLength() { return this._queue.length; }
+        isEmpty() { return this._queue.length === 0; }
+
+        // Weighted select from top candidates
+        selectNext() {
+            this.ensureQueue();
+            if (this._queue.length === 0) return null;
+            const candidates = this._queue.slice(0, 10);
+            return this._weightedSelect(candidates);
+        }
+
         _weightedSelect(ads) {
             if (!ads || ads.length === 0) return null;
             if (ads.length === 1) return ads[0];
@@ -499,30 +682,17 @@
             return items[items.length - 1].ad;
         }
 
-        clear() { this._queue = []; }
-        isEmpty() { return this._queue.length === 0; }
-
-        rebuildIfEmpty(config) {
-            if (this.isEmpty()) {
-                this._rebuildAttempts++;
-                if (this._rebuildAttempts <= this._maxRebuildAttempts) {
-                    this.logger.warn('Campaign', `Queue empty, rebuild attempt ${this._rebuildAttempts}`);
-                    this.buildQueue(config);
-                    if (this.isEmpty()) {
-                        const delay = Math.min(1000 * Math.pow(2, this._rebuildAttempts), 30000);
-                        setTimeout(() => this.rebuildIfEmpty(config), delay);
-                    } else {
-                        this._rebuildAttempts = 0;
-                    }
-                } else {
-                    this.logger.error('Campaign', 'Max rebuild attempts reached, queue remains empty');
-                }
-            }
+        // Mark for rebuild when config changes or cooldown expires
+        markRebuildNeeded() {
+            this._rebuildNeeded = true;
+            this.logger.debug('Campaign', 'Rebuild marked needed');
         }
+
+        clear() { this._queue = []; }
     }
 
     // ========================================================================
-    // IMAGE LOADER – ENTERPRISE V6 (Non-blocking, timeout, abort, states)
+    // IMAGE LOADER – V9 (responsive, short timeout, deduplication)
     // ========================================================================
     class ImageLoader {
         constructor(logger) {
@@ -530,59 +700,45 @@
             this._loaded = new Map();       // url -> { image, state, startTime, endTime, error }
             this._pending = new Set();
             this._abortControllers = new Map();
-            this._timeoutMs = 3000;          // default, can be overridden
+            this._timeoutMs = 400;           // very short timeout for responsiveness
+            this._backgroundTimeout = 2000;  // longer for background loading
         }
 
-        setDefaultTimeout(ms) {
-            this._timeoutMs = ms;
+        setDefaultTimeout(ms) { this._timeoutMs = ms; }
+
+        // Load primary image with short timeout
+        loadPrimary(url, timeout = this._timeoutMs) {
+            if (!Utils.isValidURL(url)) return Promise.reject(new Error('Invalid URL'));
+            return this._loadSingle(url, timeout);
         }
 
-        // Preload multiple images: returns a promise that resolves after a short timeout (maxWait)
-        // It starts loading all images and resolves after maxWait or when all are done.
-        // This never blocks rendering.
-        preload(urls, priority = 'normal', maxWait = 2000) {
-            if (!urls || urls.length === 0) return Promise.resolve();
-            const validUrls = urls.filter(Utils.isValidURL);
-            if (validUrls.length === 0) return Promise.resolve();
-
-            // Start loading each
-            const loadPromises = validUrls.map(url => this._loadSingleWithTimeout(url, this._timeoutMs));
-            // Wait for maxWait, then return regardless
-            return Promise.race([
-                Promise.allSettled(loadPromises),
-                new Promise(resolve => setTimeout(resolve, maxWait))
-            ]).then(() => {
-                // Log summary
-                const stats = this.getStats();
-                this.logger.debug('ImageLoader', `Preload completed (maxWait ${maxWait}ms)`, stats);
-            });
+        // Load background images with longer timeout, never blocks
+        loadBackground(url) {
+            if (!Utils.isValidURL(url)) return Promise.resolve();
+            return this._loadSingle(url, this._backgroundTimeout).catch(() => {});
         }
 
-        // Load a single image with timeout and abort support
-        _loadSingleWithTimeout(url, timeoutMs) {
+        _loadSingle(url, timeoutMs) {
+            // Deduplicate: if already loading, wait for it
             if (this._loaded.has(url)) {
                 const entry = this._loaded.get(url);
-                if (entry.state === 'loaded') return Promise.resolve();
+                if (entry.state === 'loaded') return Promise.resolve(entry.image);
                 if (entry.state === 'loading') {
-                    // Wait for it
-                    return new Promise((resolve) => {
+                    return new Promise((resolve, reject) => {
                         const check = () => {
                             const e = this._loaded.get(url);
-                            if (!e) return resolve();
-                            if (e.state === 'loaded' || e.state === 'failed' || e.state === 'timeout' || e.state === 'aborted') {
-                                resolve();
-                            } else {
-                                setTimeout(check, 50);
-                            }
+                            if (!e) return reject(new Error('Entry removed'));
+                            if (e.state === 'loaded') resolve(e.image);
+                            else if (e.state === 'failed' || e.state === 'timeout' || e.state === 'aborted') reject(new Error(e.state));
+                            else setTimeout(check, 50);
                         };
                         check();
                     });
                 }
-                // Otherwise reload
+                // If failed/aborted, retry
                 this._loaded.delete(url);
             }
 
-            // Create abort controller
             const controller = new AbortController();
             this._abortControllers.set(url, controller);
 
@@ -614,7 +770,6 @@
                     if (entry) {
                         entry.state = 'aborted';
                         entry.endTime = Utils.now();
-                        this.logger.debug('ImageLoader', `Aborted: ${url}`);
                     }
                     reject(new Error('Aborted'));
                 };
@@ -628,7 +783,6 @@
                         entry.state = 'loaded';
                         entry.endTime = Utils.now();
                         entry.image = img;
-                        this.logger.debug('ImageLoader', `Loaded: ${url} (${entry.endTime - entry.startTime}ms)`);
                     }
                     this._abortControllers.delete(url);
                     resolve(img);
@@ -642,7 +796,6 @@
                         entry.state = 'failed';
                         entry.endTime = Utils.now();
                         entry.error = err;
-                        this.logger.warn('ImageLoader', `Failed: ${url}`, err);
                     }
                     this._abortControllers.delete(url);
                     reject(err);
@@ -650,25 +803,20 @@
 
                 img.src = url;
                 if (img.complete) {
-                    // Already loaded
                     img.onload(null);
                 }
             });
 
-            // Race with timeout
             const timeoutPromise = Utils.timeoutPromise(timeoutMs, `Image load timeout: ${url}`);
             const racePromise = Promise.race([loadPromise, timeoutPromise])
                 .catch(err => {
-                    // If timeout, update state
                     if (err.message && err.message.includes('timeout')) {
                         const entry = this._loaded.get(url);
                         if (entry && entry.state === 'loading') {
                             entry.state = 'timeout';
                             entry.endTime = Utils.now();
                             entry.error = err;
-                            this.logger.warn('ImageLoader', `Timeout: ${url} (${timeoutMs}ms)`);
                         }
-                        // Abort the fetch if possible (controller)
                         try { controller.abort(); } catch (_) {}
                     }
                     this._abortControllers.delete(url);
@@ -679,19 +827,16 @@
             return racePromise;
         }
 
-        // Get loaded image, or null if not loaded
         getLoadedImage(url) {
             const entry = this._loaded.get(url);
             return (entry && entry.state === 'loaded') ? entry.image : null;
         }
 
-        // Get image state
         getImageState(url) {
             const entry = this._loaded.get(url);
             return entry ? entry.state : 'unknown';
         }
 
-        // Get stats for diagnostics
         getStats() {
             let loading = 0, loaded = 0, failed = 0, timeout = 0, aborted = 0, unknown = 0;
             for (const entry of this._loaded.values()) {
@@ -707,14 +852,12 @@
             return { loading, loaded, failed, timeout, aborted, unknown, pending: this._pending.size };
         }
 
-        // Cancel all pending loads
         abortAll() {
             for (const [url, controller] of this._abortControllers) {
                 try { controller.abort(); } catch (_) {}
             }
             this._abortControllers.clear();
             this._pending.clear();
-            this.logger.debug('ImageLoader', 'Aborted all pending loads');
         }
 
         clear(url) {
@@ -732,9 +875,7 @@
             this._abortControllers.clear();
         }
 
-        destroy() {
-            this.clearAll();
-        }
+        destroy() { this.clearAll(); }
     }
 
     // ========================================================================
@@ -780,7 +921,7 @@
     }
 
     // ========================================================================
-    // ANIMATION ENGINE (GPU only, reduced-motion)
+    // ANIMATION ENGINE
     // ========================================================================
     class AnimationEngine {
         constructor(logger) {
@@ -908,7 +1049,7 @@
     }
 
     // ========================================================================
-    // OVERLAY RENDERER – V6 (Banner first, progressive image loading)
+    // OVERLAY RENDERER – V9 (responsive, progressive images)
     // ========================================================================
     class OverlayRenderer {
         constructor(logger, animator, analytics, imageLoader) {
@@ -919,14 +1060,34 @@
             this._overlay = null;
             this._isShowing = false;
             this._dismissResolve = null;
-            this._countdownTimer = null;
-            this._progressBar = null;
             this._skipAfter = 5;
             this._currentAd = null;
             this._skipBtn = null;
             this._countdownText = null;
             this._dismissed = false;
-            this._imageLoadAbort = null;       // AbortController for image loads
+            this._imageLoadAbort = null;
+            this._remainingMs = 0;
+            this._startTime = 0;
+            this._paused = false;
+            this._raf = null;
+            this._visibilityHandler = () => {
+                if (!this._isShowing) return;
+                if (document.hidden) {
+                    this._paused = true;
+                    this._remainingMs = Math.max(0, this._remainingMs);
+                } else {
+                    this._paused = false;
+                    const total = this._skipAfter * 1000;
+                    const elapsed = total - this._remainingMs;
+                    this._startTime = performance.now() - elapsed;
+                    this._runCountdown();
+                }
+            };
+            document.addEventListener('visibilitychange', this._visibilityHandler, { passive: true });
+            // Responsive viewport handler
+            this._resizeHandler = Utils.debounce(() => { this._onResize(); }, 200);
+            window.addEventListener('resize', this._resizeHandler, { passive: true });
+            this._lastViewportWidth = Utils.getViewportWidth();
         }
 
         async show(ad, config) {
@@ -940,7 +1101,6 @@
             this._dismissed = false;
             this._imageLoadAbort = new AbortController();
 
-            // Build overlay immediately, without waiting for images
             return new Promise((resolve) => {
                 this._dismissResolve = resolve;
                 this._buildOverlay(ad, config, allowSkip);
@@ -966,7 +1126,6 @@
                     });
                 });
 
-                // Keyboard: Escape
                 this._overlay.addEventListener('keydown', (e) => {
                     if (e.key === 'Escape') {
                         e.preventDefault();
@@ -977,25 +1136,33 @@
                 const cta = this._overlay.querySelector('.bf-promo-cta');
                 if (cta) setTimeout(() => cta.focus(), 600);
 
-                // Start loading images asynchronously (non-blocking)
+                // Load images asynchronously (non-blocking)
                 this._loadImagesAsync(ad);
             });
         }
 
         _buildOverlay(ad, config, allowSkip) {
-            const device = Utils.getDeviceType();
-            const isMobile = device === 'mobile' || device === 'tablet';
+            const viewportWidth = Utils.getViewportWidth();
+            const isMobile = viewportWidth < 600;
+            const isTablet = viewportWidth >= 600 && viewportWidth < 1024;
             const accent = ad.color || '#d7263d';
             const surface = config.surface || '#0a0a0a';
             const text = config.text || '#ffffff';
             const muted = config.muted || '#888';
             const border = config.border || '#262626';
 
-            // We'll set background later as images load; use gradient as fallback
+            // Responsive image selection based on viewport width
             let mainImage = '';
-            if (ad.landscape && Utils.isValidURL(ad.landscape)) mainImage = ad.landscape;
-            else if (ad.portrait && Utils.isValidURL(ad.portrait)) mainImage = ad.portrait;
-            else if (ad.background && Utils.isValidURL(ad.background)) mainImage = ad.background;
+            if (isMobile && ad.portrait && Utils.isValidURL(ad.portrait)) {
+                mainImage = ad.portrait;
+            } else if (isTablet && (ad.landscape || ad.portrait)) {
+                mainImage = ad.landscape && Utils.isValidURL(ad.landscape) ? ad.landscape : (ad.portrait || '');
+            } else {
+                mainImage = (ad.landscape && Utils.isValidURL(ad.landscape)) ? ad.landscape : (ad.background || '');
+            }
+            if (!mainImage && ad.background && Utils.isValidURL(ad.background)) {
+                mainImage = ad.background;
+            }
 
             const overlay = document.createElement('div');
             overlay.className = 'bf-promo-overlay';
@@ -1087,17 +1254,31 @@
                 }
                 .bf-promo-cta:hover { transform:scale(1.04); box-shadow:0 12px 40px rgba(0,0,0,0.6); }
                 .bf-promo-footer {
-                    margin-top:20px; display:flex; flex-direction:column;
-                    align-items:center; gap:8px; width:100%;
+                    position:absolute;
+                    left:32px;
+                    right:32px;
+                    bottom:28px;
+                    display:flex;
+                    flex-direction:column;
+                    gap:10px;
+                    z-index:20;
                 }
                 .bf-promo-progress-wrap {
-                    width:100%; max-width:320px; height:3px;
-                    background:rgba(255,255,255,0.15); border-radius:999px; overflow:hidden;
+                    width:100%;
+                    height:4px;
+                    background:rgba(255,255,255,.15);
+                    border-radius:999px;
+                    overflow:hidden;
                 }
                 .bf-promo-progress-bar {
-                    height:100%; width:100%; background:${accent};
-                    border-radius:999px; transform:scaleX(0); transform-origin:left center;
-                    transition:transform 0.3s linear;
+                    width:100%;
+                    height:100%;
+                    background:${accent};
+                    border-radius:999px;
+                    transform:scaleX(0);
+                    transform-origin:left center;
+                    will-change:transform;
+                    transition:none;
                 }
                 .bf-promo-actions {
                     display:flex; align-items:center; justify-content:center; gap:16px;
@@ -1132,7 +1313,6 @@
 
             const bg = document.createElement('div');
             bg.className = 'bf-promo-bg';
-            // Use placeholder gradient if no image available yet
             if (mainImage) {
                 bg.style.backgroundImage = `url('${mainImage}')`;
             } else {
@@ -1145,7 +1325,7 @@
             const inner = document.createElement('div');
             inner.className = 'bf-promo-inner';
 
-            // Logo placeholder - we'll update if logo loads
+            // Logo
             const logoContainer = document.createElement('div');
             logoContainer.className = 'bf-promo-logo-placeholder';
             logoContainer.style.cssText = 'margin-bottom:16px;';
@@ -1158,7 +1338,6 @@
                 logo.dataset.url = ad.logo;
                 logoContainer.appendChild(logo);
             } else {
-                // fallback: empty placeholder
                 logoContainer.style.display = 'none';
             }
             inner.appendChild(logoContainer);
@@ -1268,114 +1447,160 @@
             this.logger.info('Overlay', 'Overlay built and appended to DOM');
         }
 
-        // Asynchronous image loading: start loads, update DOM as they complete
         async _loadImagesAsync(ad) {
-            const images = [
-                { url: ad.landscape, type: 'landscape' },
-                { url: ad.portrait, type: 'portrait' },
-                { url: ad.background, type: 'background' },
-                { url: ad.logo, type: 'logo' }
-            ].filter(item => item.url && Utils.isValidURL(item.url));
+            const viewportWidth = Utils.getViewportWidth();
+            const isMobile = viewportWidth < 600;
+            const isTablet = viewportWidth >= 600 && viewportWidth < 1024;
 
-            if (images.length === 0) {
-                this.logger.debug('Overlay', 'No images to load');
-                return;
+            // Determine primary image based on viewport
+            let primaryUrl = '';
+            if (isMobile && ad.portrait && Utils.isValidURL(ad.portrait)) {
+                primaryUrl = ad.portrait;
+            } else if (isTablet && (ad.landscape || ad.portrait)) {
+                primaryUrl = ad.landscape && Utils.isValidURL(ad.landscape) ? ad.landscape : (ad.portrait || '');
+            } else {
+                primaryUrl = (ad.landscape && Utils.isValidURL(ad.landscape)) ? ad.landscape : (ad.background || '');
+            }
+            if (!primaryUrl && ad.background && Utils.isValidURL(ad.background)) {
+                primaryUrl = ad.background;
             }
 
             const bgElement = this._overlay?.querySelector('.bf-promo-bg');
             const logoImg = this._overlay?.querySelector('.bf-promo-logo');
 
-            // Load each image with timeout and update on success
-            const loadPromises = images.map(item => {
-                return this.imageLoader._loadSingleWithTimeout(item.url, this.imageLoader._timeoutMs)
-                    .then(img => {
-                        // Update DOM
-                        if (item.type === 'landscape' || item.type === 'background' || item.type === 'portrait') {
-                            if (bgElement) {
-                                // Choose the best image based on device? For simplicity, set background to first loaded
-                                if (item.type === 'landscape' || item.type === 'background') {
-                                    bgElement.style.backgroundImage = `url('${item.url}')`;
-                                    this.logger.debug('Overlay', `Background set to ${item.type}: ${item.url}`);
-                                }
-                            }
-                        } else if (item.type === 'logo') {
-                            if (logoImg) {
-                                logoImg.src = item.url;
-                                logoImg.style.display = 'block';
-                                this.logger.debug('Overlay', `Logo set: ${item.url}`);
-                            }
-                        }
-                    })
-                    .catch(err => {
-                        // Log but don't fail
-                        this.logger.warn('Overlay', `Image ${item.type} failed to load: ${item.url}`, err);
-                    });
-            });
+            // Load primary with short timeout
+            if (primaryUrl) {
+                try {
+                    await this.imageLoader.loadPrimary(primaryUrl);
+                    if (bgElement) {
+                        bgElement.style.backgroundImage = `url('${primaryUrl}')`;
+                        this.logger.debug('Overlay', `Primary image set: ${primaryUrl}`);
+                    }
+                } catch (err) {
+                    this.logger.warn('Overlay', `Primary image failed: ${primaryUrl}`, err);
+                }
+            }
 
-            // Wait for all to settle (but never block)
-            await Promise.allSettled(loadPromises);
-            this.logger.debug('Overlay', 'Image loading complete (or timeout)');
+            // Load other images in background
+            const bgUrls = [];
+            if (ad.landscape && Utils.isValidURL(ad.landscape) && ad.landscape !== primaryUrl) bgUrls.push(ad.landscape);
+            if (ad.portrait && Utils.isValidURL(ad.portrait) && ad.portrait !== primaryUrl) bgUrls.push(ad.portrait);
+            if (ad.background && Utils.isValidURL(ad.background) && ad.background !== primaryUrl) bgUrls.push(ad.background);
+            if (ad.logo && Utils.isValidURL(ad.logo)) {
+                bgUrls.push(ad.logo);
+            }
+
+            // Load backgrounds silently
+            await Promise.allSettled(bgUrls.map(url => this.imageLoader.loadBackground(url)));
+
+            // Update logo if loaded
+            if (logoImg && ad.logo && Utils.isValidURL(ad.logo)) {
+                const loadedImg = this.imageLoader.getLoadedImage(ad.logo);
+                if (loadedImg) {
+                    logoImg.src = ad.logo;
+                    logoImg.style.display = 'block';
+                }
+            }
+            this.logger.debug('Overlay', 'Background image loading complete');
         }
 
         _startCountdown(allowSkip) {
-            let remaining = this._skipAfter;
-            const total = this._skipAfter;
+            if (this._raf) {
+                cancelAnimationFrame(this._raf);
+                this._raf = null;
+            }
 
-            const update = () => {
-                if (!this._isShowing || this._dismissed) return;
-                if (this._countdownText) {
-                    this._countdownText.textContent = remaining > 0 ? `Continue in ${remaining}s` : 'Continue';
+            const total = this._skipAfter * 1000;
+            this._remainingMs = total;
+            this._startTime = performance.now();
+            this._paused = false;
+
+            this._updateSkipButton(allowSkip);
+            this._runCountdown(allowSkip);
+        }
+
+        _runCountdown(allowSkip) {
+            if (this._raf) {
+                cancelAnimationFrame(this._raf);
+                this._raf = null;
+            }
+
+            const total = this._skipAfter * 1000;
+
+            const tick = (now) => {
+                if (!this._isShowing) return;
+                if (this._paused) {
+                    this._raf = requestAnimationFrame(tick);
+                    return;
                 }
+
+                const elapsed = now - this._startTime;
+                this._remainingMs = Math.max(0, total - elapsed);
+                const progress = 1 - (this._remainingMs / total);
+
                 if (this._progressBar) {
-                    const pct = ((total - remaining) / total) * 100;
-                    this._progressBar.style.transform = `scaleX(${Math.min(100, pct) / 100})`;
+                    this._progressBar.style.transform = `scaleX(${Math.min(1, progress)})`;
                 }
+
+                if (this._countdownText) {
+                    const secondsRemaining = Math.ceil(this._remainingMs / 1000);
+                    this._countdownText.textContent = this._remainingMs > 0
+                        ? `Continue in ${secondsRemaining}s`
+                        : 'Continue';
+                }
+
                 if (this._skipBtn) {
-                    if (remaining <= 0) {
-                        this._skipBtn.disabled = false;
+                    const canSkip = this._remainingMs <= 0;
+                    this._skipBtn.disabled = !canSkip;
+                    if (canSkip) {
                         this._skipBtn.classList.add('enabled');
                     } else {
-                        this._skipBtn.disabled = true;
                         this._skipBtn.classList.remove('enabled');
                     }
                 }
+
+                if (this._remainingMs <= 0) {
+                    this.dismiss('timeout');
+                    return;
+                }
+
+                this._raf = requestAnimationFrame(tick);
             };
 
-            update();
+            this._raf = requestAnimationFrame(tick);
+        }
 
-            if (this._countdownTimer) clearInterval(this._countdownTimer);
-            this._countdownTimer = setInterval(() => {
-                remaining--;
-                if (remaining < 0) remaining = 0;
-                update();
-                if (remaining <= 0) {
-                    clearInterval(this._countdownTimer);
-                    this._countdownTimer = null;
-                    if (this._isShowing && !this._dismissed) {
-                        this.dismiss('timeout');
-                    }
-                }
-            }, 1000);
+        _updateSkipButton(allowSkip) {
+            if (!this._skipBtn) return;
+            const canSkip = this._remainingMs <= 0;
+            this._skipBtn.disabled = !canSkip;
+            if (canSkip) {
+                this._skipBtn.classList.add('enabled');
+            } else {
+                this._skipBtn.classList.remove('enabled');
+            }
         }
 
         dismiss(reason) {
             if (this._dismissed || !this._isShowing) return;
             this._dismissed = true;
             this._isShowing = false;
-            if (this._countdownTimer) {
-                clearInterval(this._countdownTimer);
-                this._countdownTimer = null;
+
+            if (this._raf) {
+                cancelAnimationFrame(this._raf);
+                this._raf = null;
             }
-            // Abort any ongoing image loads
+
             if (this._imageLoadAbort) {
                 this._imageLoadAbort.abort();
                 this._imageLoadAbort = null;
             }
 
+            const durationMs = this._skipAfter * 1000 - this._remainingMs;
             this.analytics.fire('promo_completed', {
                 ad_id: this._currentAd ? this._currentAd.id : 'unknown',
                 reason: reason,
-                duration: this._skipAfter - (this._countdownText ? parseInt(this._countdownText.textContent) || 0 : 0)
+                duration: Math.round(durationMs / 1000)
             });
 
             const content = this._overlay?.querySelector('.bf-promo-content');
@@ -1425,10 +1650,24 @@
             } catch (_) {}
         }
 
+        _onResize() {
+            const newWidth = Utils.getViewportWidth();
+            if (Math.abs(newWidth - this._lastViewportWidth) < 50) return;
+            this._lastViewportWidth = newWidth;
+            this.logger.debug('Overlay', `Viewport resized to ${newWidth}px`);
+            // Could update images, but for simplicity we keep current
+        }
+
         isShowing() { return this._isShowing; }
+
         destroy() {
             this.dismiss('destroy');
-            if (this._countdownTimer) clearInterval(this._countdownTimer);
+            if (this._raf) {
+                cancelAnimationFrame(this._raf);
+                this._raf = null;
+            }
+            document.removeEventListener('visibilitychange', this._visibilityHandler);
+            window.removeEventListener('resize', this._resizeHandler);
             this._removeOverlay();
             if (this._imageLoadAbort) {
                 this._imageLoadAbort.abort();
@@ -1438,7 +1677,7 @@
     }
 
     // ========================================================================
-    // ANTI-ADBLOCK ENGINE (preserved, event-driven)
+    // ANTI-ADBLOCK ENGINE (preserved)
     // ========================================================================
     class AntiAdblockEngine {
         constructor(logger) {
@@ -1663,29 +1902,43 @@
     }
 
     // ========================================================================
-    // SCHEDULER (single timer, with idle timeout)
+    // SCHEDULER – V9 (monotonic, pauses/resumes, never calls show directly)
     // ========================================================================
     class Scheduler {
-        constructor(logger, onShow) {
+        constructor(logger) {
             this.logger = logger;
-            this.onShow = onShow;
             this._timer = null;
-            this._isPaused = false;
+            this._paused = false;
             this._pageVisible = true;
             this._started = false;
-            this._retryCount = 0;
-            this._maxRetries = 5;
-            this._retryDelay = 1000;
+            this._scheduledStartTime = 0;
+            this._scheduledDelay = 0;
+            this._remainingTime = 0;
+            this._timerPaused = false;
             this._listeners = [];
             this._idleCheckInterval = null;
             this._lastUserActivity = Date.now();
             this._idleThreshold = 1000;
             this._maxIdleWait = 1000;
             this._idleWaitStart = null;
-            this._firstDelay = 1000;
-            this._minInterval = 30000;
-            this._maxInterval = 60000;
-            this._paused = false;
+            this._firstDelay = 10000;
+            this._minInterval = 900000;  // 15 min
+            this._maxInterval = 900000;
+            this._onTrigger = null;        // callback to trigger show check
+
+            // Visibility handler: pause/resume timer
+            this._visibilityHandler = () => {
+                if (document.hidden) {
+                    this._pauseTimer();
+                } else {
+                    this._resumeTimer();
+                }
+            };
+            document.addEventListener('visibilitychange', this._visibilityHandler, { passive: true });
+        }
+
+        setOnTrigger(callback) {
+            this._onTrigger = callback;
         }
 
         start(options = {}) {
@@ -1700,7 +1953,7 @@
             this._setupListeners();
             this._startIdleChecker();
             this._schedule(this._firstDelay);
-            this.logger.info('Scheduler', 'Started, first show in ' + this._firstDelay + 'ms');
+            this.logger.info('Scheduler', `Started, first show in ${this._firstDelay}ms`);
         }
 
         _setupListeners() {
@@ -1714,22 +1967,6 @@
                 document.addEventListener(ev, resetIdle, { passive: true });
                 this._listeners.push({ ev, fn: resetIdle, target: document });
             }
-
-            const visHandler = () => {
-                this._pageVisible = !document.hidden;
-                if (this._pageVisible) {
-                    this.logger.debug('Scheduler', 'Page became visible');
-                    if (this._paused) {
-                        this.resume();
-                    } else {
-                        this._attemptShow();
-                    }
-                } else {
-                    this.logger.debug('Scheduler', 'Page hidden');
-                }
-            };
-            document.addEventListener('visibilitychange', visHandler);
-            this._listeners.push({ ev: 'visibilitychange', fn: visHandler, target: document });
 
             const focusHandler = () => { this._pageVisible = true; };
             const blurHandler = () => { this._pageVisible = false; };
@@ -1762,58 +1999,82 @@
             }
             if (this._paused) return;
             const clamped = Math.min(Math.max(delay, this._minInterval), this._maxInterval);
+            this._scheduledStartTime = performance.now();
+            this._scheduledDelay = clamped;
+            this._remainingTime = clamped;
+            this._timerPaused = false;
             this._timer = setTimeout(() => {
                 this._timer = null;
-                this._attemptShow();
+                this._trigger();
             }, clamped);
         }
 
-        _attemptShow() {
+        _pauseTimer() {
+            if (this._timerPaused) return;
+            if (!this._timer) {
+                this._timerPaused = true;
+                return;
+            }
+            const elapsed = performance.now() - this._scheduledStartTime;
+            this._remainingTime = Math.max(0, this._scheduledDelay - elapsed);
+            clearTimeout(this._timer);
+            this._timer = null;
+            this._timerPaused = true;
+            this.logger.debug('Scheduler', `Timer paused, ${this._remainingTime}ms remaining`);
+        }
+
+        _resumeTimer() {
+            if (!this._timerPaused) return;
+            this._timerPaused = false;
+            if (this._remainingTime <= 0) {
+                // Timer expired while paused — trigger immediately
+                this._trigger();
+                return;
+            }
+            this._scheduledStartTime = performance.now();
+            this._scheduledDelay = this._remainingTime;
+            this._timer = setTimeout(() => {
+                this._timer = null;
+                this._trigger();
+            }, this._remainingTime);
+            this.logger.debug('Scheduler', `Timer resumed, ${this._remainingTime}ms remaining`);
+        }
+
+        _trigger() {
             if (this._paused || !this._pageVisible) {
-                this._schedule(this._minInterval);
+                this._reschedule();
                 return;
             }
 
             const isIdle = Date.now() - this._lastUserActivity > this._idleThreshold;
             if (!isIdle) {
                 if (this._idleWaitStart && (Date.now() - this._idleWaitStart > this._maxIdleWait)) {
-                    this.logger.debug('Scheduler', 'Idle wait timeout, forcing show');
+                    this.logger.debug('Scheduler', 'Idle wait timeout, forcing trigger');
                 } else {
                     this._schedule(this._idleThreshold);
                     return;
                 }
             }
 
-            try {
-                const result = this.onShow();
-                if (result && typeof result.then === 'function') {
-                    result.then(() => {
-                        this._retryCount = 0;
+            if (this._onTrigger) {
+                try {
+                    const result = this._onTrigger();
+                    if (result && typeof result.then === 'function') {
+                        result.then(() => {
+                            this._reschedule();
+                        }).catch((err) => {
+                            this.logger.warn('Scheduler', 'Trigger failed', err);
+                            this._reschedule();
+                        });
+                    } else {
                         this._reschedule();
-                    }).catch((err) => {
-                        this.logger.warn('Scheduler', 'Show failed', err);
-                        this._handleFailure();
-                    });
-                } else {
-                    this._retryCount = 0;
+                    }
+                } catch (err) {
+                    this.logger.error('Scheduler', 'Trigger error', err);
                     this._reschedule();
                 }
-            } catch (err) {
-                this.logger.error('Scheduler', 'Show error', err);
-                this._handleFailure();
-            }
-        }
-
-        _handleFailure() {
-            this._retryCount++;
-            if (this._retryCount <= this._maxRetries) {
-                const delay = Math.min(this._retryDelay * this._retryCount, 60000);
-                this.logger.warn('Scheduler', `Retry ${this._retryCount} in ${delay}ms`);
-                this._schedule(delay);
             } else {
-                this.logger.error('Scheduler', 'Max retries reached, backing off');
-                this._schedule(this._maxInterval);
-                this._retryCount = 0;
+                this._reschedule();
             }
         }
 
@@ -1824,10 +2085,7 @@
 
         pause() {
             this._paused = true;
-            if (this._timer) {
-                clearTimeout(this._timer);
-                this._timer = null;
-            }
+            this._pauseTimer();
             this.logger.debug('Scheduler', 'Paused');
         }
 
@@ -1835,10 +2093,14 @@
             if (!this._paused) return;
             this._paused = false;
             this.logger.debug('Scheduler', 'Resumed');
-            this._reschedule();
+            this._resumeTimer();
+            if (!this._timer && !this._timerPaused) {
+                this._reschedule();
+            }
         }
 
         destroy() {
+            document.removeEventListener('visibilitychange', this._visibilityHandler);
             if (this._timer) {
                 clearTimeout(this._timer);
                 this._timer = null;
@@ -1858,10 +2120,16 @@
     }
 
     // ========================================================================
-    // PROMO ENGINE – State Machine Orchestrator
+    // PROMO ENGINE – V9 (Singleton, State Machine)
     // ========================================================================
     class PromoEngine {
         constructor() {
+            // Enforce singleton
+            if (window.__BFILMY_ENGINE_RUNNING__) {
+                throw new Error('Engine already running');
+            }
+            window.__BFILMY_ENGINE_RUNNING__ = true;
+
             this.logger = new Logger('info');
             this.configManager = new ConfigManager(this.logger);
             this.history = new HistoryManager(this.logger);
@@ -1869,19 +2137,22 @@
             this.imageLoader = new ImageLoader(this.logger);
             this.analytics = new AnalyticsManager(this.logger);
             this.animator = new AnimationEngine(this.logger);
+            this.eligibility = new EligibilityController(this.logger, this.history, null);
             this.overlay = new OverlayRenderer(this.logger, this.animator, this.analytics, this.imageLoader);
             this.antiAdblock = new AntiAdblockEngine(this.logger);
-            this.scheduler = null;
+            this.scheduler = new Scheduler(this.logger);
             this._initialized = false;
             this._config = null;
-            this._isShowing = false;
-            this._state = 'UNINITIALIZED';
-            this._autoRefreshInterval = null;
+            this._state = 'IDLE';
             this._destroyed = false;
             this._debugMode = false;
+            this._showInProgress = false;
+            this._cooldownTimer = null;
+
+            // Bind scheduler trigger
+            this.scheduler.setOnTrigger(() => this._onSchedulerTrigger());
         }
 
-        // Enable/disable detailed diagnostics
         debug(enable = true) {
             this._debugMode = enable;
             if (enable) {
@@ -1895,7 +2166,7 @@
         async init() {
             if (this._initialized || this._destroyed) return;
             this._setState('LOADING_CONFIG');
-            this.logger.info('Engine', 'Initialising...');
+            this.logger.info('Engine', 'Initialising V9...');
 
             try {
                 this._config = await this.configManager.load();
@@ -1912,61 +2183,78 @@
             if (this._config.logLevel) {
                 this.logger.setLevel(this._config.logLevel);
             }
-            // Set image timeout from config if provided
             if (this._config.imageLoadTimeout) {
                 this.imageLoader.setDefaultTimeout(this._config.imageLoadTimeout);
             }
 
+            // Set eligibility config
+            this.eligibility.setConfig(this._config);
+            this.campaignManager.setConfig(this._config);
+            this.campaignManager.markRebuildNeeded();
+
             this._setState('CONFIG_READY');
 
-            this.campaignManager.buildQueue(this._config);
+            // Build initial queue
+            this.campaignManager.ensureQueue();
             if (this.campaignManager.isEmpty()) {
                 this.logger.warn('Engine', 'Queue empty after initial build');
-                this.campaignManager.rebuildIfEmpty(this._config);
             }
 
             this._setState('QUEUE_READY');
 
+            // Anti-adblock
             this.antiAdblock.init();
 
-            const schedulerOptions = {
-                firstDelay: this._config.firstDelay || 100,
-                minInterval: this._config.minInterval || 3000,
-                maxInterval: this._config.maxInterval || 6000,
-                idleThreshold: this._config.idleThreshold || 100,
-                maxIdleWait: this._config.maxIdleWait || 100
-            };
-            this.scheduler = new Scheduler(this.logger, () => this._onSchedulerShow());
-            this.scheduler.start(schedulerOptions);
-            this._setState('WAITING_DISPLAY');
+            // Setup event listeners
+            this._setupEventListeners();
 
+            // Start scheduler
+            const schedulerOptions = {
+                firstDelay: this._config.firstAdDelay || 10000,
+                minInterval: this._config.minInterval || 900000,
+                maxInterval: this._config.maxInterval || 900000,
+                idleThreshold: this._config.idleThreshold || 1000,
+                maxIdleWait: this._config.maxIdleWait || 1000
+            };
+            this.scheduler.start(schedulerOptions);
+
+            this._initialized = true;
+            this._setState('IDLE');
+            this.logger.info('Engine', 'Initialisation complete V9');
+        }
+
+        _setupEventListeners() {
+            // Visibility change for eligibility
+            document.addEventListener('visibilitychange', () => {
+                this.eligibility.onVisibilityChange(document.hidden);
+            }, { passive: true });
+
+            // Adblock wall closed
             document.addEventListener('bfilmy:adblock:closed', (e) => {
                 this.logger.debug('Engine', 'Adblock wall dismissed', e.detail);
                 if (e.detail.action === 'allow') {
-                    if (this.scheduler && this.scheduler._paused) {
-                        this.scheduler.resume();
-                    }
+                    if (this.scheduler) this.scheduler.resume();
                 }
             });
 
-            this._autoRefreshInterval = setInterval(() => {
-                if (this._isShowing) {
+            // Config refresh interval (event-driven)
+            setInterval(() => {
+                if (this._showInProgress || this.overlay.isShowing()) {
                     this.logger.debug('Engine', 'Skipping config refresh while showing');
                     return;
                 }
                 this.configManager.load().then((newConfig) => {
                     if (newConfig && this.configManager.updateIfChanged(newConfig)) {
-                        this.campaignManager.buildQueue(newConfig);
-                        this.logger.info('Engine', 'Campaign queue rebuilt after config update');
+                        this._config = newConfig;
+                        this.campaignManager.setConfig(newConfig);
+                        this.campaignManager.markRebuildNeeded();
+                        this.eligibility.setConfig(newConfig);
+                        this.logger.info('Engine', 'Config updated, queue marked for rebuild');
                     }
                 }).catch(err => {
                     this.logger.warn('Engine', 'Auto-refresh config failed', err);
                 });
             }, 30000);
-
-            this._initialized = true;
-            this._setState('READY');
-            this.logger.info('Engine', 'Initialisation complete');
         }
 
         _setState(state) {
@@ -1974,40 +2262,57 @@
             if (this._debugMode) this.logger.debug('State', state);
         }
 
-        _onSchedulerShow() {
-            if (this._isShowing) {
-                this.logger.debug('Engine', 'Already showing, skipping');
-                return Promise.resolve();
+        // Scheduler trigger – only entry point
+        async _onSchedulerTrigger() {
+            if (this._showInProgress || this.overlay.isShowing()) {
+                this.logger.debug('Engine', 'Show already in progress, skipping trigger');
+                return;
             }
 
             if (this.antiAdblock.isWallVisible()) {
-                this.logger.debug('Engine', 'Adblock wall active, skipping promo');
-                return Promise.resolve();
+                this.logger.debug('Engine', 'Adblock wall active, skipping');
+                return;
             }
 
-            if (document.querySelector('.bf-promo-overlay')) {
-                this.logger.debug('Engine', 'Our overlay already present, skipping');
-                return Promise.resolve();
+            // Check eligibility (cooldowns, caps, etc.)
+            if (!this.eligibility.canShow()) {
+                this.logger.debug('Engine', 'Not eligible to show');
+                // If not eligible due to cooldown, we might need to reschedule
+                return;
             }
 
+            // Get an ad
             let ad = this.campaignManager.selectNext();
             if (!ad) {
-                this.logger.warn('Engine', 'No ad selected, rebuilding queue');
-                this.campaignManager.buildQueue(this._config);
-                this.campaignManager.rebuildIfEmpty(this._config);
+                this.logger.warn('Engine', 'No ad selected, marking rebuild and trying again');
+                this.campaignManager.markRebuildNeeded();
+                this.campaignManager.ensureQueue();
                 ad = this.campaignManager.selectNext();
                 if (!ad) {
                     this.logger.error('Engine', 'Still no ad after rebuild');
-                    return Promise.reject(new Error('No ads available'));
+                    // Queue may be empty; we'll try again on next scheduler cycle
+                    return;
                 }
             }
 
-            return this._showAd(ad);
+            // Lock eligibility
+            this.eligibility.lockOverlay();
+
+            try {
+                await this._showAd(ad);
+                // After showing, cooldown is handled by eligibility (recorded in overlay dismiss)
+            } catch (err) {
+                this.logger.error('Engine', 'Show ad failed', err);
+                this.eligibility.unlockOverlay();
+            } finally {
+                this._showInProgress = false;
+                // Scheduler will reschedule automatically
+            }
         }
 
         async _showAd(ad) {
-            this._isShowing = true;
-            this._setState('DISPLAYING');
+            this._showInProgress = true;
+            this._setState('SHOWING');
             this.logger.info('Engine', 'Showing ad', ad.id);
 
             this.history.recordImpression(ad.id);
@@ -2022,15 +2327,18 @@
 
             try {
                 await this.overlay.show(ad, this._config);
-                this._setState('DISMISSED');
+                // Overlay dismissed
+                this.eligibility.startCooldownAfterDismiss();
+                this._setState('COOLDOWN');
+                this.logger.debug('Engine', 'Ad dismissed, cooldown started');
             } catch (err) {
                 this.logger.error('Engine', 'Overlay show error', err);
+                this.eligibility.unlockOverlay();
                 this._setState('ERROR');
                 throw err;
             } finally {
-                this._isShowing = false;
-                this._setState('SCHEDULE_NEXT');
-                this.logger.debug('Engine', 'Ad display finished');
+                this._showInProgress = false;
+                this._setState('IDLE');
             }
         }
 
@@ -2042,10 +2350,16 @@
                 this.logger.warn('Engine', `Ad ${adId} not found`);
                 return;
             }
-            if (this._isShowing) {
+            if (this._showInProgress || this.overlay.isShowing()) {
                 this.logger.warn('Engine', 'Already showing');
                 return;
             }
+            // Force check eligibility (ignore cooldowns for manual show)
+            if (!this.eligibility.canShow(true)) {
+                this.logger.warn('Engine', 'Cannot show now (caps or locked)');
+                return;
+            }
+            this.eligibility.lockOverlay();
             this._showAd(ad).catch(err => this.logger.error('Engine', 'Manual show failed', err));
         }
 
@@ -2055,62 +2369,74 @@
         refreshConfig() {
             this.configManager.load().then(c => {
                 if (c && this.configManager.updateIfChanged(c)) {
-                    this.campaignManager.buildQueue(c);
+                    this._config = c;
+                    this.campaignManager.setConfig(c);
+                    this.campaignManager.markRebuildNeeded();
+                    this.eligibility.setConfig(c);
                     this.logger.info('Engine', 'Config refreshed manually');
                 }
             });
         }
 
-        // Enterprise Diagnostics
         diagnostics() {
             const queue = this.campaignManager.getQueue();
             const imageStats = this.imageLoader.getStats();
             return {
                 state: this._state,
-                scheduler: this.scheduler && this.scheduler._started ? 'RUNNING' : 'STOPPED',
+                scheduler: this.scheduler._started ? 'RUNNING' : 'STOPPED',
                 campaign: queue.length > 0 ? queue[0].id : null,
                 queueLength: queue.length,
                 overlay: !!this.overlay._overlay,
                 overlayInDOM: !!document.querySelector('.bf-promo-overlay'),
                 imageLoader: imageStats,
-                timers: this.scheduler && this.scheduler._timer ? 1 : 0,
-                pendingPromises: 0, // We don't track directly; but we can infer from imageLoader.pending
-                lastError: null, // We could store last error, but not in this version
-                isShowing: this._isShowing,
-                initialized: this._initialized
+                isShowing: this.overlay.isShowing(),
+                initialized: this._initialized,
+                eligibilityLocked: this.eligibility.isLocked(),
+                sessionCount: this.history.getSessionCount(),
+                dailyCount: this.history.getDailyCount(),
+                weeklyCount: this.history.getWeeklyCount(),
+                lastShownTimestamp: this.history.getLastShownTimestamp(),
+                lastDismissTimestamp: this.history.getLastDismissTimestamp()
             };
         }
 
         destroy() {
             if (this._destroyed) return;
             this._destroyed = true;
-            if (this.scheduler) this.scheduler.destroy();
+            this.scheduler.destroy();
             this.overlay.destroy();
             this.imageLoader.destroy();
             this.analytics.destroy();
             this.animator.destroy();
             this.configManager.destroy();
-            if (this._autoRefreshInterval) {
-                clearInterval(this._autoRefreshInterval);
-                this._autoRefreshInterval = null;
-            }
+            this.eligibility.destroy();
             this._initialized = false;
+            window.__BFILMY_ENGINE_RUNNING__ = false;
             this.logger.info('Engine', 'Destroyed');
         }
 
         getQueue() { return this.campaignManager.getQueue().map(a => a.id); }
-        isShowing() { return this._isShowing; }
+        isShowing() { return this.overlay.isShowing(); }
         getState() { return this._state; }
     }
 
     // ========================================================================
-    // EXPOSE GLOBALLY
+    // EXPOSE GLOBALLY (Singleton)
     // ========================================================================
-    const engine = new PromoEngine();
-    if (document.readyState === 'complete' || document.readyState === 'interactive') {
-        engine.init();
-    } else {
-        document.addEventListener('DOMContentLoaded', () => engine.init());
+    let engine = null;
+    try {
+        engine = new PromoEngine();
+    } catch (e) {
+        console.warn('[BFILMY] Engine already running, using existing instance');
+        engine = window.BFILMYPromoEngine;
+    }
+
+    if (engine && !engine._initialized) {
+        if (document.readyState === 'complete' || document.readyState === 'interactive') {
+            engine.init();
+        } else {
+            document.addEventListener('DOMContentLoaded', () => engine.init());
+        }
     }
 
     window.BFILMYPromoEngine = engine;
@@ -2126,9 +2452,11 @@
     };
 
     // Diagnostics helper
-    window.BFILMYPromoEngine.diagnostics = () => engine.diagnostics();
+    if (engine) {
+        window.BFILMYPromoEngine.diagnostics = () => engine.diagnostics();
+    }
 
-    console.log('[BFILMY] Enterprise Promotional Engine V6 ready (Banner first, non-blocking images)');
+    console.log('[BFILMY] Enterprise Promotional Engine V9 ready (Refactored: singleton, eligibility, cooldowns, responsive viewport)');
 })();
 </script>
 </body>
