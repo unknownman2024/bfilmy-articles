@@ -1799,26 +1799,88 @@ if (this._firstTriggerFired) {
     }
 }
 
-// First successful trigger.
-this._firstTriggerFired = true;
 
-            if (this._onTrigger) {
-                try {
-                    const result = this._onTrigger();
-                    if (result && typeof result.then === 'function') {
-                        result.then(() => { this._reschedule(); })
-                              .catch(() => { this._reschedule(); });
-                    } else {
-                        this._reschedule();
-                    }
-                } catch (err) {
-                    this.logger.error('Scheduler', 'Trigger error', err);
-                    this._reschedule();
+if (!this._onTrigger) {
+    this._reschedule();
+    return;
+}
+
+try {
+
+    const result = this._onTrigger();
+
+    if (result && typeof result.then === 'function') {
+
+        result
+            .then((shown) => {
+
+if (shown) {
+
+    // Mark the first impression only after it was actually shown.
+    this._firstTriggerFired = true;
+
+    this.logger.debug(
+        'Scheduler',
+        'Ad shown successfully'
+    );
+
+    this._reschedule();
+
+} else {
+
+                    this.logger.debug(
+                        'Scheduler',
+                        'Nothing shown, retrying shortly'
+                    );
+
+                    this._schedule(3000);
+
                 }
-            } else {
-                this._reschedule();
-            }
+
+            })
+            .catch((err) => {
+
+                this.logger.error(
+                    'Scheduler',
+                    'Trigger failed',
+                    err
+                );
+
+                this._schedule(3000);
+
+            });
+
+    } else {
+
+if (result) {
+
+    this._firstTriggerFired = true;
+
+    this._reschedule();
+
+} else {
+
+    this._schedule(3000);
+
+}
+
+    }
+
+} catch (err) {
+
+    this.logger.error(
+        'Scheduler',
+        'Trigger error',
+        err
+    );
+
+    this._schedule(3000);
+
+}
         }
+
+
+
 
         _reschedule() {
             const interval = Utils.randomBetween(this._minInterval, this._maxInterval);
@@ -2032,40 +2094,61 @@ this._visCheck = visCheck;
             if (this._debugMode) this.logger.debug('State', state);
         }
 
-        async _onSchedulerTrigger() {
-            if (this._showInProgress || this.overlay.isShowing()) {
-                this.logger.debug('Engine', 'Show already in progress, skipping trigger');
-                return;
-            }
-            if (this.antiAdblock.isWallVisible()) {
-                this.logger.debug('Engine', 'Adblock wall active, skipping');
-                return;
-            }
-            if (!this.eligibility.canShow()) {
-                this.logger.debug('Engine', 'Not eligible to show');
-                return;
-            }
-            let ad = this.campaignManager.selectNext();
-            if (!ad) {
-                this.logger.warn('Engine', 'No ad selected, marking rebuild and trying again');
-                this.campaignManager.markRebuildNeeded();
-                this.campaignManager.ensureQueue();
-                ad = this.campaignManager.selectNext();
-                if (!ad) {
-                    this.logger.error('Engine', 'Still no ad after rebuild');
-                    return;
-                }
-            }
-            this.eligibility.lockOverlay();
-            try {
-                await this._showAd(ad);
-            } catch (err) {
-                this.logger.error('Engine', 'Show ad failed', err);
-                this.eligibility.unlockOverlay();
-            } finally {
-                this._showInProgress = false;
-            }
+async _onSchedulerTrigger() {
+
+    if (this._showInProgress || this.overlay.isShowing()) {
+        this.logger.debug('Engine', 'Show already in progress, skipping trigger');
+        return false;
+    }
+
+    if (this.antiAdblock.isWallVisible()) {
+        this.logger.debug('Engine', 'Adblock wall active, skipping');
+        return false;
+    }
+
+    if (!this.eligibility.canShow()) {
+        this.logger.debug('Engine', 'Not eligible to show');
+        return false;
+    }
+
+    let ad = this.campaignManager.selectNext();
+
+    if (!ad) {
+        this.logger.warn('Engine', 'No ad selected, rebuilding queue');
+
+        this.campaignManager.markRebuildNeeded();
+        this.campaignManager.ensureQueue();
+
+        ad = this.campaignManager.selectNext();
+
+        if (!ad) {
+            this.logger.error('Engine', 'Still no ad after rebuild');
+            return false;
         }
+    }
+
+    this.eligibility.lockOverlay();
+
+    try {
+
+        await this._showAd(ad);
+
+        return true;
+
+    } catch (err) {
+
+        this.logger.error('Engine', 'Show ad failed', err);
+
+        this.eligibility.unlockOverlay();
+
+        return false;
+
+    } finally {
+
+        this._showInProgress = false;
+
+    }
+}
 
         async _showAd(ad) {
             this._showInProgress = true;
