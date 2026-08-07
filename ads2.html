@@ -329,7 +329,7 @@
             this.history = history;
             this.config = config;
             this._cooldowns = {
-                firstAdDelay: 10000,
+                firstAdDelay: 1000,
                 minInterval: 900000,
                 cooldownAfterClose: 300000,
                 visibilityCooldown: 10000,
@@ -344,7 +344,7 @@
         setConfig(config) {
             this.config = config;
             if (config) {
-                this._cooldowns.firstAdDelay = config.firstAdDelay ?? 10000;
+                this._cooldowns.firstAdDelay = config.firstAdDelay ?? 1000;
                 this._cooldowns.minInterval = config.minInterval ?? 900000;
                 this._cooldowns.cooldownAfterClose = config.cooldownAfterClose ?? 300000;
                 this._cooldowns.visibilityCooldown = config.visibilityCooldown ?? 10000;
@@ -1897,7 +1897,7 @@
             this._setupEventListeners();
 
             const schedulerOptions = {
-                firstDelay: this._config.firstAdDelay || 10000,
+                firstDelay: this._config.firstAdDelay || 1000,
                 minInterval: this._config.minInterval || 900000,
                 maxInterval: this._config.maxInterval || 900000,
                 idleThreshold: this._config.idleThreshold || 1000,
@@ -1921,14 +1921,24 @@
                     }
                 };
                 // Check after 2 seconds (ensures visibility handler had time to fire)
-                setTimeout(checkVisibility, 2000);
+                setTimeout(checkVisibility, 1000);
                 // Also on visibility change, re-check
-                const visCheck = () => {
-                    if (!document.hidden && !this.overlay.isShowing()) {
-                        this.logger.debug('Engine', 'Visibility change: forcing trigger');
-                        this.scheduler._trigger();
-                    }
-                };
+let initialVisibilityHandled = false;
+
+const visCheck = () => {
+    if (initialVisibilityHandled) return;
+    if (document.hidden) return;
+
+    initialVisibilityHandled = true;
+
+    this.logger.debug('Engine', 'Initial visibility check');
+
+    if (!this.scheduler._startedTrigger) {
+        this.scheduler._trigger();
+    }
+};
+
+document.addEventListener("visibilitychange", visCheck);
                 document.addEventListener('visibilitychange', visCheck);
                 // Store for cleanup
                 this._visCheck = visCheck;
