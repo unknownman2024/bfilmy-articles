@@ -13,7 +13,7 @@
   "text": "#ffffff",
   "muted": "#888888",
   "border": "#262626",
-  "firstAdDelay": 10000,
+  "firstAdDelay": 100,
   "minInterval": 900000,
   "cooldownAfterClose": 300000,
   "visibilityCooldown": 10000,
