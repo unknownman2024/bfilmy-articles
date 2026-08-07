@@ -1678,44 +1678,44 @@
     }
   }
 
-  // ---- 5. BeaconTransport ----
-  class BeaconTransport {
-    constructor(logger, endpoint) {
-      this.logger = logger;
-      this.endpoint = endpoint;
-    }
-
-    async send(batch) {
-      const payload = JSON.stringify(batch);
-      const success = this._sendWithBeacon(payload);
-      if (success) return { success: true };
-      return this._sendWithFetch(payload);
-    }
-
-    _sendWithBeacon(payload) {
-      if (navigator && navigator.sendBeacon) {
-        const blob = new Blob([payload], { type: 'application/json' });
-        return navigator.sendBeacon(this.endpoint, blob);
-      }
-      return false;
-    }
-
-    async _sendWithFetch(payload) {
-      try {
-        const resp = await fetch(this.endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: payload,
-          keepalive: true,
-        });
-        return { success: resp.ok };
-      } catch (e) {
-        this.logger.warn('BeaconTransport', 'Fetch send failed', e);
-        return { success: false };
-      }
-    }
+// ---- 5. BeaconTransport (CORS-friendly) ----
+class BeaconTransport {
+  constructor(logger, endpoint) {
+    this.logger = logger;
+    this.endpoint = endpoint;
   }
 
+  async send(batch) {
+    const payload = JSON.stringify(batch);
+
+    // 1. Use sendBeacon (cross-origin allowed, no preflight)
+    if (navigator && navigator.sendBeacon) {
+      const blob = new Blob([payload], { type: 'application/json' });
+      const sent = navigator.sendBeacon(this.endpoint, blob);
+      if (sent) {
+        this.logger.debug('BeaconTransport', 'Sent via sendBeacon');
+        return { success: true };
+      }
+      this.logger.warn('BeaconTransport', 'sendBeacon returned false, falling back to fetch');
+    }
+
+    // 2. Fallback: fetch with mode: 'no-cors' (avoids CORS preflight)
+    try {
+      await fetch(this.endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+        keepalive: true,
+        mode: 'no-cors' // Prevents CORS errors, but response is opaque
+      });
+      // With 'no-cors', we cannot read the response, but the request is sent.
+      return { success: true };
+    } catch (e) {
+      this.logger.warn('BeaconTransport', 'Fetch fallback failed', e);
+      return { success: false };
+    }
+  }
+}
   // ---- 6. GoogleAppsScriptAdapter ----
   class GoogleAppsScriptAdapter {
     constructor(sessionManager, config = {}) {
