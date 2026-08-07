@@ -2,17 +2,17 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>BFILMY Promo Engine – Enterprise V9 (Fixed)</title>
+    <title>BFILMY Promo Engine – Enterprise V9.2</title>
 </head>
 <body>
 <script>
 /*
  * ========================================================================
- * BFILMY Promotional Banner Engine – Enterprise Edition V9
+ * BFILMY Promotional Banner Engine – Enterprise Edition V9.2
  * ========================================================================
- * FIXED: Removed duplicate singleton check from PromoEngine constructor.
- *        Improved error handling so global is always assigned.
- *        FIXED: Scheduler now updates _pageVisible on visibilitychange.
+ * FIXES:
+ *   - Scheduler updates _pageVisible on visibilitychange.
+ *   - Post-init safeguard: if page is hidden at start, re-trigger on visibility.
  * ========================================================================
  */
 
@@ -29,7 +29,7 @@
     window.__BFILMY_ENGINE_RUNNING__ = true;
 
     // ========================================================================
-    // LOGGER
+    // LOGGER (unchanged)
     // ========================================================================
     class Logger {
         constructor(level = 'info') {
@@ -54,31 +54,21 @@
     }
 
     // ========================================================================
-    // UTILITY HELPERS
+    // UTILITY HELPERS (unchanged)
     // ========================================================================
     const Utils = {
         now: () => Date.now(),
         perfNow: () => performance.now(),
-        safeParseJSON(str, fallback = null) {
-            try { return JSON.parse(str); } catch (_) { return fallback; }
-        },
-        isValidURL(url) {
+        safeParseJSON: (str, fallback = null) => { try { return JSON.parse(str); } catch (_) { return fallback; } },
+        isValidURL: (url) => {
             if (!url || typeof url !== 'string') return false;
-            try {
-                const u = new URL(url);
-                return u.protocol === 'http:' || u.protocol === 'https:';
-            } catch (_) { return false; }
+            try { const u = new URL(url); return u.protocol === 'http:' || u.protocol === 'https:'; } catch (_) { return false; }
         },
-        getViewportWidth() { return window.innerWidth; },
-        getViewportHeight() { return window.innerHeight; },
-        getDeviceType() {
-            const w = this.getViewportWidth();
-            if (w < 600) return 'mobile';
-            if (w < 1024) return 'tablet';
-            return 'desktop';
-        },
-        getCountry() { return 'IN'; },
-        getLanguage() {
+        getViewportWidth: () => window.innerWidth,
+        getViewportHeight: () => window.innerHeight,
+        getDeviceType: () => { const w = window.innerWidth; if (w < 600) return 'mobile'; if (w < 1024) return 'tablet'; return 'desktop'; },
+        getCountry: () => 'IN',
+        getLanguage: () => {
             const lang = (navigator.language || 'en').toLowerCase();
             if (lang.startsWith('hi')) return 'hi';
             if (lang.startsWith('ta')) return 'ta';
@@ -88,45 +78,16 @@
             if (lang.startsWith('bn')) return 'bn';
             return 'en';
         },
-        randomBetween(min, max) { return Math.random() * (max - min) + min; },
-        debounce(fn, ms) {
-            let timer;
-            return function (...args) {
-                clearTimeout(timer);
-                timer = setTimeout(() => fn.apply(this, args), ms);
-            };
-        },
-        checksum(str) {
-            let hash = 0;
-            for (let i = 0; i < str.length; i++) {
-                const c = str.charCodeAt(i);
-                hash = ((hash << 5) - hash) + c;
-                hash |= 0;
-            }
-            return hash;
-        },
-        timeoutPromise(ms, message = 'Timeout') {
-            return new Promise((_, reject) => {
-                const id = setTimeout(() => {
-                    clearTimeout(id);
-                    reject(new Error(message));
-                }, ms);
-                return () => clearTimeout(id);
-            });
-        },
-        isCooldownExpired(lastTimestamp, cooldownMs) {
-            if (!lastTimestamp) return true;
-            return (this.now() - lastTimestamp) >= cooldownMs;
-        },
-        getRemainingCooldown(lastTimestamp, cooldownMs) {
-            if (!lastTimestamp) return 0;
-            const elapsed = this.now() - lastTimestamp;
-            return Math.max(0, cooldownMs - elapsed);
-        }
+        randomBetween: (min, max) => Math.random() * (max - min) + min,
+        debounce: (fn, ms) => { let timer; return function (...args) { clearTimeout(timer); timer = setTimeout(() => fn.apply(this, args), ms); }; },
+        checksum: (str) => { let hash = 0; for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); hash = ((hash << 5) - hash) + c; hash |= 0; } return hash; },
+        timeoutPromise: (ms, message = 'Timeout') => new Promise((_, reject) => { const id = setTimeout(() => { clearTimeout(id); reject(new Error(message)); }, ms); return () => clearTimeout(id); }),
+        isCooldownExpired: (lastTimestamp, cooldownMs) => { if (!lastTimestamp) return true; return (Date.now() - lastTimestamp) >= cooldownMs; },
+        getRemainingCooldown: (lastTimestamp, cooldownMs) => { if (!lastTimestamp) return 0; const elapsed = Date.now() - lastTimestamp; return Math.max(0, cooldownMs - elapsed); }
     };
 
     // ========================================================================
-    // CONFIG MANAGER
+    // CONFIG MANAGER (unchanged)
     // ========================================================================
     class ConfigManager {
         constructor(logger) {
@@ -142,7 +103,6 @@
             this._maxRetries = 3;
             this._loading = false;
         }
-
         async load() {
             if (this._loading) {
                 return new Promise(resolve => {
@@ -171,9 +131,7 @@
                 this._loading = false;
             }
         }
-
         get config() { return this._currentConfig; }
-
         _loadCache() {
             try {
                 const raw = localStorage.getItem(this.CACHE_KEY);
@@ -187,31 +145,23 @@
                 return data;
             } catch (_) { return null; }
         }
-
         _saveCache(config) {
             try {
                 const toStore = { ...config, _ts: Utils.now() };
                 localStorage.setItem(this.CACHE_KEY, JSON.stringify(toStore));
             } catch (_) { /* ignore */ }
         }
-
         async _fetchFresh(silent) {
             if (this._abortController) {
                 try { this._abortController.abort(); } catch (_) {}
             }
             this._abortController = new AbortController();
             const signal = this._abortController.signal;
-
             try {
-                const response = await fetch(this.CONFIG_URL, {
-                    signal,
-                    cache: 'no-cache'
-                });
+                const response = await fetch(this.CONFIG_URL, { signal, cache: 'no-cache' });
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const data = await response.json();
-                if (!data.ads || !Array.isArray(data.ads)) {
-                    throw new Error('Invalid config: missing ads array');
-                }
+                if (!data.ads || !Array.isArray(data.ads)) throw new Error('Invalid config: missing ads array');
                 const jsonStr = JSON.stringify(data);
                 data._version = Utils.checksum(jsonStr);
                 data._ts = Utils.now();
@@ -236,7 +186,6 @@
                 throw err;
             }
         }
-
         updateIfChanged(newConfig) {
             if (!newConfig) return false;
             const newChecksum = Utils.checksum(JSON.stringify(newConfig));
@@ -249,7 +198,6 @@
             this.logger.info('Config', 'Updated to new version');
             return true;
         }
-
         destroy() {
             if (this._abortController) {
                 try { this._abortController.abort(); } catch (_) {}
@@ -259,7 +207,7 @@
     }
 
     // ========================================================================
-    // HISTORY MANAGER
+    // HISTORY MANAGER (unchanged)
     // ========================================================================
     class HistoryManager {
         constructor(logger) {
@@ -268,7 +216,6 @@
             this._data = null;
             this._loaded = false;
         }
-
         load() {
             if (this._loaded && this._data) return this._data;
             try {
@@ -300,7 +247,6 @@
                 return this._data;
             }
         }
-
         _createEmpty() {
             return {
                 shown: [],
@@ -315,20 +261,17 @@
                 _week: this._getWeekKey()
             };
         }
-
         save() {
             try {
                 localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this._data));
             } catch (_) { /* ignore */ }
         }
-
         _getWeekKey() {
             const d = new Date();
             const start = new Date(d.getFullYear(), 0, 1);
             const diff = (d - start + (start.getTimezoneOffset() - d.getTimezoneOffset()) * 60000) / 86400000;
             return d.getFullYear() + '-W' + String(Math.ceil((diff + start.getDay() + 1) / 7)).padStart(2, '0');
         }
-
         recordImpression(adId) {
             const h = this.load();
             h.shown.push({ id: adId, ts: Utils.now() });
@@ -342,14 +285,12 @@
             this.save();
             this.logger.debug('History', `Recorded impression for ${adId}`);
         }
-
         recordDismiss(reason) {
             const h = this.load();
             h.lastDismiss = Utils.now();
             h.lastDismissReason = reason;
             this.save();
         }
-
         getSessionCount() { return this.load().sessionCount || 0; }
         getDailyCount()   { return this.load().dailyCount || 0; }
         getWeeklyCount()  { return this.load().weeklyCount || 0; }
@@ -380,7 +321,7 @@
     }
 
     // ========================================================================
-    // ELIGIBILITY CONTROLLER
+    // ELIGIBILITY CONTROLLER (unchanged)
     // ========================================================================
     class EligibilityController {
         constructor(logger, history, config) {
@@ -400,7 +341,6 @@
             this._cooldownTimer = null;
             this._lastVisibilityChange = 0;
         }
-
         setConfig(config) {
             this.config = config;
             if (config) {
@@ -411,41 +351,34 @@
                 this._cooldowns.resumeDelay = config.resumeDelay ?? 5000;
             }
         }
-
         canShow(force = false) {
             if (this._overlayLocked) {
                 this.logger.debug('Eligibility', 'Overlay locked, cannot show');
                 return false;
             }
-
             const now = Utils.now();
-
             if (!force && !Utils.isCooldownExpired(this.history.getSessionStart(), this._cooldowns.firstAdDelay)) {
                 const remaining = Utils.getRemainingCooldown(this.history.getSessionStart(), this._cooldowns.firstAdDelay);
                 this.logger.debug('Eligibility', `First ad delay active, ${remaining}ms remaining`);
                 return false;
             }
-
             const lastShown = this.history.getLastShownTimestamp();
             if (!force && lastShown && !Utils.isCooldownExpired(lastShown, this._cooldowns.minInterval)) {
                 const remaining = Utils.getRemainingCooldown(lastShown, this._cooldowns.minInterval);
                 this.logger.debug('Eligibility', `Min interval active, ${remaining}ms remaining`);
                 return false;
             }
-
             const lastDismiss = this.history.getLastDismissTimestamp();
             if (!force && lastDismiss && !Utils.isCooldownExpired(lastDismiss, this._cooldowns.cooldownAfterClose)) {
                 const remaining = Utils.getRemainingCooldown(lastDismiss, this._cooldowns.cooldownAfterClose);
                 this.logger.debug('Eligibility', `Cooldown after close active, ${remaining}ms remaining`);
                 return false;
             }
-
             if (!force && !Utils.isCooldownExpired(this._lastVisibilityChange, this._cooldowns.visibilityCooldown)) {
                 const remaining = Utils.getRemainingCooldown(this._lastVisibilityChange, this._cooldowns.visibilityCooldown);
                 this.logger.debug('Eligibility', `Visibility cooldown active, ${remaining}ms remaining`);
                 return false;
             }
-
             if (this.config) {
                 const sessionCount = this.history.getSessionCount();
                 const maxPerSession = this.config.maxAdsPerSession ?? 3;
@@ -466,37 +399,30 @@
                     return false;
                 }
             }
-
             this._lastTriggerAttempt = now;
             this.logger.debug('Eligibility', 'All checks passed, can show');
             return true;
         }
-
         lockOverlay() {
             this._overlayLocked = true;
             this.logger.debug('Eligibility', 'Overlay locked');
         }
-
         unlockOverlay() {
             this._overlayLocked = false;
             this.logger.debug('Eligibility', 'Overlay unlocked');
         }
-
         isLocked() { return this._overlayLocked; }
-
         onVisibilityChange(hidden) {
             if (!hidden) {
                 this._lastVisibilityChange = Utils.now();
                 this.logger.debug('Eligibility', 'Visibility change recorded');
             }
         }
-
         startCooldownAfterDismiss() {
             this.history.recordDismiss('dismiss');
             this.unlockOverlay();
             this.logger.debug('Eligibility', 'Cooldown after dismiss started');
         }
-
         destroy() {
             if (this._cooldownTimer) {
                 clearTimeout(this._cooldownTimer);
@@ -506,7 +432,7 @@
     }
 
     // ========================================================================
-    // CAMPAIGN MANAGER
+    // CAMPAIGN MANAGER (unchanged)
     // ========================================================================
     class CampaignManager {
         constructor(logger, history) {
@@ -518,12 +444,10 @@
             this._config = null;
             this._rebuildNeeded = true;
         }
-
         setConfig(config) {
             this._config = config;
             this._rebuildNeeded = true;
         }
-
         ensureQueue() {
             if (!this._rebuildNeeded && this._queue.length > 0) {
                 return this._queue;
@@ -536,7 +460,6 @@
             this._rebuildNeeded = false;
             return this._queue;
         }
-
         _buildQueue() {
             const config = this._config;
             if (!config || !config.ads) {
@@ -544,7 +467,6 @@
                 this.logger.warn('Campaign', 'No config/ads to build queue');
                 return;
             }
-
             const context = {
                 device: Utils.getDeviceType(),
                 country: Utils.getCountry(),
@@ -557,20 +479,17 @@
                 maxAdsPerWeek: Number.isFinite(config.maxAdsPerWeek) ? config.maxAdsPerWeek : 100,
             };
             this._context = context;
-
             const filtered = this._filterCampaigns(config.ads, context);
             this._queue = filtered;
             this._sortQueue();
             this._lastBuildTime = Utils.now();
             this.logger.debug('Campaign', `Queue built: ${this._queue.length} ads`);
         }
-
         _filterCampaigns(ads, context) {
             const nowTs = Utils.now();
             const { device, country, language, sessionCount, dailyCount, weeklyCount,
                 maxAdsPerSession, maxAdsPerDay, maxAdsPerWeek } = context;
             const shownIds = this.history.getShownIds();
-
             const result = [];
             for (const ad of ads) {
                 if (ad.enabled === false) continue;
@@ -604,14 +523,11 @@
                 if (maxAdsPerDay !== undefined && dailyCount >= maxAdsPerDay) continue;
                 if (maxAdsPerWeek !== undefined && weeklyCount >= maxAdsPerWeek) continue;
                 if (this.history.getLastShown() === ad.id && shownIds.size > 1) continue;
-
                 if (!ad.landscape && !ad.portrait && !ad.background && !ad.logo) continue;
-
                 result.push(ad);
             }
             return result;
         }
-
         _sortQueue() {
             this._queue.sort((a, b) => {
                 const pa = a.priority || 0;
@@ -620,18 +536,15 @@
                 return (b.weight || 1) - (a.weight || 1);
             });
         }
-
         getQueue() { return this._queue; }
         getQueueLength() { return this._queue.length; }
         isEmpty() { return this._queue.length === 0; }
-
         selectNext() {
             this.ensureQueue();
             if (this._queue.length === 0) return null;
             const candidates = this._queue.slice(0, 10);
             return this._weightedSelect(candidates);
         }
-
         _weightedSelect(ads) {
             if (!ads || ads.length === 0) return null;
             if (ads.length === 1) return ads[0];
@@ -651,17 +564,15 @@
             }
             return items[items.length - 1].ad;
         }
-
         markRebuildNeeded() {
             this._rebuildNeeded = true;
             this.logger.debug('Campaign', 'Rebuild marked needed');
         }
-
         clear() { this._queue = []; }
     }
 
     // ========================================================================
-    // IMAGE LOADER
+    // IMAGE LOADER (unchanged)
     // ========================================================================
     class ImageLoader {
         constructor(logger) {
@@ -672,19 +583,15 @@
             this._timeoutMs = 400;
             this._backgroundTimeout = 2000;
         }
-
         setDefaultTimeout(ms) { this._timeoutMs = ms; }
-
         loadPrimary(url, timeout = this._timeoutMs) {
             if (!Utils.isValidURL(url)) return Promise.reject(new Error('Invalid URL'));
             return this._loadSingle(url, timeout);
         }
-
         loadBackground(url) {
             if (!Utils.isValidURL(url)) return Promise.resolve();
             return this._loadSingle(url, this._backgroundTimeout).catch(() => {});
         }
-
         _loadSingle(url, timeoutMs) {
             if (this._loaded.has(url)) {
                 const entry = this._loaded.get(url);
@@ -703,105 +610,69 @@
                 }
                 this._loaded.delete(url);
             }
-
             const controller = new AbortController();
             this._abortControllers.set(url, controller);
-
-            const stateEntry = {
-                state: 'loading',
-                startTime: Utils.now(),
-                endTime: null,
-                error: null,
-                image: null
-            };
+            const stateEntry = { state: 'loading', startTime: Utils.now(), endTime: null, error: null, image: null };
             this._loaded.set(url, stateEntry);
             this._pending.add(url);
-
             const loadPromise = new Promise((resolve, reject) => {
                 const img = new Image();
                 img.decode = 'async';
                 img.loading = 'lazy';
-
                 const cleanup = () => {
                     img.onload = null;
                     img.onerror = null;
                     controller.signal.removeEventListener('abort', abortHandler);
                 };
-
                 const abortHandler = () => {
                     cleanup();
                     this._pending.delete(url);
                     const entry = this._loaded.get(url);
-                    if (entry) {
-                        entry.state = 'aborted';
-                        entry.endTime = Utils.now();
-                    }
+                    if (entry) { entry.state = 'aborted'; entry.endTime = Utils.now(); }
                     reject(new Error('Aborted'));
                 };
                 controller.signal.addEventListener('abort', abortHandler);
-
                 img.onload = () => {
                     cleanup();
                     this._pending.delete(url);
                     const entry = this._loaded.get(url);
-                    if (entry) {
-                        entry.state = 'loaded';
-                        entry.endTime = Utils.now();
-                        entry.image = img;
-                    }
+                    if (entry) { entry.state = 'loaded'; entry.endTime = Utils.now(); entry.image = img; }
                     this._abortControllers.delete(url);
                     resolve(img);
                 };
-
                 img.onerror = (err) => {
                     cleanup();
                     this._pending.delete(url);
                     const entry = this._loaded.get(url);
-                    if (entry) {
-                        entry.state = 'failed';
-                        entry.endTime = Utils.now();
-                        entry.error = err;
-                    }
+                    if (entry) { entry.state = 'failed'; entry.endTime = Utils.now(); entry.error = err; }
                     this._abortControllers.delete(url);
                     reject(err);
                 };
-
                 img.src = url;
-                if (img.complete) {
-                    img.onload(null);
-                }
+                if (img.complete) { img.onload(null); }
             });
-
             const timeoutPromise = Utils.timeoutPromise(timeoutMs, `Image load timeout: ${url}`);
             const racePromise = Promise.race([loadPromise, timeoutPromise])
                 .catch(err => {
                     if (err.message && err.message.includes('timeout')) {
                         const entry = this._loaded.get(url);
-                        if (entry && entry.state === 'loading') {
-                            entry.state = 'timeout';
-                            entry.endTime = Utils.now();
-                            entry.error = err;
-                        }
+                        if (entry && entry.state === 'loading') { entry.state = 'timeout'; entry.endTime = Utils.now(); entry.error = err; }
                         try { controller.abort(); } catch (_) {}
                     }
                     this._abortControllers.delete(url);
                     this._pending.delete(url);
                     throw err;
                 });
-
             return racePromise;
         }
-
         getLoadedImage(url) {
             const entry = this._loaded.get(url);
             return (entry && entry.state === 'loaded') ? entry.image : null;
         }
-
         getImageState(url) {
             const entry = this._loaded.get(url);
             return entry ? entry.state : 'unknown';
         }
-
         getStats() {
             let loading = 0, loaded = 0, failed = 0, timeout = 0, aborted = 0, unknown = 0;
             for (const entry of this._loaded.values()) {
@@ -816,7 +687,6 @@
             }
             return { loading, loaded, failed, timeout, aborted, unknown, pending: this._pending.size };
         }
-
         abortAll() {
             for (const [url, controller] of this._abortControllers) {
                 try { controller.abort(); } catch (_) {}
@@ -824,7 +694,6 @@
             this._abortControllers.clear();
             this._pending.clear();
         }
-
         clear(url) {
             this._loaded.delete(url);
             this._pending.delete(url);
@@ -832,19 +701,17 @@
             if (ctrl) { try { ctrl.abort(); } catch (_) {} }
             this._abortControllers.delete(url);
         }
-
         clearAll() {
             this.abortAll();
             this._loaded.clear();
             this._pending.clear();
             this._abortControllers.clear();
         }
-
         destroy() { this.clearAll(); }
     }
 
     // ========================================================================
-    // ANALYTICS MANAGER
+    // ANALYTICS MANAGER (unchanged)
     // ========================================================================
     class AnalyticsManager {
         constructor(logger) {
@@ -853,13 +720,11 @@
             this._flushTimer = null;
             this._enabled = true;
         }
-
         fire(eventName, data = {}) {
             if (!this._enabled) return;
             this._queue.push({ event: eventName, data, ts: Utils.now() });
             this._flush();
         }
-
         _flush() {
             if (this._flushTimer) clearTimeout(this._flushTimer);
             this._flushTimer = setTimeout(() => {
@@ -879,35 +744,28 @@
                 this._flushTimer = null;
             }, 200);
         }
-
         enable()  { this._enabled = true; }
         disable() { this._enabled = false; }
         destroy() { if (this._flushTimer) clearTimeout(this._flushTimer); }
     }
 
     // ========================================================================
-    // ANIMATION ENGINE
+    // ANIMATION ENGINE (unchanged)
     // ========================================================================
     class AnimationEngine {
         constructor(logger) {
             this.logger = logger;
             this._prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         }
-
         animateIn(element, options = {}) {
             if (this._prefersReducedMotion) {
                 element.style.opacity = '1';
                 element.style.transform = 'translate3d(0,0,0) scale(1)';
                 return Promise.resolve();
             }
-            const {
-                duration = 600,
-                delay = 0,
-                easing = 'cubic-bezier(0.16, 1, 0.3, 1)',
+            const { duration = 600, delay = 0, easing = 'cubic-bezier(0.16, 1, 0.3, 1)',
                 from = { opacity: 0, transform: 'translate3d(0, 20px, 0) scale(0.96)' },
-                to = { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' }
-            } = options;
-
+                to = { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' } } = options;
             return new Promise((resolve) => {
                 element.style.willChange = 'opacity, transform';
                 element.style.transition = `opacity ${duration}ms ${easing} ${delay}ms, transform ${duration}ms ${easing} ${delay}ms`;
@@ -916,7 +774,6 @@
                 void element.offsetHeight;
                 element.style.opacity = to.opacity;
                 element.style.transform = to.transform;
-
                 const cleanup = () => {
                     element.style.willChange = 'auto';
                     element.style.transition = '';
@@ -937,21 +794,15 @@
                 }, duration + delay + 100);
             });
         }
-
         animateOut(element, options = {}) {
             if (this._prefersReducedMotion) {
                 element.style.opacity = '0';
                 element.style.transform = 'scale(0.96)';
                 return Promise.resolve();
             }
-            const {
-                duration = 400,
-                delay = 0,
-                easing = 'cubic-bezier(0.4, 0, 0.2, 1)',
+            const { duration = 400, delay = 0, easing = 'cubic-bezier(0.4, 0, 0.2, 1)',
                 from = { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
-                to = { opacity: 0, transform: 'translate3d(0, 10px, 0) scale(0.96)' }
-            } = options;
-
+                to = { opacity: 0, transform: 'translate3d(0, 10px, 0) scale(0.96)' } } = options;
             return new Promise((resolve) => {
                 element.style.willChange = 'opacity, transform';
                 element.style.transition = `opacity ${duration}ms ${easing} ${delay}ms, transform ${duration}ms ${easing} ${delay}ms`;
@@ -960,7 +811,6 @@
                 void element.offsetHeight;
                 element.style.opacity = to.opacity;
                 element.style.transform = to.transform;
-
                 const cleanup = () => {
                     element.style.willChange = 'auto';
                     element.style.transition = '';
@@ -981,7 +831,6 @@
                 }, duration + delay + 100);
             });
         }
-
         staggerIn(container, selector, options = {}) {
             const children = container.querySelectorAll(selector);
             if (!children.length) return Promise.resolve();
@@ -992,7 +841,6 @@
             });
             return Promise.all(promises);
         }
-
         animateProgressBar(bar, fromPct, toPct, duration = 5000) {
             if (!bar) return;
             bar.style.willChange = 'transform';
@@ -1003,18 +851,16 @@
             bar.style.transform = `scaleX(${toPct / 100})`;
             setTimeout(() => { bar.style.willChange = 'auto'; }, duration + 200);
         }
-
         cancel(element) {
             if (!element) return;
             element.style.transition = 'none';
             element.style.willChange = 'auto';
         }
-
         destroy() { /* nothing to clean */ }
     }
 
     // ========================================================================
-    // OVERLAY RENDERER
+    // OVERLAY RENDERER (unchanged)
     // ========================================================================
     class OverlayRenderer {
         constructor(logger, animator, analytics, imageLoader) {
@@ -1053,7 +899,6 @@
             window.addEventListener('resize', this._resizeHandler, { passive: true });
             this._lastViewportWidth = Utils.getViewportWidth();
         }
-
         async show(ad, config) {
             if (this._isShowing) {
                 this.logger.warn('Overlay', 'Already showing');
@@ -1064,12 +909,10 @@
             const allowSkip = config.allowSkip !== false;
             this._dismissed = false;
             this._imageLoadAbort = new AbortController();
-
             return new Promise((resolve) => {
                 this._dismissResolve = resolve;
                 this._buildOverlay(ad, config, allowSkip);
                 this._isShowing = true;
-
                 const content = this._overlay.querySelector('.bf-promo-content');
                 this.animator.animateIn(content, {
                     duration: 600,
@@ -1089,21 +932,17 @@
                         });
                     });
                 });
-
                 this._overlay.addEventListener('keydown', (e) => {
                     if (e.key === 'Escape') {
                         e.preventDefault();
                         this.dismiss('escape');
                     }
                 });
-
                 const cta = this._overlay.querySelector('.bf-promo-cta');
                 if (cta) setTimeout(() => cta.focus(), 600);
-
                 this._loadImagesAsync(ad);
             });
         }
-
         _buildOverlay(ad, config, allowSkip) {
             const viewportWidth = Utils.getViewportWidth();
             const isMobile = viewportWidth < 600;
@@ -1111,7 +950,6 @@
             const accent = ad.color || '#d7263d';
             const surface = config.surface || '#0a0a0a';
             const text = config.text || '#ffffff';
-
             let mainImage = '';
             if (isMobile && ad.portrait && Utils.isValidURL(ad.portrait)) {
                 mainImage = ad.portrait;
@@ -1123,13 +961,11 @@
             if (!mainImage && ad.background && Utils.isValidURL(ad.background)) {
                 mainImage = ad.background;
             }
-
             const overlay = document.createElement('div');
             overlay.className = 'bf-promo-overlay';
             overlay.setAttribute('role', 'dialog');
             overlay.setAttribute('aria-modal', 'true');
             overlay.setAttribute('aria-label', 'Promotional banner');
-
             const style = document.createElement('style');
             style.textContent = `
                 .bf-promo-overlay {
@@ -1269,7 +1105,6 @@
                 }
             `;
             overlay.appendChild(style);
-
             const bg = document.createElement('div');
             bg.className = 'bf-promo-bg';
             if (mainImage) {
@@ -1277,13 +1112,10 @@
             } else {
                 bg.style.background = `radial-gradient(ellipse at center, #1a1a2e 0%, #0a0a0a 100%)`;
             }
-
             const gradient = document.createElement('div');
             gradient.className = 'bf-promo-gradient';
-
             const inner = document.createElement('div');
             inner.className = 'bf-promo-inner';
-
             const logoContainer = document.createElement('div');
             logoContainer.className = 'bf-promo-logo-placeholder';
             logoContainer.style.cssText = 'margin-bottom:16px;';
@@ -1299,7 +1131,6 @@
                 logoContainer.style.display = 'none';
             }
             inner.appendChild(logoContainer);
-
             if (ad.badge) {
                 const badge = document.createElement('div');
                 badge.className = 'bf-promo-badge bf-promo-stagger';
@@ -1330,7 +1161,6 @@
                 sponsor.textContent = 'Presented by ' + ad.sponsor;
                 inner.appendChild(sponsor);
             }
-
             const ctaWrapper = document.createElement('div');
             ctaWrapper.className = 'bf-promo-cta-wrapper bf-promo-stagger';
             const ctaBtn = document.createElement('button');
@@ -1340,35 +1170,26 @@
                 e.stopPropagation();
                 const url = ad.buttonUrl || (ad.trailer && Utils.isValidURL(ad.trailer) ? ad.trailer : null);
                 if (url && Utils.isValidURL(url)) {
-                    this.analytics.fire('promo_clicked', {
-                        ad_id: ad.id,
-                        title: ad.title,
-                        url: url
-                    });
+                    this.analytics.fire('promo_clicked', { ad_id: ad.id, title: ad.title, url: url });
                     window.open(url, '_blank', 'noopener,noreferrer');
                 }
             });
             ctaWrapper.appendChild(ctaBtn);
             inner.appendChild(ctaWrapper);
-
             const footer = document.createElement('div');
             footer.className = 'bf-promo-footer bf-promo-stagger';
-
             const progressWrap = document.createElement('div');
             progressWrap.className = 'bf-promo-progress-wrap';
             const progressBar = document.createElement('div');
             progressBar.className = 'bf-promo-progress-bar';
             progressWrap.appendChild(progressBar);
             footer.appendChild(progressWrap);
-
             const actions = document.createElement('div');
             actions.className = 'bf-promo-actions';
-
             const countdownText = document.createElement('span');
             countdownText.id = 'bf-promo-countdown-text';
             countdownText.textContent = `Continue in ${this._skipAfter}s`;
             actions.appendChild(countdownText);
-
             if (allowSkip) {
                 const skipBtn = document.createElement('button');
                 skipBtn.className = 'bf-promo-skip';
@@ -1381,22 +1202,17 @@
                 actions.appendChild(skipBtn);
                 this._skipBtn = skipBtn;
             }
-
             footer.appendChild(actions);
             inner.appendChild(footer);
-
             const content = document.createElement('div');
             content.className = 'bf-promo-content';
             content.appendChild(bg);
             content.appendChild(gradient);
             content.appendChild(inner);
-
             overlay.appendChild(content);
-
             this._overlay = overlay;
             this._progressBar = progressBar;
             this._countdownText = countdownText;
-
             document.body.appendChild(overlay);
             requestAnimationFrame(() => {
                 overlay.classList.add('bf-visible');
@@ -1404,12 +1220,10 @@
             this._lockScroll(true);
             this.logger.info('Overlay', 'Overlay built and appended to DOM');
         }
-
         async _loadImagesAsync(ad) {
             const viewportWidth = Utils.getViewportWidth();
             const isMobile = viewportWidth < 600;
             const isTablet = viewportWidth >= 600 && viewportWidth < 1024;
-
             let primaryUrl = '';
             if (isMobile && ad.portrait && Utils.isValidURL(ad.portrait)) {
                 primaryUrl = ad.portrait;
@@ -1421,10 +1235,8 @@
             if (!primaryUrl && ad.background && Utils.isValidURL(ad.background)) {
                 primaryUrl = ad.background;
             }
-
             const bgElement = this._overlay?.querySelector('.bf-promo-bg');
             const logoImg = this._overlay?.querySelector('.bf-promo-logo');
-
             if (primaryUrl) {
                 try {
                     await this.imageLoader.loadPrimary(primaryUrl);
@@ -1436,7 +1248,6 @@
                     this.logger.warn('Overlay', `Primary image failed: ${primaryUrl}`, err);
                 }
             }
-
             const bgUrls = [];
             if (ad.landscape && Utils.isValidURL(ad.landscape) && ad.landscape !== primaryUrl) bgUrls.push(ad.landscape);
             if (ad.portrait && Utils.isValidURL(ad.portrait) && ad.portrait !== primaryUrl) bgUrls.push(ad.portrait);
@@ -1444,9 +1255,7 @@
             if (ad.logo && Utils.isValidURL(ad.logo)) {
                 bgUrls.push(ad.logo);
             }
-
             await Promise.allSettled(bgUrls.map(url => this.imageLoader.loadBackground(url)));
-
             if (logoImg && ad.logo && Utils.isValidURL(ad.logo)) {
                 const loadedImg = this.imageLoader.getLoadedImage(ad.logo);
                 if (loadedImg) {
@@ -1456,106 +1265,68 @@
             }
             this.logger.debug('Overlay', 'Background image loading complete');
         }
-
         _startCountdown(allowSkip) {
-            if (this._raf) {
-                cancelAnimationFrame(this._raf);
-                this._raf = null;
-            }
-
+            if (this._raf) { cancelAnimationFrame(this._raf); this._raf = null; }
             const total = this._skipAfter * 1000;
             this._remainingMs = total;
             this._startTime = performance.now();
             this._paused = false;
-
             this._updateSkipButton(allowSkip);
             this._runCountdown(allowSkip);
         }
-
         _runCountdown(allowSkip) {
-            if (this._raf) {
-                cancelAnimationFrame(this._raf);
-                this._raf = null;
-            }
-
+            if (this._raf) { cancelAnimationFrame(this._raf); this._raf = null; }
             const total = this._skipAfter * 1000;
-
             const tick = (now) => {
                 if (!this._isShowing) return;
                 if (this._paused) {
                     this._raf = requestAnimationFrame(tick);
                     return;
                 }
-
                 const elapsed = now - this._startTime;
                 this._remainingMs = Math.max(0, total - elapsed);
                 const progress = 1 - (this._remainingMs / total);
-
                 if (this._progressBar) {
                     this._progressBar.style.transform = `scaleX(${Math.min(1, progress)})`;
                 }
-
                 if (this._countdownText) {
                     const secondsRemaining = Math.ceil(this._remainingMs / 1000);
-                    this._countdownText.textContent = this._remainingMs > 0
-                        ? `Continue in ${secondsRemaining}s`
-                        : 'Continue';
+                    this._countdownText.textContent = this._remainingMs > 0 ? `Continue in ${secondsRemaining}s` : 'Continue';
                 }
-
                 if (this._skipBtn) {
                     const canSkip = this._remainingMs <= 0;
                     this._skipBtn.disabled = !canSkip;
-                    if (canSkip) {
-                        this._skipBtn.classList.add('enabled');
-                    } else {
-                        this._skipBtn.classList.remove('enabled');
-                    }
+                    if (canSkip) { this._skipBtn.classList.add('enabled'); } else { this._skipBtn.classList.remove('enabled'); }
                 }
-
                 if (this._remainingMs <= 0) {
                     this.dismiss('timeout');
                     return;
                 }
-
                 this._raf = requestAnimationFrame(tick);
             };
-
             this._raf = requestAnimationFrame(tick);
         }
-
         _updateSkipButton(allowSkip) {
             if (!this._skipBtn) return;
             const canSkip = this._remainingMs <= 0;
             this._skipBtn.disabled = !canSkip;
-            if (canSkip) {
-                this._skipBtn.classList.add('enabled');
-            } else {
-                this._skipBtn.classList.remove('enabled');
-            }
+            if (canSkip) { this._skipBtn.classList.add('enabled'); } else { this._skipBtn.classList.remove('enabled'); }
         }
-
         dismiss(reason) {
             if (this._dismissed || !this._isShowing) return;
             this._dismissed = true;
             this._isShowing = false;
-
-            if (this._raf) {
-                cancelAnimationFrame(this._raf);
-                this._raf = null;
-            }
-
+            if (this._raf) { cancelAnimationFrame(this._raf); this._raf = null; }
             if (this._imageLoadAbort) {
                 this._imageLoadAbort.abort();
                 this._imageLoadAbort = null;
             }
-
             const durationMs = this._skipAfter * 1000 - this._remainingMs;
             this.analytics.fire('promo_completed', {
                 ad_id: this._currentAd ? this._currentAd.id : 'unknown',
                 reason: reason,
                 duration: Math.round(durationMs / 1000)
             });
-
             const content = this._overlay?.querySelector('.bf-promo-content');
             if (content) {
                 this.animator.animateOut(content, {
@@ -1576,10 +1347,8 @@
                     this._dismissResolve = null;
                 }
             }
-
             this._lockScroll(false);
         }
-
         _removeOverlay() {
             if (this._overlay && this._overlay.parentNode) {
                 this._overlay.parentNode.removeChild(this._overlay);
@@ -1590,7 +1359,6 @@
             this._skipBtn = null;
             this._currentAd = null;
         }
-
         _lockScroll(lock) {
             try {
                 if (lock) {
@@ -1602,22 +1370,16 @@
                 }
             } catch (_) {}
         }
-
         _onResize() {
             const newWidth = Utils.getViewportWidth();
             if (Math.abs(newWidth - this._lastViewportWidth) < 50) return;
             this._lastViewportWidth = newWidth;
             this.logger.debug('Overlay', `Viewport resized to ${newWidth}px`);
         }
-
         isShowing() { return this._isShowing; }
-
         destroy() {
             this.dismiss('destroy');
-            if (this._raf) {
-                cancelAnimationFrame(this._raf);
-                this._raf = null;
-            }
+            if (this._raf) { cancelAnimationFrame(this._raf); this._raf = null; }
             document.removeEventListener('visibilitychange', this._visibilityHandler);
             window.removeEventListener('resize', this._resizeHandler);
             this._removeOverlay();
@@ -1629,7 +1391,7 @@
     }
 
     // ========================================================================
-    // ANTI-ADBLOCK ENGINE
+    // ANTI-ADBLOCK ENGINE (unchanged)
     // ========================================================================
     class AntiAdblockEngine {
         constructor(logger) {
@@ -1639,7 +1401,6 @@
             this._checkDone = false;
             this._listeners = [];
         }
-
         init() {
             if (this._shouldShowWall()) {
                 this._detectAdblock();
@@ -1648,7 +1409,6 @@
                 this.logger.debug('AntiAdblock', 'User ignored wall within 24h, skipping detection');
             }
         }
-
         _shouldShowWall() {
             try {
                 const ignored = localStorage.getItem('bfilmy_adblock_ignored');
@@ -1662,7 +1422,6 @@
                 return false;
             } catch (_) { return true; }
         }
-
         _detectAdblock() {
             const adScript = document.createElement('script');
             adScript.async = true;
@@ -1672,7 +1431,6 @@
             if (firstScript && firstScript.parentNode) {
                 firstScript.parentNode.insertBefore(adScript, firstScript);
             }
-
             const checkDoubleClick = () => {
                 fetch('https://googleads.g.doubleclick.net/pagead/id', { mode: 'no-cors', cache: 'no-store' })
                     .catch(() => { this._triggerWall(); });
@@ -1681,7 +1439,6 @@
                 img.src = 'https://googleads.g.doubleclick.net/pagead/viewthroughconversion/1/?rand=' + Date.now();
             };
             setTimeout(checkDoubleClick, 1500);
-
             const checkBait = () => {
                 if (!document.body) { setTimeout(checkBait, 500); return; }
                 const bait = document.createElement('div');
@@ -1695,7 +1452,6 @@
                 }, 500);
             };
             setTimeout(checkBait, 2000);
-
             document.addEventListener('bfilmy:adblock:closed', (e) => {
                 this.logger.debug('AntiAdblock', 'Wall dismissed', e.detail);
                 if (e.detail.action === 'skip') {
@@ -1709,21 +1465,18 @@
                 this._wallShown = false;
             });
         }
-
         _triggerWall() {
             if (this._wallShown || this._ignored) return;
             this._wallShown = true;
             this.logger.info('AntiAdblock', 'Adblock detected, showing wall');
             this._showWall();
         }
-
         _showWall() {
             if (!document.body) {
                 document.addEventListener('DOMContentLoaded', () => this._showWall(), { once: true });
                 return;
             }
             if (document.getElementById('bfilmy-adblock')) return;
-
             const style = document.createElement('style');
             style.textContent = `
                 #bfilmy-adblock { position:fixed; inset:0; z-index:2147483647; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(0,0,0,.72); backdrop-filter:blur(8px); animation:bfFade .18s ease; overflow-y:auto; -webkit-overflow-scrolling:touch; }
@@ -1757,7 +1510,6 @@
                 @media(max-width:700px) { .bf-title { font-size:26px; } .bf-body { padding:20px; } .bf-actions { justify-content:stretch; } .bf-actions .bf-btn { flex:1; } }
             `;
             document.head.appendChild(style);
-
             const wall = document.createElement('div');
             wall.id = 'bfilmy-adblock';
             wall.innerHTML = `
@@ -1794,11 +1546,9 @@
             document.body.appendChild(wall);
             wall.style.overflowY = 'auto';
             wall.style.webkitOverflowScrolling = 'touch';
-
             const btnAllow = document.getElementById('bf-check');
             const btnSkip = document.getElementById('bf-skip');
             const statusText = document.getElementById('bf-status-text');
-
             btnSkip.addEventListener('click', function () {
                 try {
                     localStorage.setItem('bfilmy_adblock_ignored', JSON.stringify({ timestamp: Date.now() }));
@@ -1806,16 +1556,13 @@
                 wall.remove();
                 document.dispatchEvent(new CustomEvent('bfilmy:adblock:closed', { detail: { action: 'skip' } }));
             });
-
             btnAllow.addEventListener('click', function () {
                 btnAllow.classList.add('loading');
                 btnAllow.textContent = 'VERIFYING...';
                 statusText.textContent = 'Checking advertising access...';
-
                 let adsenseOk = false;
                 let doubleClickOk = false;
                 let finished = false;
-
                 function finishCheck() {
                     if (finished) return;
                     if (adsenseOk && doubleClickOk) {
@@ -1828,33 +1575,29 @@
                         setTimeout(function () { location.reload(); }, 1500);
                     }
                 }
-
                 setTimeout(function () {
                     if (finished) return;
                     statusText.textContent = 'Advertising Still Blocked';
                     btnAllow.classList.remove('loading');
                     btnAllow.textContent = 'TRY AGAIN';
                 }, 2000);
-
                 const test = document.createElement('script');
                 test.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?check=' + Date.now();
                 test.onload = function () { adsenseOk = true; if (adsenseOk && doubleClickOk) finishCheck(); };
                 test.onerror = function () { finishCheck(); };
                 document.head.appendChild(test);
-
                 const img = new Image();
                 img.onload = function () { doubleClickOk = true; if (adsenseOk && doubleClickOk) finishCheck(); };
                 img.onerror = function () { finishCheck(); };
                 img.src = 'https://googleads.g.doubleclick.net/pagead/viewthroughconversion/1/?rand=' + Date.now();
             });
         }
-
         trigger() { this._triggerWall(); }
         isWallVisible() { return !!document.getElementById('bfilmy-adblock'); }
     }
 
     // ========================================================================
-    // SCHEDULER – V9.2 (fixed visibility handling)
+    // SCHEDULER – V9.2 (fixed visibility + safeguard)
     // ========================================================================
     class Scheduler {
         constructor(logger) {
@@ -1878,17 +1621,20 @@
             this._maxInterval = 900000;
             this._onTrigger = null;
             this._pendingTrigger = false;
+            this._firstTriggerFired = false; // safeguard
 
             this._visibilityHandler = () => {
                 if (document.hidden) {
-                    this._pageVisible = false;   // FIXED: update page visibility
+                    this._pageVisible = false;
                     this._pauseTimer();
                 } else {
-                    this._pageVisible = true;    // FIXED: update page visibility
+                    this._pageVisible = true;
                     this._resumeTimer();
-                    if (this._pendingTrigger) {
+                    // Fire pending trigger or if first trigger hasn't fired yet
+                    if (this._pendingTrigger || !this._firstTriggerFired) {
                         this._pendingTrigger = false;
-                        this.logger.debug('Scheduler', 'Page visible, firing pending trigger');
+                        this._firstTriggerFired = true;
+                        this.logger.debug('Scheduler', 'Page visible, firing trigger');
                         this._trigger();
                     }
                 }
@@ -1920,20 +1666,17 @@
                 this._lastUserActivity = Date.now();
                 this._idleWaitStart = null;
             }, 100);
-
             const activityEvents = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'click'];
             for (const ev of activityEvents) {
                 document.addEventListener(ev, resetIdle, { passive: true });
                 this._listeners.push({ ev, fn: resetIdle, target: document });
             }
-
             const focusHandler = () => { this._pageVisible = true; };
             const blurHandler = () => { this._pageVisible = false; };
             window.addEventListener('focus', focusHandler);
             window.addEventListener('blur', blurHandler);
             this._listeners.push({ ev: 'focus', fn: focusHandler, target: window });
             this._listeners.push({ ev: 'blur', fn: blurHandler, target: window });
-
             const onlineHandler = () => { this.logger.info('Scheduler', 'Network online, rescheduling'); this._reschedule(); };
             window.addEventListener('online', onlineHandler);
             this._listeners.push({ ev: 'online', fn: onlineHandler, target: window });
@@ -1999,11 +1742,15 @@
         }
 
         _trigger() {
+            // If page hidden, set pending and return (will fire on visibility)
             if (this._paused || !this._pageVisible) {
                 this._pendingTrigger = true;
                 this.logger.debug('Scheduler', 'Page hidden – pending trigger set');
                 return;
             }
+
+            // Mark first trigger fired
+            this._firstTriggerFired = true;
 
             const isIdle = Date.now() - this._lastUserActivity > this._idleThreshold;
             if (!isIdle) {
@@ -2019,12 +1766,8 @@
                 try {
                     const result = this._onTrigger();
                     if (result && typeof result.then === 'function') {
-                        result.then(() => {
-                            this._reschedule();
-                        }).catch((err) => {
-                            this.logger.warn('Scheduler', 'Trigger failed', err);
-                            this._reschedule();
-                        });
+                        result.then(() => { this._reschedule(); })
+                              .catch(() => { this._reschedule(); });
                     } else {
                         this._reschedule();
                     }
@@ -2079,11 +1822,10 @@
     }
 
     // ========================================================================
-    // PROMO ENGINE – FIXED (removed duplicate singleton check)
+    // PROMO ENGINE – with post-init safeguard
     // ========================================================================
     class PromoEngine {
         constructor() {
-            // SINGLETON GUARD REMOVED – outer IIFE already handles this.
             this.logger = new Logger('info');
             this.configManager = new ConfigManager(this.logger);
             this.history = new HistoryManager(this.logger);
@@ -2145,16 +1887,13 @@
             this.campaignManager.markRebuildNeeded();
 
             this._setState('CONFIG_READY');
-
             this.campaignManager.ensureQueue();
             if (this.campaignManager.isEmpty()) {
                 this.logger.warn('Engine', 'Queue empty after initial build');
             }
 
             this._setState('QUEUE_READY');
-
             this.antiAdblock.init();
-
             this._setupEventListeners();
 
             const schedulerOptions = {
@@ -2169,6 +1908,31 @@
             this._initialized = true;
             this._setState('IDLE');
             this.logger.info('Engine', 'Initialisation complete V9');
+
+            // POST-INIT SAFEGUARD: if the page is hidden, schedule a trigger when visible
+            if (document.hidden) {
+                this.logger.debug('Engine', 'Page hidden at init – will trigger on visibility');
+                // The scheduler's visibility handler already does this, but we add a fallback.
+                // Also, we set a timeout to re-trigger if visibility change doesn't fire.
+                const checkVisibility = () => {
+                    if (!document.hidden && !this.overlay.isShowing()) {
+                        this.logger.debug('Engine', 'Post-init: page visible, forcing trigger');
+                        this.scheduler._trigger();
+                    }
+                };
+                // Check after 2 seconds (ensures visibility handler had time to fire)
+                setTimeout(checkVisibility, 2000);
+                // Also on visibility change, re-check
+                const visCheck = () => {
+                    if (!document.hidden && !this.overlay.isShowing()) {
+                        this.logger.debug('Engine', 'Visibility change: forcing trigger');
+                        this.scheduler._trigger();
+                    }
+                };
+                document.addEventListener('visibilitychange', visCheck);
+                // Store for cleanup
+                this._visCheck = visCheck;
+            }
         }
 
         _setupEventListeners() {
@@ -2212,17 +1976,14 @@
                 this.logger.debug('Engine', 'Show already in progress, skipping trigger');
                 return;
             }
-
             if (this.antiAdblock.isWallVisible()) {
                 this.logger.debug('Engine', 'Adblock wall active, skipping');
                 return;
             }
-
             if (!this.eligibility.canShow()) {
                 this.logger.debug('Engine', 'Not eligible to show');
                 return;
             }
-
             let ad = this.campaignManager.selectNext();
             if (!ad) {
                 this.logger.warn('Engine', 'No ad selected, marking rebuild and trying again');
@@ -2234,9 +1995,7 @@
                     return;
                 }
             }
-
             this.eligibility.lockOverlay();
-
             try {
                 await this._showAd(ad);
             } catch (err) {
@@ -2337,6 +2096,9 @@
         destroy() {
             if (this._destroyed) return;
             this._destroyed = true;
+            if (this._visCheck) {
+                document.removeEventListener('visibilitychange', this._visCheck);
+            }
             this.scheduler.destroy();
             this.overlay.destroy();
             this.imageLoader.destroy();
@@ -2355,7 +2117,7 @@
     }
 
     // ========================================================================
-    // EXPOSE GLOBALLY – IMPROVED ERROR HANDLING
+    // EXPOSE GLOBALLY
     // ========================================================================
     let engine = null;
     try {
@@ -2390,7 +2152,7 @@
         window.BFILMYPromoEngine.diagnostics = () => engine.diagnostics();
     }
 
-    console.log('[BFILMY] Enterprise Promotional Engine V9 ready (FIXED – singleton guard removed, error handling improved, scheduler visibility fixed)');
+    console.log('[BFILMY] Enterprise Promotional Engine V9.2 ready (scheduler visibility fixed + post-init safeguard)');
 })();
 </script>
 </body>
