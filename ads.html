@@ -208,17 +208,20 @@
         }
 
         // ========================================================================
-        // HISTORY MANAGER (unchanged)
+        // HISTORY MANAGER – MODIFIED (session reset + totalCap support)
         // ========================================================================
         class HistoryManager {
             constructor(logger) {
                 this.logger = logger;
                 this.STORAGE_KEY = 'bfilmyPromoHistory_v10';
+                this.SESSION_FLAG = 'bfilmy_session_initialized'; // NEW
                 this._data = null;
                 this._loaded = false;
             }
+
             load() {
                 if (this._loaded && this._data) return this._data;
+
                 try {
                     const raw = localStorage.getItem(this.STORAGE_KEY);
                     if (!raw) {
@@ -227,6 +230,8 @@
                         this._data = Utils.safeParseJSON(raw, null);
                         if (!this._data) this._data = this._createEmpty();
                     }
+
+                    // Daily & weekly reset (unchanged)
                     const today = new Date().toDateString();
                     if (this._data._date !== today) {
                         this._data.dailyCount = 0;
@@ -237,9 +242,22 @@
                         this._data.weeklyCount = 0;
                         this._data._week = weekKey;
                     }
+
+                    // ---- NEW: Reset session on every fresh page load ----
+                    if (!sessionStorage.getItem(this.SESSION_FLAG)) {
+                        this._data.sessionCount = 0;
+                        this._data.sessionStart = Utils.now();
+                        this._data.lastDismiss = 0;
+                        this._data.lastShownTimestamp = null;
+                        this._data.lastShown = null;
+                        sessionStorage.setItem(this.SESSION_FLAG, 'true');
+                        this.logger.debug('History', 'Session reset on fresh page load');
+                    }
+
                     if (!this._data.sessionStart) {
                         this._data.sessionStart = Utils.now();
                     }
+
                     this._loaded = true;
                     return this._data;
                 } catch (_) {
@@ -248,6 +266,7 @@
                     return this._data;
                 }
             }
+
             _createEmpty() {
                 return {
                     shown: [],
@@ -262,17 +281,20 @@
                     _week: this._getWeekKey()
                 };
             }
+
             save() {
                 try {
                     localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this._data));
                 } catch (_) { /* ignore */ }
             }
+
             _getWeekKey() {
                 const d = new Date();
                 const start = new Date(d.getFullYear(), 0, 1);
                 const diff = (d - start + (start.getTimezoneOffset() - d.getTimezoneOffset()) * 60000) / 86400000;
                 return d.getFullYear() + '-W' + String(Math.ceil((diff + start.getDay() + 1) / 7)).padStart(2, '0');
             }
+
             recordImpression(adId) {
                 const h = this.load();
                 h.shown.push({ id: adId, ts: Utils.now() });
@@ -286,12 +308,14 @@
                 this.save();
                 this.logger.debug('History', `Recorded impression for ${adId}`);
             }
+
             recordDismiss(reason) {
                 const h = this.load();
                 h.lastDismiss = Utils.now();
                 h.lastDismissReason = reason;
                 this.save();
             }
+
             getSessionCount() { return this.load().sessionCount || 0; }
             getDailyCount() { return this.load().dailyCount || 0; }
             getWeeklyCount() { return this.load().weeklyCount || 0; }
@@ -433,7 +457,7 @@
         }
 
         // ========================================================================
-        // CAMPAIGN MANAGER (unchanged)
+        // CAMPAIGN MANAGER – MODIFIED (totalCap support)
         // ========================================================================
         class CampaignManager {
             constructor(logger, history) {
@@ -508,6 +532,13 @@
                     if (typeof ad.frequency === 'number' && ad.frequency < 1) {
                         if (Math.random() > ad.frequency) continue;
                     }
+
+                    // ---- NEW: total lifetime cap ----
+                    if (typeof ad.totalCap === 'number') {
+                        const totalShown = this.history.getImpressionCount(ad.id);
+                        if (totalShown >= ad.totalCap) continue;
+                    }
+
                     if (typeof ad.sessionCap === 'number') {
                         const sessionShown = +(sessionStorage.getItem('promo_session_' + ad.id) || 0);
                         if (sessionShown >= ad.sessionCap) continue;
@@ -908,7 +939,7 @@
         }
 
         // ========================================================================
-        // OVERLAY RENDERER – V12 Premium Visual Redesign
+        // OVERLAY RENDERER – V13.1 (unchanged layout, only visual)
         // ========================================================================
         class OverlayRenderer {
             constructor(logger, animator, analytics, imageLoader) {
@@ -1009,820 +1040,744 @@
                 });
             }
 
-            // --------------------------------------------------------------------
-            // BUILD OVERLAY – Premium V13.1
-            // --------------------------------------------------------------------
-_buildOverlay(ad, config, allowSkip) {
-    const viewportWidth = Utils.getViewportWidth();
-    const isMobile = viewportWidth < 600;
-    const isTablet = viewportWidth >= 600 && viewportWidth < 1024;
-    const isDesktop = viewportWidth >= 1024 && viewportWidth < 1440;
-    const isUltraWide = viewportWidth >= 1440;
+            // ---- BUILD OVERLAY – V13.1 (unchanged, included for completeness) ----
+            _buildOverlay(ad, config, allowSkip) {
+                const viewportWidth = Utils.getViewportWidth();
+                const isMobile = viewportWidth < 600;
+                const isTablet = viewportWidth >= 600 && viewportWidth < 1024;
+                const isDesktop = viewportWidth >= 1024 && viewportWidth < 1440;
+                const isUltraWide = viewportWidth >= 1440;
 
-    const accent = ad.color || '#d7263d';
-    const surface = config.surface || 'rgba(18,18,24,0.92)';
-    const text = config.text || '#ffffff';
+                const accent = ad.color || '#d7263d';
+                const surface = config.surface || 'rgba(18,18,24,0.92)';
+                const text = config.text || '#ffffff';
 
-    // Select hero image with responsive fallback
-    let mainImage = '';
-    if (isMobile && ad.portrait && Utils.isValidURL(ad.portrait)) {
-        mainImage = ad.portrait;
-    } else if (isTablet && (ad.landscape || ad.portrait)) {
-        mainImage = ad.landscape && Utils.isValidURL(ad.landscape) ? ad.landscape : (ad.portrait || '');
-    } else if (isDesktop && ad.landscape && Utils.isValidURL(ad.landscape)) {
-        mainImage = ad.landscape;
-    } else if (ad.background && Utils.isValidURL(ad.background)) {
-        mainImage = ad.background;
-    } else {
-        mainImage = ad.landscape && Utils.isValidURL(ad.landscape) ? ad.landscape : (ad.portrait || '');
-    }
+                let mainImage = '';
+                if (isMobile && ad.portrait && Utils.isValidURL(ad.portrait)) {
+                    mainImage = ad.portrait;
+                } else if (isTablet && (ad.landscape || ad.portrait)) {
+                    mainImage = ad.landscape && Utils.isValidURL(ad.landscape) ? ad.landscape : (ad.portrait || '');
+                } else if (isDesktop && ad.landscape && Utils.isValidURL(ad.landscape)) {
+                    mainImage = ad.landscape;
+                } else if (ad.background && Utils.isValidURL(ad.background)) {
+                    mainImage = ad.background;
+                } else {
+                    mainImage = ad.landscape && Utils.isValidURL(ad.landscape) ? ad.landscape : (ad.portrait || '');
+                }
 
-    const overlay = document.createElement('div');
-    overlay.className = 'bf-promo-overlay';
-    overlay.setAttribute('role', 'dialog');
-    overlay.setAttribute('aria-modal', 'true');
-    overlay.setAttribute('aria-label', 'Promotional banner from BFILMY');
+                const overlay = document.createElement('div');
+                overlay.className = 'bf-promo-overlay';
+                overlay.setAttribute('role', 'dialog');
+                overlay.setAttribute('aria-modal', 'true');
+                overlay.setAttribute('aria-label', 'Promotional banner from BFILMY');
 
-    // ---- Design System CSS – V13.1 (Enterprise Layout) ----
-    const style = document.createElement('style');
-    style.textContent = `
-        /* ================================================================
-           DESIGN TOKENS – V13.1
-           ================================================================ */
-        .bf-promo-overlay {
-            --surface: ${surface};
-            --surface-elevated: rgba(28,28,38,0.85);
-            --primary: ${accent};
-            --primary-hover: ${accent}dd;
-            --primary-glow: ${accent}55;
-            --text-primary: #ffffff;
-            --text-secondary: rgba(255,255,255,0.82);
-            --text-muted: rgba(255,255,255,0.48);
-            --divider: rgba(255,255,255,0.06);
-            --shadow-large: 0 48px 140px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.04);
-            --shadow-medium: 0 20px 60px rgba(0,0,0,0.55);
-            --radius-large: 24px;
-            --radius-medium: 14px;
-            --radius-pill: 999px;
-            --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
-            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+                const style = document.createElement('style');
+                style.textContent = `
+                    /* ================================================================
+                       DESIGN TOKENS – V13.1
+                       ================================================================ */
+                    .bf-promo-overlay {
+                        --surface: ${surface};
+                        --surface-elevated: rgba(28,28,38,0.85);
+                        --primary: ${accent};
+                        --primary-hover: ${accent}dd;
+                        --primary-glow: ${accent}55;
+                        --text-primary: #ffffff;
+                        --text-secondary: rgba(255,255,255,0.82);
+                        --text-muted: rgba(255,255,255,0.48);
+                        --divider: rgba(255,255,255,0.06);
+                        --shadow-large: 0 48px 140px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.04);
+                        --shadow-medium: 0 20px 60px rgba(0,0,0,0.55);
+                        --radius-large: 24px;
+                        --radius-medium: 14px;
+                        --radius-pill: 999px;
+                        --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+                        --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
-            /* responsive spacing */
-            --safe-padding: clamp(16px, 4vw, 42px);
-            --footer-height: auto;
-            --content-gap: clamp(6px, 1.2vh, 16px);
-            --header-gap: clamp(4px, 0.8vh, 12px);
+                        --safe-padding: clamp(16px, 4vw, 42px);
+                        --footer-height: auto;
+                        --content-gap: clamp(6px, 1.2vh, 16px);
+                        --header-gap: clamp(4px, 0.8vh, 12px);
 
-            position:fixed; inset:0; z-index:2147483646;
-            display:flex; align-items:center; justify-content:center;
-            background:rgba(0,0,0,0.72);
-            backdrop-filter:blur(18px) saturate(1.1);
-            -webkit-backdrop-filter:blur(18px) saturate(1.1);
-            padding:20px;
-            opacity:0;
-            transition:opacity 0.7s var(--ease-premium);
-            contain:layout paint style;
-        }
-        .bf-promo-overlay.bf-visible { opacity:1; }
+                        position:fixed; inset:0; z-index:2147483646;
+                        display:flex; align-items:center; justify-content:center;
+                        background:rgba(0,0,0,0.72);
+                        backdrop-filter:blur(18px) saturate(1.1);
+                        -webkit-backdrop-filter:blur(18px) saturate(1.1);
+                        padding:20px;
+                        opacity:0;
+                        transition:opacity 0.7s var(--ease-premium);
+                        contain:layout paint style;
+                    }
+                    .bf-promo-overlay.bf-visible { opacity:1; }
 
-        /* ---- Card (Glassmorphism) ---- */
-        .bf-promo-content {
-            position:relative;
-            width:min(94vw, 920px);
-            max-height:min(94vh, 760px);
-            aspect-ratio:16/9;
-            border-radius:var(--radius-large);
-            overflow:hidden;
-            background:var(--surface);
-            backdrop-filter:blur(48px) saturate(1.3);
-            -webkit-backdrop-filter:blur(48px) saturate(1.3);
-            box-shadow:var(--shadow-large);
-            border:1px solid rgba(255,255,255,0.05);
-            transform:scale(0.94);
-            transition:transform 0.7s var(--ease-out-expo);
-            display:flex;
-            flex-direction:column;
-            contain:layout paint style;
-        }
-        .bf-promo-overlay.bf-visible .bf-promo-content {
-            transform:scale(1);
-        }
+                    .bf-promo-content {
+                        position:relative;
+                        width:min(94vw, 920px);
+                        max-height:min(94vh, 760px);
+                        aspect-ratio:16/9;
+                        border-radius:var(--radius-large);
+                        overflow:hidden;
+                        background:var(--surface);
+                        backdrop-filter:blur(48px) saturate(1.3);
+                        -webkit-backdrop-filter:blur(48px) saturate(1.3);
+                        box-shadow:var(--shadow-large);
+                        border:1px solid rgba(255,255,255,0.05);
+                        transform:scale(0.94);
+                        transition:transform 0.7s var(--ease-out-expo);
+                        display:flex;
+                        flex-direction:column;
+                        contain:layout paint style;
+                    }
+                    .bf-promo-overlay.bf-visible .bf-promo-content { transform:scale(1); }
 
-        /* ---- Background + Cinematic Vignette ---- */
-        .bf-promo-bg {
-            position:absolute; inset:0; z-index:0;
-            background-size:cover;
-            background-position:center center;
-            transition:transform 8s var(--ease-premium);
-            will-change:transform;
-            contain:layout paint style;
-        }
-        .bf-promo-vignette {
-            position:absolute; inset:0; z-index:1;
-            background:radial-gradient(ellipse at 60% 30%, transparent 25%, rgba(0,0,0,0.35) 70%, rgba(0,0,0,0.75) 100%);
-            pointer-events:none;
-        }
-        .bf-promo-accent-glow {
-            position:absolute; inset:0; z-index:1;
-            background:radial-gradient(ellipse at 70% 20%, var(--primary-glow), transparent 75%);
-            pointer-events:none;
-            opacity:0.5;
-            mix-blend-mode:overlay;
-        }
-        .bf-promo-gradient-overlay {
-            position:absolute; inset:0; z-index:1;
-            background:linear-gradient(135deg, rgba(0,0,0,0.70) 0%, rgba(0,0,0,0.15) 50%, rgba(0,0,0,0.70) 100%);
-            pointer-events:none;
-        }
-        .bf-promo-texture {
-            position:absolute; inset:0; z-index:1;
-            background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-            pointer-events:none;
-            opacity:0.3;
-        }
+                    .bf-promo-bg {
+                        position:absolute; inset:0; z-index:0;
+                        background-size:cover;
+                        background-position:center center;
+                        transition:transform 8s var(--ease-premium);
+                        will-change:transform;
+                        contain:layout paint style;
+                    }
+                    .bf-promo-vignette {
+                        position:absolute; inset:0; z-index:1;
+                        background:radial-gradient(ellipse at 60% 30%, transparent 25%, rgba(0,0,0,0.35) 70%, rgba(0,0,0,0.75) 100%);
+                        pointer-events:none;
+                    }
+                    .bf-promo-accent-glow {
+                        position:absolute; inset:0; z-index:1;
+                        background:radial-gradient(ellipse at 70% 20%, var(--primary-glow), transparent 75%);
+                        pointer-events:none;
+                        opacity:0.5;
+                        mix-blend-mode:overlay;
+                    }
+                    .bf-promo-gradient-overlay {
+                        position:absolute; inset:0; z-index:1;
+                        background:linear-gradient(135deg, rgba(0,0,0,0.70) 0%, rgba(0,0,0,0.15) 50%, rgba(0,0,0,0.70) 100%);
+                        pointer-events:none;
+                    }
+                    .bf-promo-texture {
+                        position:absolute; inset:0; z-index:1;
+                        background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+                        pointer-events:none;
+                        opacity:0.3;
+                    }
 
-        /* ---- Inner Layout (Full height, flex column, space-between) ---- */
-        .bf-promo-inner {
-            position:relative; z-index:3;
-            display:flex;
-            flex-direction:column;
-            justify-content:space-between;
-            height:100%;
-            width:100%;
-            box-sizing:border-box;
-            padding:var(--safe-padding);
-            gap:var(--content-gap);
-            contain:layout paint style;
-        }
+                    .bf-promo-inner {
+                        position:relative; z-index:3;
+                        display:flex;
+                        flex-direction:column;
+                        justify-content:space-between;
+                        height:100%;
+                        width:100%;
+                        box-sizing:border-box;
+                        padding:var(--safe-padding);
+                        gap:var(--content-gap);
+                        contain:layout paint style;
+                    }
 
-        /* ---- Header (logo, badge, title, subtitle, text) ---- */
-        .bf-promo-header {
-            display:flex;
-            flex-direction:column;
-            gap:var(--header-gap);
-            flex:0 1 auto;
-            min-height:0; /* allow shrinking */
-        }
+                    .bf-promo-header {
+                        display:flex;
+                        flex-direction:column;
+                        gap:var(--header-gap);
+                        flex:0 1 auto;
+                        min-height:0;
+                    }
+                    .bf-promo-body {
+                        display:flex;
+                        flex-direction:column;
+                        gap:var(--content-gap);
+                        flex:1 1 auto;
+                        justify-content:center;
+                        min-height:0;
+                    }
+                    .bf-promo-footer {
+                        display:flex;
+                        flex-direction:column;
+                        gap:clamp(6px, 1vh, 14px);
+                        flex:0 0 auto;
+                        margin-top:auto;
+                        padding-top:clamp(8px, 1vh, 16px);
+                        border-top:1px solid var(--divider);
+                    }
 
-        /* ---- Content (sponsor, CTA) ---- */
-        .bf-promo-body {
-            display:flex;
-            flex-direction:column;
-            gap:var(--content-gap);
-            flex:1 1 auto;
-            justify-content:center;
-            min-height:0;
-        }
+                    .bf-promo-logo-wrap {
+                        display:flex;
+                        align-items:center;
+                        margin-bottom:clamp(2px, 0.4vh, 8px);
+                    }
+                    .bf-promo-logo {
+                        max-width:clamp(100px, 22vw, 280px);
+                        max-height:clamp(44px, 10vh, 110px);
+                        object-fit:contain;
+                        flex-shrink:0;
+                        filter:drop-shadow(0 8px 24px rgba(0,0,0,0.6));
+                        opacity:0;
+                        transition:opacity 0.8s var(--ease-out-expo);
+                    }
+                    .bf-promo-logo.loaded { opacity:1; }
 
-        /* ---- Footer (progress, actions, branding) ---- */
-        .bf-promo-footer {
-            display:flex;
-            flex-direction:column;
-            gap:clamp(6px, 1vh, 14px);
-            flex:0 0 auto;
-            margin-top:auto; /* push to bottom */
-            padding-top:clamp(8px, 1vh, 16px);
-            border-top:1px solid var(--divider);
-        }
+                    .bf-promo-badge {
+                        display:inline-block;
+                        padding:4px 16px;
+                        border-radius:var(--radius-pill);
+                        background:var(--primary);
+                        color:#fff;
+                        font-size:clamp(8px, 1.2vw, 12px);
+                        font-weight:700;
+                        letter-spacing:0.08em;
+                        text-transform:uppercase;
+                        box-shadow:0 4px 16px var(--primary-glow);
+                        align-self:flex-start;
+                    }
 
-        /* ---- Logo ---- */
-        .bf-promo-logo-wrap {
-            display:flex;
-            align-items:center;
-            margin-bottom:clamp(2px, 0.4vh, 8px);
-        }
-        .bf-promo-logo {
-            max-width:clamp(100px, 22vw, 280px);
-            max-height:clamp(44px, 10vh, 110px);
-            object-fit:contain;
-            flex-shrink:0;
-            filter:drop-shadow(0 8px 24px rgba(0,0,0,0.6));
-            opacity:0;
-            transition:opacity 0.8s var(--ease-out-expo);
-        }
-        .bf-promo-logo.loaded { opacity:1; }
+                    .bf-promo-title {
+                        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'Segoe UI', Roboto, Arial, sans-serif;
+                        font-size:clamp(22px, 4.8vw, 58px);
+                        font-weight:800;
+                        letter-spacing:-0.035em;
+                        line-height:1.04;
+                        color:#fff;
+                        text-shadow:0 4px 32px rgba(0,0,0,0.7);
+                        margin:0;
+                        max-width:80%;
+                        overflow-wrap:anywhere;
+                        word-break:break-word;
+                        min-width:0;
+                    }
+                    .bf-promo-subtitle {
+                        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'Segoe UI', Roboto, Arial, sans-serif;
+                        font-size:clamp(13px, 1.6vw, 22px);
+                        font-weight:500;
+                        color:var(--text-secondary);
+                        text-shadow:0 2px 16px rgba(0,0,0,0.6);
+                        margin:0;
+                        max-width:70%;
+                        letter-spacing:0.01em;
+                        overflow-wrap:anywhere;
+                        word-break:break-word;
+                        min-width:0;
+                    }
+                    .bf-promo-text {
+                        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'Segoe UI', Roboto, Arial, sans-serif;
+                        font-size:clamp(12px, 1.2vw, 16px);
+                        font-weight:400;
+                        color:var(--text-secondary);
+                        text-shadow:0 2px 12px rgba(0,0,0,0.5);
+                        margin:0;
+                        max-width:65%;
+                        line-height:1.6;
+                        opacity:0.92;
+                        overflow-wrap:anywhere;
+                        word-break:break-word;
+                        min-width:0;
+                    }
+                    .bf-promo-sponsor {
+                        font-size:clamp(9px, 1vw, 13px);
+                        font-weight:500;
+                        color:var(--text-muted);
+                        letter-spacing:0.06em;
+                        text-transform:uppercase;
+                        margin:0;
+                    }
 
-        /* ---- Badge ---- */
-        .bf-promo-badge {
-            display:inline-block;
-            padding:4px 16px;
-            border-radius:var(--radius-pill);
-            background:var(--primary);
-            color:#fff;
-            font-size:clamp(8px, 1.2vw, 12px);
-            font-weight:700;
-            letter-spacing:0.08em;
-            text-transform:uppercase;
-            box-shadow:0 4px 16px var(--primary-glow);
-            align-self:flex-start;
-        }
+                    .bf-promo-cta-wrapper {
+                        display:flex;
+                        flex-wrap:wrap;
+                        align-items:center;
+                        gap:clamp(10px, 1.5vw, 20px);
+                        margin-top:clamp(2px, 0.4vh, 8px);
+                    }
+                    .bf-promo-cta {
+                        padding:clamp(10px, 1.2vh, 18px) clamp(20px, 3vw, 48px);
+                        border:none;
+                        border-radius:var(--radius-medium);
+                        background:var(--primary);
+                        color:#fff;
+                        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'Segoe UI', Roboto, Arial, sans-serif;
+                        font-size:clamp(13px, 1.2vw, 17px);
+                        font-weight:700;
+                        letter-spacing:0.04em;
+                        cursor:pointer;
+                        box-shadow:0 8px 40px var(--primary-glow);
+                        transition:transform 0.25s var(--ease-premium),
+                                   box-shadow 0.3s var(--ease-premium),
+                                   background 0.2s ease;
+                        will-change:transform;
+                        position:relative;
+                        overflow:hidden;
+                        flex:0 1 auto;
+                        min-height:44px;
+                        min-width:120px;
+                    }
+                    .bf-promo-cta::after {
+                        content:'';
+                        position:absolute; inset:0;
+                        background:linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+                        pointer-events:none;
+                        border-radius:inherit;
+                    }
+                    .bf-promo-cta:hover {
+                        transform:scale(1.04) translateY(-3px);
+                        box-shadow:0 14px 56px var(--primary-glow);
+                        background:var(--primary-hover);
+                    }
+                    .bf-promo-cta:focus-visible {
+                        outline:3px solid var(--primary);
+                        outline-offset:3px;
+                    }
+                    .bf-promo-cta:active {
+                        transform:scale(0.97) translateY(0);
+                        box-shadow:0 4px 20px var(--primary-glow);
+                    }
+                    .bf-promo-cta.loading {
+                        opacity:0.7;
+                        pointer-events:none;
+                    }
 
-        /* ---- Typography ---- */
-        .bf-promo-title {
-            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'Segoe UI', Roboto, Arial, sans-serif;
-            font-size:clamp(22px, 4.8vw, 58px);
-            font-weight:800;
-            letter-spacing:-0.035em;
-            line-height:1.04;
-            color:#fff;
-            text-shadow:0 4px 32px rgba(0,0,0,0.7);
-            margin:0;
-            max-width:80%;
-            overflow-wrap:anywhere;
-            word-break:break-word;
-            min-width:0;
-        }
-        .bf-promo-subtitle {
-            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'Segoe UI', Roboto, Arial, sans-serif;
-            font-size:clamp(13px, 1.6vw, 22px);
-            font-weight:500;
-            color:var(--text-secondary);
-            text-shadow:0 2px 16px rgba(0,0,0,0.6);
-            margin:0;
-            max-width:70%;
-            letter-spacing:0.01em;
-            overflow-wrap:anywhere;
-            word-break:break-word;
-            min-width:0;
-        }
-        .bf-promo-text {
-            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'Segoe UI', Roboto, Arial, sans-serif;
-            font-size:clamp(12px, 1.2vw, 16px);
-            font-weight:400;
-            color:var(--text-secondary);
-            text-shadow:0 2px 12px rgba(0,0,0,0.5);
-            margin:0;
-            max-width:65%;
-            line-height:1.6;
-            opacity:0.92;
-            overflow-wrap:anywhere;
-            word-break:break-word;
-            min-width:0;
-        }
-        .bf-promo-sponsor {
-            font-size:clamp(9px, 1vw, 13px);
-            font-weight:500;
-            color:var(--text-muted);
-            letter-spacing:0.06em;
-            text-transform:uppercase;
-            margin:0;
-        }
+                    .bf-promo-progress-wrap {
+                        width:100%;
+                        height:4px;
+                        background:rgba(255,255,255,0.08);
+                        border-radius:var(--radius-pill);
+                        overflow:hidden;
+                        position:relative;
+                        contain:layout paint style;
+                    }
+                    .bf-promo-progress-bar {
+                        width:100%;
+                        height:100%;
+                        border-radius:var(--radius-pill);
+                        background:linear-gradient(90deg, var(--primary), #f5a623, var(--primary));
+                        background-size:200% 100%;
+                        transform:scaleX(0);
+                        transform-origin:left center;
+                        will-change:transform;
+                        transition:none;
+                        position:relative;
+                        contain:layout paint style;
+                    }
+                    .bf-promo-progress-bar::after {
+                        content:'';
+                        position:absolute; inset:-2px;
+                        border-radius:var(--radius-pill);
+                        background:inherit;
+                        filter:blur(8px);
+                        opacity:0.4;
+                        z-index:-1;
+                        animation:progressGlow 2.4s ease-in-out infinite;
+                    }
+                    @keyframes progressGlow {
+                        0%, 100% { background-position: 0% 50%; }
+                        50% { background-position: 100% 50%; }
+                    }
+                    .bf-promo-progress-bar.bf-progress-active {
+                        animation:progressPulse 1.2s ease-in-out infinite;
+                    }
+                    @keyframes progressPulse {
+                        0%, 100% { opacity:1; }
+                        50% { opacity:0.7; }
+                    }
 
-        /* ---- CTA ---- */
-        .bf-promo-cta-wrapper {
-            display:flex;
-            flex-wrap:wrap;
-            align-items:center;
-            gap:clamp(10px, 1.5vw, 20px);
-            margin-top:clamp(2px, 0.4vh, 8px);
-        }
-        .bf-promo-cta {
-            padding:clamp(10px, 1.2vh, 18px) clamp(20px, 3vw, 48px);
-            border:none;
-            border-radius:var(--radius-medium);
-            background:var(--primary);
-            color:#fff;
-            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'Segoe UI', Roboto, Arial, sans-serif;
-            font-size:clamp(13px, 1.2vw, 17px);
-            font-weight:700;
-            letter-spacing:0.04em;
-            cursor:pointer;
-            box-shadow:0 8px 40px var(--primary-glow);
-            transition:transform 0.25s var(--ease-premium),
-                       box-shadow 0.3s var(--ease-premium),
-                       background 0.2s ease;
-            will-change:transform;
-            position:relative;
-            overflow:hidden;
-            flex:0 1 auto;
-            min-height:44px;
-            min-width:120px;
-        }
-        .bf-promo-cta::after {
-            content:'';
-            position:absolute; inset:0;
-            background:linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
-            pointer-events:none;
-            border-radius:inherit;
-        }
-        .bf-promo-cta:hover {
-            transform:scale(1.04) translateY(-3px);
-            box-shadow:0 14px 56px var(--primary-glow);
-            background:var(--primary-hover);
-        }
-        .bf-promo-cta:focus-visible {
-            outline:3px solid var(--primary);
-            outline-offset:3px;
-        }
-        .bf-promo-cta:active {
-            transform:scale(0.97) translateY(0);
-            box-shadow:0 4px 20px var(--primary-glow);
-        }
-        .bf-promo-cta.loading {
-            opacity:0.7;
-            pointer-events:none;
-        }
+                    .bf-promo-actions {
+                        display:flex;
+                        align-items:center;
+                        justify-content:space-between;
+                        flex-wrap:wrap;
+                        gap:clamp(6px, 1vw, 16px);
+                    }
+                    .bf-promo-countdown {
+                        font-size:clamp(11px, 1vw, 14px);
+                        font-weight:500;
+                        color:var(--text-muted);
+                        letter-spacing:0.03em;
+                        font-variant-numeric:tabular-nums;
+                        flex:0 1 auto;
+                    }
+                    .bf-promo-skip {
+                        background:rgba(255,255,255,0.05);
+                        backdrop-filter:blur(12px);
+                        -webkit-backdrop-filter:blur(12px);
+                        border:1px solid rgba(255,255,255,0.06);
+                        border-radius:var(--radius-pill);
+                        padding:6px 20px;
+                        color:var(--text-muted);
+                        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'Segoe UI', Roboto, Arial, sans-serif;
+                        font-size:clamp(11px, 0.9vw, 13px);
+                        font-weight:500;
+                        cursor:default;
+                        transition:all 0.25s var(--ease-premium);
+                        opacity:0.3;
+                        pointer-events:none;
+                        letter-spacing:0.02em;
+                        min-height:36px;
+                        min-width:64px;
+                    }
+                    .bf-promo-skip.enabled {
+                        opacity:1;
+                        pointer-events:auto;
+                        cursor:pointer;
+                        color:var(--text-secondary);
+                    }
+                    .bf-promo-skip.enabled:hover {
+                        background:rgba(255,255,255,0.10);
+                        border-color:rgba(255,255,255,0.12);
+                        color:#fff;
+                        transform:scale(1.04);
+                    }
+                    .bf-promo-skip:focus-visible {
+                        outline:2px solid var(--primary);
+                        outline-offset:2px;
+                    }
 
-        /* ---- Footer Components ---- */
-        .bf-promo-progress-wrap {
-            width:100%;
-            height:4px;
-            background:rgba(255,255,255,0.08);
-            border-radius:var(--radius-pill);
-            overflow:hidden;
-            position:relative;
-            contain:layout paint style;
-        }
-        .bf-promo-progress-bar {
-            width:100%;
-            height:100%;
-            border-radius:var(--radius-pill);
-            background:linear-gradient(90deg, var(--primary), #f5a623, var(--primary));
-            background-size:200% 100%;
-            transform:scaleX(0);
-            transform-origin:left center;
-            will-change:transform;
-            transition:none;
-            position:relative;
-            contain:layout paint style;
-        }
-        .bf-promo-progress-bar::after {
-            content:'';
-            position:absolute; inset:-2px;
-            border-radius:var(--radius-pill);
-            background:inherit;
-            filter:blur(8px);
-            opacity:0.4;
-            z-index:-1;
-            animation:progressGlow 2.4s ease-in-out infinite;
-        }
-        @keyframes progressGlow {
-            0%, 100% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-        }
-        .bf-promo-progress-bar.bf-progress-active {
-            animation:progressPulse 1.2s ease-in-out infinite;
-        }
-        @keyframes progressPulse {
-            0%, 100% { opacity:1; }
-            50% { opacity:0.7; }
-        }
+                    .bf-promo-branding-row {
+                        display:flex;
+                        align-items:center;
+                        justify-content:space-between;
+                        flex-wrap:wrap;
+                        gap:clamp(4px, 0.6vw, 12px);
+                    }
+                    .bf-promo-branding {
+                        font-size:clamp(9px, 0.8vw, 11px);
+                        font-weight:400;
+                        color:var(--text-muted);
+                        letter-spacing:0.06em;
+                        opacity:0.5;
+                    }
+                    .bf-promo-branding strong {
+                        font-weight:600;
+                        opacity:0.7;
+                    }
+                    .bf-promo-ads-label {
+                        font-size:clamp(8px, 0.7vw, 10px);
+                        font-weight:600;
+                        color:var(--text-muted);
+                        letter-spacing:0.1em;
+                        text-transform:uppercase;
+                        opacity:0.4;
+                    }
+                    .bf-promo-contact {
+                        font-size:clamp(9px, 0.8vw, 11px);
+                        color:var(--text-muted);
+                        letter-spacing:0.04em;
+                        opacity:0.45;
+                        transition:opacity 0.2s ease;
+                    }
+                    .bf-promo-contact:hover {
+                        opacity:0.75;
+                    }
+                    .bf-promo-contact a {
+                        color:inherit;
+                        text-decoration:none;
+                        border-bottom:1px solid transparent;
+                        transition:border-color 0.2s ease;
+                    }
+                    .bf-promo-contact a:hover {
+                        border-bottom-color:var(--text-muted);
+                    }
 
-        .bf-promo-actions {
-            display:flex;
-            align-items:center;
-            justify-content:space-between;
-            flex-wrap:wrap;
-            gap:clamp(6px, 1vw, 16px);
-        }
-        .bf-promo-countdown {
-            font-size:clamp(11px, 1vw, 14px);
-            font-weight:500;
-            color:var(--text-muted);
-            letter-spacing:0.03em;
-            font-variant-numeric:tabular-nums;
-            flex:0 1 auto;
-        }
-        .bf-promo-skip {
-            background:rgba(255,255,255,0.05);
-            backdrop-filter:blur(12px);
-            -webkit-backdrop-filter:blur(12px);
-            border:1px solid rgba(255,255,255,0.06);
-            border-radius:var(--radius-pill);
-            padding:6px 20px;
-            color:var(--text-muted);
-            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'Segoe UI', Roboto, Arial, sans-serif;
-            font-size:clamp(11px, 0.9vw, 13px);
-            font-weight:500;
-            cursor:default;
-            transition:all 0.25s var(--ease-premium);
-            opacity:0.3;
-            pointer-events:none;
-            letter-spacing:0.02em;
-            min-height:36px;
-            min-width:64px;
-        }
-        .bf-promo-skip.enabled {
-            opacity:1;
-            pointer-events:auto;
-            cursor:pointer;
-            color:var(--text-secondary);
-        }
-        .bf-promo-skip.enabled:hover {
-            background:rgba(255,255,255,0.10);
-            border-color:rgba(255,255,255,0.12);
-            color:#fff;
-            transform:scale(1.04);
-        }
-        .bf-promo-skip:focus-visible {
-            outline:2px solid var(--primary);
-            outline-offset:2px;
-        }
+                    /* ---- Responsive Breakpoints ---- */
+                    @media (max-width:599px) {
+                        .bf-promo-content {
+                            width:min(98vw,100%);
+                            max-height:min(98vh,100%);
+                            aspect-ratio:auto;
+                            border-radius:16px;
+                            border:none;
+                        }
+                        .bf-promo-inner {
+                            padding:clamp(14px, 3vh, 24px) clamp(14px, 4vw, 20px);
+                            gap:clamp(4px, 0.8vh, 10px);
+                        }
+                        .bf-promo-title { max-width:100%; font-size:clamp(20px, 5.5vw, 28px); }
+                        .bf-promo-subtitle { max-width:100%; font-size:clamp(12px, 3vw, 16px); }
+                        .bf-promo-text { max-width:100%; font-size:clamp(11px, 2.5vw, 14px); }
+                        .bf-promo-logo {
+                            max-width:clamp(70px, 25vw, 120px);
+                            max-height:clamp(32px, 6vh, 50px);
+                        }
+                        .bf-promo-cta {
+                            padding:10px 20px;
+                            font-size:clamp(12px, 3vw, 14px);
+                            min-width:100px;
+                            min-height:40px;
+                        }
+                        .bf-promo-badge { font-size:9px; padding:3px 12px; }
+                        .bf-promo-actions { flex-direction:column; align-items:stretch; }
+                        .bf-promo-countdown { text-align:center; }
+                        .bf-promo-skip { align-self:center; min-height:32px; }
+                        .bf-promo-branding-row { flex-direction:column; align-items:flex-start; gap:4px; }
+                        .bf-promo-footer { padding-top:clamp(6px, 1vh, 12px); }
+                        .bf-promo-body { justify-content:flex-start; }
+                        .bf-promo-header { gap:clamp(2px, 0.5vh, 6px); }
+                    }
+                    @media (min-width:600px) and (max-width:1023px) {
+                        .bf-promo-content {
+                            width:min(92vw, 720px);
+                            max-height:min(90vh, 640px);
+                            aspect-ratio:auto;
+                            border-radius:20px;
+                        }
+                        .bf-promo-title { font-size:clamp(26px, 4vw, 38px); max-width:75%; }
+                        .bf-promo-subtitle { font-size:clamp(14px, 1.8vw, 18px); max-width:70%; }
+                        .bf-promo-text { font-size:clamp(12px, 1.4vw, 15px); max-width:60%; }
+                        .bf-promo-logo { max-width:clamp(100px, 20vw, 180px); max-height:clamp(50px, 8vh, 80px); }
+                        .bf-promo-cta { padding:12px 30px; font-size:clamp(13px, 1.4vw, 16px); }
+                        .bf-promo-actions { flex-direction:row; }
+                    }
+                    @media (min-width:1024px) and (max-width:1439px) {
+                        .bf-promo-content {
+                            width:min(90vw, 920px);
+                            max-height:min(92vh, 760px);
+                            aspect-ratio:16/9;
+                        }
+                        .bf-promo-title { font-size:clamp(32px, 4.2vw, 48px); max-width:75%; }
+                        .bf-promo-subtitle { font-size:clamp(16px, 1.6vw, 20px); max-width:65%; }
+                        .bf-promo-text { font-size:clamp(14px, 1.2vw, 16px); max-width:60%; }
+                    }
+                    @media (min-width:1440px) {
+                        .bf-promo-content {
+                            width:min(82vw, 1080px);
+                            max-height:min(88vh, 820px);
+                            aspect-ratio:16/9;
+                        }
+                        .bf-promo-title { font-size:clamp(42px, 4.6vw, 64px); max-width:70%; }
+                        .bf-promo-subtitle { font-size:clamp(18px, 1.8vw, 24px); max-width:60%; }
+                        .bf-promo-text { font-size:clamp(15px, 1.2vw, 18px); max-width:55%; }
+                        .bf-promo-logo { max-width:clamp(160px, 18vw, 280px); max-height:clamp(70px, 10vh, 110px); }
+                    }
+                    @media (max-height:500px) and (orientation:landscape) {
+                        .bf-promo-content {
+                            aspect-ratio:auto;
+                            max-height:96vh;
+                            width:min(96vw, 80vh);
+                        }
+                        .bf-promo-inner {
+                            padding:clamp(12px, 2vh, 20px) clamp(16px, 3vw, 30px);
+                            gap:clamp(2px, 0.4vh, 8px);
+                        }
+                        .bf-promo-title { font-size:clamp(18px, 3.5vw, 28px); max-width:90%; }
+                        .bf-promo-subtitle { font-size:clamp(11px, 1.4vw, 16px); max-width:90%; }
+                        .bf-promo-text { font-size:clamp(10px, 1vw, 13px); max-width:90%; }
+                        .bf-promo-logo { max-width:clamp(60px, 12vw, 100px); max-height:clamp(30px, 4vh, 50px); }
+                        .bf-promo-cta { padding:8px 18px; font-size:12px; min-width:80px; min-height:32px; }
+                        .bf-promo-actions { flex-direction:row; }
+                        .bf-promo-footer { padding-top:clamp(4px, 0.6vh, 8px); }
+                        .bf-promo-skip { min-height:28px; padding:4px 14px; }
+                    }
+                    @supports (padding: max(0px)) {
+                        .bf-promo-overlay {
+                            padding-left: max(20px, env(safe-area-inset-left));
+                            padding-right: max(20px, env(safe-area-inset-right));
+                            padding-top: max(20px, env(safe-area-inset-top));
+                            padding-bottom: max(20px, env(safe-area-inset-bottom));
+                        }
+                        .bf-promo-inner {
+                            padding-left: max(var(--safe-padding), env(safe-area-inset-left));
+                            padding-right: max(var(--safe-padding), env(safe-area-inset-right));
+                            padding-bottom: max(var(--safe-padding), env(safe-area-inset-bottom));
+                            padding-top: max(var(--safe-padding), env(safe-area-inset-top));
+                        }
+                    }
+                    @media (prefers-reduced-motion:reduce) {
+                        .bf-promo-overlay,
+                        .bf-promo-content,
+                        .bf-promo-stagger,
+                        .bf-promo-bg,
+                        .bf-promo-cta,
+                        .bf-promo-skip,
+                        .bf-promo-progress-bar {
+                            transition-duration:0.01ms !important;
+                            animation-duration:0.01ms !important;
+                        }
+                        .bf-promo-bg { transform:none !important; }
+                    }
+                    @media (-webkit-min-device-pixel-ratio:2), (min-resolution:192dpi) {
+                        .bf-promo-logo { image-rendering:auto; }
+                        .bf-promo-progress-bar::after { filter:blur(12px); }
+                    }
+                    .bf-promo-cta:focus-visible,
+                    .bf-promo-skip:focus-visible {
+                        outline:3px solid var(--primary);
+                        outline-offset:3px;
+                    }
+                    .bf-promo-overlay:focus-visible { outline:none; }
+                `;
+                overlay.appendChild(style);
 
-        .bf-promo-branding-row {
-            display:flex;
-            align-items:center;
-            justify-content:space-between;
-            flex-wrap:wrap;
-            gap:clamp(4px, 0.6vw, 12px);
-        }
-        .bf-promo-branding {
-            font-size:clamp(9px, 0.8vw, 11px);
-            font-weight:400;
-            color:var(--text-muted);
-            letter-spacing:0.06em;
-            opacity:0.5;
-        }
-        .bf-promo-branding strong {
-            font-weight:600;
-            opacity:0.7;
-        }
-        .bf-promo-ads-label {
-            font-size:clamp(8px, 0.7vw, 10px);
-            font-weight:600;
-            color:var(--text-muted);
-            letter-spacing:0.1em;
-            text-transform:uppercase;
-            opacity:0.4;
-        }
-        .bf-promo-contact {
-            font-size:clamp(9px, 0.8vw, 11px);
-            color:var(--text-muted);
-            letter-spacing:0.04em;
-            opacity:0.45;
-            transition:opacity 0.2s ease;
-        }
-        .bf-promo-contact:hover {
-            opacity:0.75;
-        }
-        .bf-promo-contact a {
-            color:inherit;
-            text-decoration:none;
-            border-bottom:1px solid transparent;
-            transition:border-color 0.2s ease;
-        }
-        .bf-promo-contact a:hover {
-            border-bottom-color:var(--text-muted);
-        }
+                const bg = document.createElement('div');
+                bg.className = 'bf-promo-bg';
+                if (mainImage) {
+                    bg.style.backgroundImage = `url('${mainImage}')`;
+                } else {
+                    bg.style.background = `radial-gradient(ellipse at center, #1a1a2e 0%, #0a0a0a 100%)`;
+                }
 
-        /* ---- Responsive Breakpoints ---- */
+                const vignette = document.createElement('div');
+                vignette.className = 'bf-promo-vignette';
+                const glow = document.createElement('div');
+                glow.className = 'bf-promo-accent-glow';
+                const gradient = document.createElement('div');
+                gradient.className = 'bf-promo-gradient-overlay';
+                const texture = document.createElement('div');
+                texture.className = 'bf-promo-texture';
 
-        /* Mobile (<600px) */
-        @media (max-width:599px) {
-            .bf-promo-content {
-                width:min(98vw,100%);
-                max-height:min(98vh,100%);
-                aspect-ratio:auto;
-                border-radius:16px;
-                border:none;
+                const inner = document.createElement('div');
+                inner.className = 'bf-promo-inner';
+
+                const header = document.createElement('div');
+                header.className = 'bf-promo-header';
+
+                const logoWrap = document.createElement('div');
+                logoWrap.className = 'bf-promo-logo-wrap bf-promo-stagger';
+                if (ad.logo && Utils.isValidURL(ad.logo)) {
+                    const logo = document.createElement('img');
+                    logo.className = 'bf-promo-logo';
+                    logo.src = ad.logo;
+                    logo.alt = ad.title || 'Promo';
+                    logo.loading = 'lazy';
+                    logo.dataset.url = ad.logo;
+                    logoWrap.appendChild(logo);
+                    if (logo.complete) {
+                        logo.classList.add('loaded');
+                    } else {
+                        logo.addEventListener('load', () => logo.classList.add('loaded'), { once: true });
+                        logo.addEventListener('error', () => logo.classList.add('loaded'), { once: true });
+                    }
+                } else {
+                    logoWrap.style.display = 'none';
+                }
+                header.appendChild(logoWrap);
+
+                if (ad.badge) {
+                    const badge = document.createElement('div');
+                    badge.className = 'bf-promo-badge bf-promo-stagger';
+                    badge.textContent = ad.badge;
+                    header.appendChild(badge);
+                }
+                if (ad.title) {
+                    const title = document.createElement('h2');
+                    title.className = 'bf-promo-title bf-promo-stagger';
+                    title.textContent = ad.title;
+                    header.appendChild(title);
+                }
+                if (ad.subtitle) {
+                    const sub = document.createElement('p');
+                    sub.className = 'bf-promo-subtitle bf-promo-stagger';
+                    sub.textContent = ad.subtitle;
+                    header.appendChild(sub);
+                }
+                if (ad.text) {
+                    const txt = document.createElement('p');
+                    txt.className = 'bf-promo-text bf-promo-stagger';
+                    txt.textContent = ad.text;
+                    header.appendChild(txt);
+                }
+                inner.appendChild(header);
+
+                const body = document.createElement('div');
+                body.className = 'bf-promo-body';
+                if (ad.sponsor) {
+                    const sponsor = document.createElement('div');
+                    sponsor.className = 'bf-promo-sponsor bf-promo-stagger';
+                    sponsor.textContent = 'Presented by ' + ad.sponsor;
+                    body.appendChild(sponsor);
+                }
+                const ctaWrapper = document.createElement('div');
+                ctaWrapper.className = 'bf-promo-cta-wrapper bf-promo-stagger';
+                const ctaBtn = document.createElement('button');
+                ctaBtn.className = 'bf-promo-cta';
+                ctaBtn.textContent = ad.button || 'Explore';
+                ctaBtn.setAttribute('aria-label', ad.button || 'Explore');
+                ctaBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const url = ad.buttonUrl || (ad.trailer && Utils.isValidURL(ad.trailer) ? ad.trailer : null);
+                    if (url && Utils.isValidURL(url)) {
+                        this.analytics.fire('promo_clicked', { ad_id: ad.id, title: ad.title, url: url });
+                        window.open(url, '_blank', 'noopener,noreferrer');
+                    }
+                });
+                ctaWrapper.appendChild(ctaBtn);
+                body.appendChild(ctaWrapper);
+                inner.appendChild(body);
+
+                const footer = document.createElement('div');
+                footer.className = 'bf-promo-footer bf-promo-stagger';
+                const progressWrap = document.createElement('div');
+                progressWrap.className = 'bf-promo-progress-wrap';
+                const progressBar = document.createElement('div');
+                progressBar.className = 'bf-promo-progress-bar';
+                progressWrap.appendChild(progressBar);
+                footer.appendChild(progressWrap);
+
+                const actions = document.createElement('div');
+                actions.className = 'bf-promo-actions';
+                const countdownText = document.createElement('span');
+                countdownText.className = 'bf-promo-countdown';
+                countdownText.id = 'bf-promo-countdown-text';
+                countdownText.textContent = `Continue in ${this._skipAfter}s`;
+                actions.appendChild(countdownText);
+                if (allowSkip) {
+                    const skipBtn = document.createElement('button');
+                    skipBtn.className = 'bf-promo-skip';
+                    skipBtn.textContent = 'Skip ›';
+                    skipBtn.disabled = true;
+                    skipBtn.setAttribute('aria-label', 'Skip advertisement');
+                    skipBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this.dismiss('skip');
+                    });
+                    actions.appendChild(skipBtn);
+                    this._skipBtn = skipBtn;
+                }
+                footer.appendChild(actions);
+
+                const brandingRow = document.createElement('div');
+                brandingRow.className = 'bf-promo-branding-row';
+                const branding = document.createElement('span');
+                branding.className = 'bf-promo-branding';
+                branding.innerHTML = 'Powered by <strong>BFILMY</strong> Intelligence';
+                brandingRow.appendChild(branding);
+                const adsLabel = document.createElement('span');
+                adsLabel.className = 'bf-promo-ads-label';
+                adsLabel.textContent = 'contactbfilmy@gmail.com';
+                brandingRow.appendChild(adsLabel);
+                if (this._contactEmail && Utils.isValidURL('mailto:' + this._contactEmail)) {
+                    const contact = document.createElement('span');
+                    contact.className = 'bf-promo-contact';
+                    const link = document.createElement('a');
+                    link.href = 'mailto:' + this._contactEmail;
+                    link.textContent = 'Advertising enquiries';
+                    contact.appendChild(link);
+                    brandingRow.appendChild(contact);
+                }
+                footer.appendChild(brandingRow);
+                inner.appendChild(footer);
+
+                const content = document.createElement('div');
+                content.className = 'bf-promo-content';
+                content.appendChild(bg);
+                content.appendChild(vignette);
+                content.appendChild(glow);
+                content.appendChild(gradient);
+                content.appendChild(texture);
+                content.appendChild(inner);
+
+                overlay.appendChild(content);
+                this._overlay = overlay;
+                this._progressBar = progressBar;
+                this._countdownText = countdownText;
+
+                document.body.appendChild(overlay);
+                requestAnimationFrame(() => {
+                    overlay.classList.add('bf-visible');
+                });
+
+                this._lockScroll(true);
+                this.logger.info('Overlay', 'V13.1 enterprise layout built');
             }
-            .bf-promo-inner {
-                padding:clamp(14px, 3vh, 24px) clamp(14px, 4vw, 20px);
-                gap:clamp(4px, 0.8vh, 10px);
-            }
-            .bf-promo-title { max-width:100%; font-size:clamp(20px, 5.5vw, 28px); }
-            .bf-promo-subtitle { max-width:100%; font-size:clamp(12px, 3vw, 16px); }
-            .bf-promo-text { max-width:100%; font-size:clamp(11px, 2.5vw, 14px); }
-            .bf-promo-logo {
-                max-width:clamp(70px, 25vw, 120px);
-                max-height:clamp(32px, 6vh, 50px);
-            }
-            .bf-promo-cta {
-                padding:10px 20px;
-                font-size:clamp(12px, 3vw, 14px);
-                min-width:100px;
-                min-height:40px;
-            }
-            .bf-promo-badge { font-size:9px; padding:3px 12px; }
-            .bf-promo-actions { flex-direction:column; align-items:stretch; }
-            .bf-promo-countdown { text-align:center; }
-            .bf-promo-skip { align-self:center; min-height:32px; }
-            .bf-promo-branding-row { flex-direction:column; align-items:flex-start; gap:4px; }
-            .bf-promo-footer { padding-top:clamp(6px, 1vh, 12px); }
-            .bf-promo-body { justify-content:flex-start; }
-            .bf-promo-header { gap:clamp(2px, 0.5vh, 6px); }
-        }
 
-        /* Tablet (600–1023px) */
-        @media (min-width:600px) and (max-width:1023px) {
-            .bf-promo-content {
-                width:min(92vw, 720px);
-                max-height:min(90vh, 640px);
-                aspect-ratio:auto;
-                border-radius:20px;
-            }
-            .bf-promo-title { font-size:clamp(26px, 4vw, 38px); max-width:75%; }
-            .bf-promo-subtitle { font-size:clamp(14px, 1.8vw, 18px); max-width:70%; }
-            .bf-promo-text { font-size:clamp(12px, 1.4vw, 15px); max-width:60%; }
-            .bf-promo-logo { max-width:clamp(100px, 20vw, 180px); max-height:clamp(50px, 8vh, 80px); }
-            .bf-promo-cta { padding:12px 30px; font-size:clamp(13px, 1.4vw, 16px); }
-            .bf-promo-actions { flex-direction:row; }
-        }
-
-        /* Desktop (1024–1439px) */
-        @media (min-width:1024px) and (max-width:1439px) {
-            .bf-promo-content {
-                width:min(90vw, 920px);
-                max-height:min(92vh, 760px);
-                aspect-ratio:16/9;
-            }
-            .bf-promo-title { font-size:clamp(32px, 4.2vw, 48px); max-width:75%; }
-            .bf-promo-subtitle { font-size:clamp(16px, 1.6vw, 20px); max-width:65%; }
-            .bf-promo-text { font-size:clamp(14px, 1.2vw, 16px); max-width:60%; }
-        }
-
-        /* Ultra-wide (>=1440px) */
-        @media (min-width:1440px) {
-            .bf-promo-content {
-                width:min(82vw, 1080px);
-                max-height:min(88vh, 820px);
-                aspect-ratio:16/9;
-            }
-            .bf-promo-title { font-size:clamp(42px, 4.6vw, 64px); max-width:70%; }
-            .bf-promo-subtitle { font-size:clamp(18px, 1.8vw, 24px); max-width:60%; }
-            .bf-promo-text { font-size:clamp(15px, 1.2vw, 18px); max-width:55%; }
-            .bf-promo-logo { max-width:clamp(160px, 18vw, 280px); max-height:clamp(70px, 10vh, 110px); }
-        }
-
-        /* Landscape mobile: use tablet-like layout */
-        @media (max-height:500px) and (orientation:landscape) {
-            .bf-promo-content {
-                aspect-ratio:auto;
-                max-height:96vh;
-                width:min(96vw, 80vh);
-            }
-            .bf-promo-inner {
-                padding:clamp(12px, 2vh, 20px) clamp(16px, 3vw, 30px);
-                gap:clamp(2px, 0.4vh, 8px);
-            }
-            .bf-promo-title { font-size:clamp(18px, 3.5vw, 28px); max-width:90%; }
-            .bf-promo-subtitle { font-size:clamp(11px, 1.4vw, 16px); max-width:90%; }
-            .bf-promo-text { font-size:clamp(10px, 1vw, 13px); max-width:90%; }
-            .bf-promo-logo { max-width:clamp(60px, 12vw, 100px); max-height:clamp(30px, 4vh, 50px); }
-            .bf-promo-cta { padding:8px 18px; font-size:12px; min-width:80px; min-height:32px; }
-            .bf-promo-actions { flex-direction:row; }
-            .bf-promo-footer { padding-top:clamp(4px, 0.6vh, 8px); }
-            .bf-promo-skip { min-height:28px; padding:4px 14px; }
-        }
-
-        /* Safe area support (iOS / Android gesture) */
-        @supports (padding: max(0px)) {
-            .bf-promo-overlay {
-                padding-left: max(20px, env(safe-area-inset-left));
-                padding-right: max(20px, env(safe-area-inset-right));
-                padding-top: max(20px, env(safe-area-inset-top));
-                padding-bottom: max(20px, env(safe-area-inset-bottom));
-            }
-            .bf-promo-inner {
-                padding-left: max(var(--safe-padding), env(safe-area-inset-left));
-                padding-right: max(var(--safe-padding), env(safe-area-inset-right));
-                padding-bottom: max(var(--safe-padding), env(safe-area-inset-bottom));
-                padding-top: max(var(--safe-padding), env(safe-area-inset-top));
-            }
-        }
-
-        /* Reduced motion */
-        @media (prefers-reduced-motion:reduce) {
-            .bf-promo-overlay,
-            .bf-promo-content,
-            .bf-promo-stagger,
-            .bf-promo-bg,
-            .bf-promo-cta,
-            .bf-promo-skip,
-            .bf-promo-progress-bar {
-                transition-duration:0.01ms !important;
-                animation-duration:0.01ms !important;
-            }
-            .bf-promo-bg {
-                transform:none !important;
-            }
-        }
-
-        /* High DPI optimisation */
-        @media (-webkit-min-device-pixel-ratio:2), (min-resolution:192dpi) {
-            .bf-promo-logo {
-                image-rendering:auto;
-            }
-            .bf-promo-progress-bar::after {
-                filter:blur(12px);
-            }
-        }
-
-        /* Accessibility: focus-visible */
-        .bf-promo-cta:focus-visible,
-        .bf-promo-skip:focus-visible {
-            outline:3px solid var(--primary);
-            outline-offset:3px;
-        }
-        .bf-promo-overlay:focus-visible {
-            outline:none;
-        }
-    `;
-    overlay.appendChild(style);
-
-    // ---- Background ----
-    const bg = document.createElement('div');
-    bg.className = 'bf-promo-bg';
-    if (mainImage) {
-        bg.style.backgroundImage = `url('${mainImage}')`;
-    } else {
-        bg.style.background = `radial-gradient(ellipse at center, #1a1a2e 0%, #0a0a0a 100%)`;
-    }
-
-    // ---- Layers ----
-    const vignette = document.createElement('div');
-    vignette.className = 'bf-promo-vignette';
-    const glow = document.createElement('div');
-    glow.className = 'bf-promo-accent-glow';
-    const gradient = document.createElement('div');
-    gradient.className = 'bf-promo-gradient-overlay';
-    const texture = document.createElement('div');
-    texture.className = 'bf-promo-texture';
-
-    // ---- Inner (Full flex column) ----
-    const inner = document.createElement('div');
-    inner.className = 'bf-promo-inner';
-
-    // ---- Header Section ----
-    const header = document.createElement('div');
-    header.className = 'bf-promo-header';
-
-    // Logo
-    const logoWrap = document.createElement('div');
-    logoWrap.className = 'bf-promo-logo-wrap bf-promo-stagger';
-    if (ad.logo && Utils.isValidURL(ad.logo)) {
-        const logo = document.createElement('img');
-        logo.className = 'bf-promo-logo';
-        logo.src = ad.logo;
-        logo.alt = ad.title || 'Promo';
-        logo.loading = 'lazy';
-        logo.dataset.url = ad.logo;
-        logoWrap.appendChild(logo);
-        if (logo.complete) {
-            logo.classList.add('loaded');
-        } else {
-            logo.addEventListener('load', () => logo.classList.add('loaded'), { once: true });
-            logo.addEventListener('error', () => logo.classList.add('loaded'), { once: true });
-        }
-    } else {
-        logoWrap.style.display = 'none';
-    }
-    header.appendChild(logoWrap);
-
-    // Badge
-    if (ad.badge) {
-        const badge = document.createElement('div');
-        badge.className = 'bf-promo-badge bf-promo-stagger';
-        badge.textContent = ad.badge;
-        header.appendChild(badge);
-    }
-
-    // Title
-    if (ad.title) {
-        const title = document.createElement('h2');
-        title.className = 'bf-promo-title bf-promo-stagger';
-        title.textContent = ad.title;
-        header.appendChild(title);
-    }
-
-    // Subtitle
-    if (ad.subtitle) {
-        const sub = document.createElement('p');
-        sub.className = 'bf-promo-subtitle bf-promo-stagger';
-        sub.textContent = ad.subtitle;
-        header.appendChild(sub);
-    }
-
-    // Text (description)
-    if (ad.text) {
-        const txt = document.createElement('p');
-        txt.className = 'bf-promo-text bf-promo-stagger';
-        txt.textContent = ad.text;
-        header.appendChild(txt);
-    }
-
-    inner.appendChild(header);
-
-    // ---- Body Section (sponsor + CTA) ----
-    const body = document.createElement('div');
-    body.className = 'bf-promo-body';
-
-    if (ad.sponsor) {
-        const sponsor = document.createElement('div');
-        sponsor.className = 'bf-promo-sponsor bf-promo-stagger';
-        sponsor.textContent = 'Presented by ' + ad.sponsor;
-        body.appendChild(sponsor);
-    }
-
-    const ctaWrapper = document.createElement('div');
-    ctaWrapper.className = 'bf-promo-cta-wrapper bf-promo-stagger';
-    const ctaBtn = document.createElement('button');
-    ctaBtn.className = 'bf-promo-cta';
-    ctaBtn.textContent = ad.button || 'Explore';
-    ctaBtn.setAttribute('aria-label', ad.button || 'Explore');
-    ctaBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const url = ad.buttonUrl || (ad.trailer && Utils.isValidURL(ad.trailer) ? ad.trailer : null);
-        if (url && Utils.isValidURL(url)) {
-            this.analytics.fire('promo_clicked', { ad_id: ad.id, title: ad.title, url: url });
-            window.open(url, '_blank', 'noopener,noreferrer');
-        }
-    });
-    ctaWrapper.appendChild(ctaBtn);
-    body.appendChild(ctaWrapper);
-    inner.appendChild(body);
-
-    // ---- Footer Section ----
-    const footer = document.createElement('div');
-    footer.className = 'bf-promo-footer bf-promo-stagger';
-
-    // Progress
-    const progressWrap = document.createElement('div');
-    progressWrap.className = 'bf-promo-progress-wrap';
-    const progressBar = document.createElement('div');
-    progressBar.className = 'bf-promo-progress-bar';
-    progressWrap.appendChild(progressBar);
-    footer.appendChild(progressWrap);
-
-    // Actions (countdown + skip)
-    const actions = document.createElement('div');
-    actions.className = 'bf-promo-actions';
-
-    const countdownText = document.createElement('span');
-    countdownText.className = 'bf-promo-countdown';
-    countdownText.id = 'bf-promo-countdown-text';
-    countdownText.textContent = `Continue in ${this._skipAfter}s`;
-    actions.appendChild(countdownText);
-
-    if (allowSkip) {
-        const skipBtn = document.createElement('button');
-        skipBtn.className = 'bf-promo-skip';
-        skipBtn.textContent = 'Skip ›';
-        skipBtn.disabled = true;
-        skipBtn.setAttribute('aria-label', 'Skip advertisement');
-        skipBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            this.dismiss('skip');
-        });
-        actions.appendChild(skipBtn);
-        this._skipBtn = skipBtn;
-    }
-    footer.appendChild(actions);
-
-    // Branding row
-    const brandingRow = document.createElement('div');
-    brandingRow.className = 'bf-promo-branding-row';
-
-    const branding = document.createElement('span');
-    branding.className = 'bf-promo-branding';
-    branding.innerHTML = 'Powered by <strong>BFILMY</strong> Intelligence';
-    brandingRow.appendChild(branding);
-
-    const adsLabel = document.createElement('span');
-    adsLabel.className = 'bf-promo-ads-label';
-    adsLabel.textContent = 'contactbfilmy@gmail.com';
-    brandingRow.appendChild(adsLabel);
-
-    if (this._contactEmail && Utils.isValidURL('mailto:' + this._contactEmail)) {
-        const contact = document.createElement('span');
-        contact.className = 'bf-promo-contact';
-        const link = document.createElement('a');
-        link.href = 'mailto:' + this._contactEmail;
-        link.textContent = 'Advertising enquiries';
-        contact.appendChild(link);
-        brandingRow.appendChild(contact);
-    }
-
-    footer.appendChild(brandingRow);
-    inner.appendChild(footer);
-
-    // ---- Assemble Card ----
-    const content = document.createElement('div');
-    content.className = 'bf-promo-content';
-    content.appendChild(bg);
-    content.appendChild(vignette);
-    content.appendChild(glow);
-    content.appendChild(gradient);
-    content.appendChild(texture);
-    content.appendChild(inner);
-
-    overlay.appendChild(content);
-    this._overlay = overlay;
-    this._progressBar = progressBar;
-    this._countdownText = countdownText;
-
-    document.body.appendChild(overlay);
-    requestAnimationFrame(() => {
-        overlay.classList.add('bf-visible');
-    });
-
-    this._lockScroll(true);
-    this.logger.info('Overlay', 'V13.1 enterprise layout built');
-}
-
-            // --------------------------------------------------------------------
-            // Image loading (unchanged logic, enhanced with fade)
-            // --------------------------------------------------------------------
+            // ---- rest of OverlayRenderer methods (unchanged) ----
             async _loadImagesAsync(ad) {
                 const viewportWidth = Utils.getViewportWidth();
                 const isMobile = viewportWidth < 600;
@@ -1877,9 +1832,6 @@ _buildOverlay(ad, config, allowSkip) {
                 this.logger.debug('Overlay', 'Background image loading complete');
             }
 
-            // --------------------------------------------------------------------
-            // Countdown & controls (unchanged flow, visual only)
-            // --------------------------------------------------------------------
             _startCountdown(allowSkip) {
                 if (this._raf) { cancelAnimationFrame(this._raf);
                     this._raf = null; }
@@ -2021,7 +1973,7 @@ _buildOverlay(ad, config, allowSkip) {
         }
 
         // ========================================================================
-        // ANTI-ADBLOCK ENGINE (updated with old color scheme)
+        // ANTI-ADBLOCK ENGINE (unchanged)
         // ========================================================================
         class AntiAdblockEngine {
             constructor(logger) {
@@ -2537,7 +2489,7 @@ _buildOverlay(ad, config, allowSkip) {
         }
 
         // ========================================================================
-        // PROMO ENGINE – V12 (visual-only upgrade)
+        // PROMO ENGINE – V13.1 (unchanged except now uses new HistoryManager)
         // ========================================================================
         class PromoEngine {
             constructor() {
@@ -2576,7 +2528,7 @@ _buildOverlay(ad, config, allowSkip) {
             async init() {
                 if (this._initialized || this._destroyed) return;
                 this._setState('LOADING_CONFIG');
-                this.logger.info('Engine', 'Initialising V12...');
+                this.logger.info('Engine', 'Initialising V13.1...');
 
                 try {
                     this._config = await this.configManager.load();
@@ -2622,9 +2574,8 @@ _buildOverlay(ad, config, allowSkip) {
 
                 this._initialized = true;
                 this._setState('IDLE');
-                this.logger.info('Engine', 'Initialisation complete V12');
+                this.logger.info('Engine', 'Initialisation complete V13.1');
 
-                // Post-init safeguard
                 if (document.hidden) {
                     this.logger.debug('Engine', 'Page hidden at init – will trigger on visibility');
                     const checkVisibility = () => {
@@ -2869,9 +2820,8 @@ _buildOverlay(ad, config, allowSkip) {
             window.BFILMYPromoEngine.diagnostics = () => engine.diagnostics();
         }
 
-        console.log('[BFILMY] Enterprise Promotional Engine V12 ready – premium cinematic overlay');
+        console.log('[BFILMY] Enterprise Promotional Engine V13.1 ready – with auto‑session reset and per‑ad totalCap.');
     })();
-
 </script>
 </body>
 </html>
