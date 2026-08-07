@@ -1631,12 +1631,16 @@
                     this._pageVisible = true;
                     this._resumeTimer();
                     // Fire pending trigger or if first trigger hasn't fired yet
-                    if (this._pendingTrigger || !this._firstTriggerFired) {
-                        this._pendingTrigger = false;
-                        this._firstTriggerFired = true;
-                        this.logger.debug('Scheduler', 'Page visible, firing trigger');
-                        this._trigger();
-                    }
+if (this._pendingTrigger) {
+    this._pendingTrigger = false;
+
+    this.logger.debug(
+        'Scheduler',
+        'Page visible, executing pending trigger'
+    );
+
+    this._trigger();
+}
                 }
             };
             document.addEventListener('visibilitychange', this._visibilityHandler, { passive: true });
@@ -1923,6 +1927,11 @@
                 // Check after 2 seconds (ensures visibility handler had time to fire)
                 setTimeout(checkVisibility, 1000);
                 // Also on visibility change, re-check
+                
+                
+                
+                
+                
 let initialVisibilityHandled = false;
 
 const visCheck = () => {
@@ -1931,17 +1940,23 @@ const visCheck = () => {
 
     initialVisibilityHandled = true;
 
-    this.logger.debug('Engine', 'Initial visibility check');
+    this.logger.debug(
+        'Engine',
+        'Initial visibility check'
+    );
 
-    if (!this.scheduler._startedTrigger) {
-        this.scheduler._trigger();
-    }
+    // If the scheduler already started (normal page load),
+    // do absolutely nothing.
+    if (this.scheduler._started) return;
+
+    // Only recover pages that were opened while hidden.
+    this.scheduler.start();
 };
 
-document.addEventListener("visibilitychange", visCheck);
-                document.addEventListener('visibilitychange', visCheck);
-                // Store for cleanup
-                this._visCheck = visCheck;
+document.addEventListener('visibilitychange', visCheck);
+
+// Store for cleanup
+this._visCheck = visCheck;
             }
         }
 
