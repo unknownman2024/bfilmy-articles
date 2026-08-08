@@ -1670,33 +1670,33 @@
     }
   }
 
-  // ---- 5. BeaconTransport (CORS-safe: sendBeacon only) ----
-  class BeaconTransport {
-    constructor(logger, endpoint) {
-      this.logger = logger;
-      this.endpoint = endpoint;
-    }
-
-    async send(batch) {
-      const payload = JSON.stringify(batch);
-
-      if (navigator && navigator.sendBeacon) {
-        const blob = new Blob([payload], { type: 'application/json' });
-        const sent = navigator.sendBeacon(this.endpoint, blob);
-        if (sent) {
-          this.logger.debug('BeaconTransport', '✅ Sent via sendBeacon');
-          return { success: true };
-        }
-        this.logger.warn('BeaconTransport', '❌ sendBeacon returned false');
-      } else {
-        this.logger.warn('BeaconTransport', '❌ sendBeacon not available');
-      }
-
-      // No fetch fallback – to avoid CORS errors.
-      // Events will be stored offline and retried later.
-      return { success: false };
-    }
+// ---- 5. BeaconTransport (sendBeacon only – no CORS) ----
+class BeaconTransport {
+  constructor(logger, endpoint) {
+    this.logger = logger;
+    this.endpoint = endpoint;
   }
+
+  async send(batch) {
+    const payload = JSON.stringify(batch);
+
+    if (navigator && navigator.sendBeacon) {
+      const blob = new Blob([payload], { type: 'application/json' });
+      const sent = navigator.sendBeacon(this.endpoint, blob);
+      if (sent) {
+        this.logger.debug('BeaconTransport', '✅ Sent via sendBeacon');
+        return { success: true };
+      }
+      this.logger.warn('BeaconTransport', '❌ sendBeacon returned false');
+    } else {
+      this.logger.warn('BeaconTransport', '❌ sendBeacon not available');
+    }
+
+    // Do NOT use fetch – it triggers CORS preflight.
+    // Instead, return failure – the EventQueue will store events offline and retry later.
+    return { success: false };
+  }
+}
 
   // ---- 6. GoogleAppsScriptAdapter ----
   class GoogleAppsScriptAdapter {
