@@ -61,7 +61,7 @@
     },
     {
       "id": "Toxic",
-      "enabled": true,
+      "enabled": false,
       "priority": 100,
       "weight": 3,
       "title": "Toxic",
