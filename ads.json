@@ -22,8 +22,43 @@
   "logLevel": "info",
   "idleThreshold": 1000,
   "maxIdleWait": 1000,
-
   "ads": [
+    {
+      "id": "Vishwanath-and-sons",
+      "enabled": true,
+      "priority": 100,
+      "weight": 3,
+      "title": "Vishwanath And Sons",
+      "subtitle": "One Family. One Legacy. One Promise",
+      "text": "Releasing worldwide on August 14",
+      "button": "Watch Trailer",
+      "buttonUrl": "https://www.youtube.com/watch?v=6qdwBOT6MlE",
+      "landscape": "https://cdn.district.in/movies-assets/images/cinema/Vishwanath-And-Sons-7c99a460-21e4-11f1-8524-bd390bef3afd.jpg",
+      "portrait": "https://cdn.district.in/movies-assets/images/cinema/Vishwanath-And-Sons-2e65d3f0-16d0-11f1-abbe-6dbadd0eb578.jpg?im=Resize,width=400",
+      "logo": "https://upload.wikimedia.org/wikipedia/en/2/2d/Logo_of_Dream_Warrior_Pictures.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+      "background": "",
+      "video": "",
+      "trailer": "",
+      "color": "#D4AF37",
+      "badge": "Sponsored",
+      "sponsor": "Dream Warrior Pictures",
+      "start": "2026-08-06",
+      "end": "2026-08-15",
+      "countries": [
+        "IN"
+      ],
+      "devices": [
+        "mobile",
+        "desktop"
+      ],
+      "languages": [
+        "en"
+      ],
+      "frequency": 1,
+      "sessionCap": 25,
+      "dailyCap": 8,
+      "weeklyCap": 25
+    },
     {
       "id": "Toxic",
       "enabled": true,
@@ -45,9 +80,16 @@
       "sponsor": "KVN",
       "start": "2026-08-06",
       "end": "2026-08-26",
-      "countries": ["IN"],
-      "devices": ["mobile", "desktop"],
-      "languages": ["en"],
+      "countries": [
+        "IN"
+      ],
+      "devices": [
+        "mobile",
+        "desktop"
+      ],
+      "languages": [
+        "en"
+      ],
       "frequency": 1,
       "sessionCap": 25,
       "dailyCap": 8,
@@ -74,9 +116,19 @@
       "sponsor": "Vishesh Films",
       "start": "2026-08-05",
       "end": "2026-08-20",
-      "countries": ["IN", "US", "GB"],
-      "devices": ["mobile", "desktop"],
-      "languages": ["en", "hi"],
+      "countries": [
+        "IN",
+        "US",
+        "GB"
+      ],
+      "devices": [
+        "mobile",
+        "desktop"
+      ],
+      "languages": [
+        "en",
+        "hi"
+      ],
       "frequency": 1,
       "sessionCap": 25,
       "dailyCap": 10,
@@ -103,10 +155,16 @@
       "sponsor": "YRF",
       "start": "2027-01-01",
       "end": "2027-06-30",
-      "countries": ["IN"],
-      "devices": ["desktop"],
-      "languages": ["en"],
-      "frequency": 0.30,
+      "countries": [
+        "IN"
+      ],
+      "devices": [
+        "desktop"
+      ],
+      "languages": [
+        "en"
+      ],
+      "frequency": 0.3,
       "sessionCap": 1,
       "dailyCap": 1,
       "weeklyCap": 4
@@ -132,10 +190,21 @@
       "sponsor": "Red Chillies",
       "start": "2026-07-01",
       "end": "2026-09-30",
-      "countries": ["IN", "US", "GB", "AU"],
-      "devices": ["mobile", "desktop"],
-      "languages": ["en", "hi"],
-      "frequency": 0.40,
+      "countries": [
+        "IN",
+        "US",
+        "GB",
+        "AU"
+      ],
+      "devices": [
+        "mobile",
+        "desktop"
+      ],
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "frequency": 0.4,
       "sessionCap": 1,
       "dailyCap": 2,
       "weeklyCap": 5
@@ -161,10 +230,16 @@
       "sponsor": "Red Chillies",
       "start": "2026-06-01",
       "end": "2026-08-31",
-      "countries": ["IN"],
-      "devices": ["mobile"],
-      "languages": ["hi"],
-      "frequency": 0.60,
+      "countries": [
+        "IN"
+      ],
+      "devices": [
+        "mobile"
+      ],
+      "languages": [
+        "hi"
+      ],
+      "frequency": 0.6,
       "sessionCap": 1,
       "dailyCap": 2,
       "weeklyCap": 5
