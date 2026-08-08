@@ -22,7 +22,7 @@
   "logLevel": "info",
   "idleThreshold": 1000,
   "maxIdleWait": 1000,
-  "analyticsEndpoint": "https://script.google.com/macros/s/AKfycbzQOS-qRxkfg40loW7u0t8PwPSE3BmwNFi24vSXBr-MkvJE6yqDv6BtUfqutYyCk7hKIg/exec",
+  "analyticsEndpoint": "https://script.google.com/macros/s/AKfycbzLtS4TLnf4gB4YLEEr5Vi3eWtVeSYwhC9iPOajVZ-lAuZBN6bl6AGG-7nQpIQUtxIkvQ/exec",
   "ads": [
     {
       "id": "Toxic",
