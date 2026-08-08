@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "maxAdsPerSession": 3,
+  "maxAdsPerSession": 999,
   "maxAdsPerDay": 20,
   "maxAdsPerWeek": 100,
   "skipAfter": 5,
@@ -13,7 +13,7 @@
   "text": "#ffffff",
   "muted": "#888888",
   "border": "#262626",
-  "firstAdDelay": 3000,
+  "firstAdDelay": 100,
   "minInterval": 900000,
   "cooldownAfterClose": 300000,
   "visibilityCooldown": 0,
@@ -22,20 +22,20 @@
   "logLevel": "info",
   "idleThreshold": 1000,
   "maxIdleWait": 1000,
-  "analyticsEndpoint": "https://script.google.com/macros/s/AKfycbzLtS4TLnf4gB4YLEEr5Vi3eWtVeSYwhC9iPOajVZ-lAuZBN6bl6AGG-7nQpIQUtxIkvQ/exec",
+
   "ads": [
     {
       "id": "Toxic",
-      "enabled": false,
+      "enabled": true,
       "priority": 100,
       "weight": 3,
       "title": "Toxic",
-      "subtitle": "The Biggest A Rated Action Event",
-      "text": "Only in cinemas August 26",
+      "subtitle": "The Biggest Action Trailer Today at 7PM",
+      "text": "Releasing worldwide on August 26",
       "button": "Mark Your Interest Now",
       "buttonUrl": "https://in.bookmyshow.com/movies/hyderabad/toxic-a-fairy-tale-for-grown-ups/ET00378770",
-      "landscape": "https://images.mid-day.com/images/images/2025/jan/yashtoxic0601_d.jpg",
-      "portrait": "https://i.pinimg.com/736x/94/7d/01/947d01bce72f12eb665e50dc64dbe160.jpg",
+      "landscape": "https://i.ibb.co/HLcWK95p/image.png",
+      "portrait": "https://pbs.twimg.com/media/HPLVb2RaEAALvOd?format=jpg&name=large",
       "logo": "https://pbs.twimg.com/media/GAzLjXtaIAAXjh2.jpg",
       "background": "",
       "video": "",
@@ -49,10 +49,9 @@
       "devices": ["mobile", "desktop"],
       "languages": ["en"],
       "frequency": 1,
-      "sessionCap": 3,
+      "sessionCap": 25,
       "dailyCap": 8,
-      "weeklyCap": 25,
-      "totalCap": 15
+      "weeklyCap": 25
     },
     {
       "id": "awarapan-2",
@@ -66,7 +65,7 @@
       "buttonUrl": "https://www.youtube.com/watch?v=1ya87ENCRj0",
       "landscape": "https://i.ytimg.com/vi/IQ7HkZ-Gun8/maxresdefault.jpg",
       "portrait": "https://stat5.bollywoodhungama.in/wp-content/uploads/2026/08/Awarapan-2-05-322x403.jpeg",
-      "logo": "https://upload.wikimedia.org/wikipedia/en/7/79/Awarapan_2.jpg",
+      "logo": "https://upload.wikimedia.org/wikipedia/en/7/79/Awarapan_2.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
       "background": "",
       "video": "",
       "trailer": "https://www.youtube.com/watch?v=1ya87ENCRj0",
@@ -79,10 +78,9 @@
       "devices": ["mobile", "desktop"],
       "languages": ["en", "hi"],
       "frequency": 1,
-      "sessionCap": 3,
+      "sessionCap": 25,
       "dailyCap": 10,
-      "weeklyCap": 35,
-      "totalCap": 10
+      "weeklyCap": 35
     },
     {
       "id": "pathaan2",
@@ -108,11 +106,10 @@
       "countries": ["IN"],
       "devices": ["desktop"],
       "languages": ["en"],
-      "frequency": 0.3,
+      "frequency": 0.30,
       "sessionCap": 1,
       "dailyCap": 1,
-      "weeklyCap": 4,
-      "totalCap": 1
+      "weeklyCap": 4
     },
     {
       "id": "dunki",
@@ -138,11 +135,10 @@
       "countries": ["IN", "US", "GB", "AU"],
       "devices": ["mobile", "desktop"],
       "languages": ["en", "hi"],
-      "frequency": 0.4,
+      "frequency": 0.40,
       "sessionCap": 1,
       "dailyCap": 2,
-      "weeklyCap": 5,
-      "totalCap": 2
+      "weeklyCap": 5
     },
     {
       "id": "jawan",
@@ -168,11 +164,10 @@
       "countries": ["IN"],
       "devices": ["mobile"],
       "languages": ["hi"],
-      "frequency": 0.6,
+      "frequency": 0.60,
       "sessionCap": 1,
       "dailyCap": 2,
-      "weeklyCap": 5,
-      "totalCap": 2
+      "weeklyCap": 5
     }
   ]
 }
