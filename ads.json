@@ -25,7 +25,7 @@
   "ads": [
     {
       "id": "Vishwanath-and-sons",
-      "enabled": true,
+      "enabled": false,
       "priority": 100,
       "weight": 3,
       "title": "Vishwanath And Sons",
@@ -97,7 +97,7 @@
     },
     {
       "id": "awarapan-2",
-      "enabled": true,
+      "enabled": false,
       "priority": 100,
       "weight": 4,
       "title": "Awarapan 2",
