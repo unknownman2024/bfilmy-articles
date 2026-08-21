@@ -24,6 +24,42 @@
   "maxIdleWait": 1000,
   "ads": [
     {
+      "id": "bfilmy-x",
+      "enabled": true,
+      "priority": 100,
+      "weight": 3,
+      "title": "Follow Us on X",
+      "subtitle": "Real-Time Box Office. Real Insights. Real Impact.",
+      "text": "Follow @BFilmyTweets for real-time box office updates, trends, industry buzz and breaking milestones.",
+      "button": "Follow on X",
+      "buttonUrl": "https://x.com/BFilmyTweets",
+      "landscape": "https://bfilmyarticles.pages.dev/images/2026/e1eea0e2-4527-4ec0-9f16-6aa5ea23eb8f.jpg",
+      "portrait": "https://bfilmyarticles.pages.dev/images/2026/5475a899-0e88-4444-af85-27ff6519ac9a.jpg",
+      "logo": "https://bfilmy.pages.dev/transparent-logo.png",
+      "background": "",
+      "video": "",
+      "trailer": "",
+      "color": "#A855F7",
+      "badge": "Sponsored",
+      "sponsor": "BFilmy X Team",
+      "start": "2026-08-20",
+      "end": "2026-08-31",
+      "countries": [
+        "IN"
+      ],
+      "devices": [
+        "mobile",
+        "desktop"
+      ],
+      "languages": [
+        "en"
+      ],
+      "frequency": 1,
+      "sessionCap": 5,
+      "dailyCap": 2,
+      "weeklyCap": 5
+    },
+    {
       "id": "Vishwanath-and-sons",
       "enabled": false,
       "priority": 100,
