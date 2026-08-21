@@ -3,7 +3,7 @@
   "maxAdsPerSession": 999,
   "maxAdsPerDay": 20,
   "maxAdsPerWeek": 100,
-  "skipAfter": 7,
+  "skipAfter": 5,
   "randomize": true,
   "preloadImages": true,
   "showProgressBar": true,
