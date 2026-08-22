@@ -25,7 +25,7 @@
   "ads": [
     {
       "id": "bfilmy-x",
-      "enabled": true,
+      "enabled": false,
       "priority": 100,
       "weight": 3,
       "title": "Follow Us on X",
