@@ -39,6 +39,10 @@ MIN_SPOTLIGHT_SOLD = 25_000
 MAX_SPOTLIGHTS_PER_DAY = 2
 MIN_ADVANCE_GROSS = 5_000_000.0      # ₹50 Lakh
 MIN_ADVANCE_SOLD = 15_000
+MIN_UPCOMING_ADV_GROSS = 10_000_000.0  # ₹1.00 Crore
+MIN_UPCOMING_ADV_SOLD = 25_000
+MAX_UPCOMING_SPOTLIGHTS = 2
+UPCOMING_SCAN_DAYS = 5
 
 CHAIN_ALIASES = {
     "pvr": "PVR",
@@ -321,14 +325,38 @@ def fetch_movie_metadata(movie_slug: str) -> Optional[Dict[str, Any]]:
     return data if isinstance(data, dict) else None
 
 
+def url_is_live(url: str, timeout: int = 6) -> bool:
+    req = urllib.request.Request(
+        url,
+        method="HEAD",
+        headers={"User-Agent": "BFILMY-AutoDesk/1.0 (+https://bfilmy.pages.dev)"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return 200 <= resp.status < 300
+    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, ValueError):
+        return False
+
+
 def resolve_hero_image(movie_slug: Optional[str], meta: Optional[Dict[str, Any]]) -> str:
+    candidates: List[str] = []
     if movie_slug and meta and isinstance(meta.get("images"), dict):
         land = meta["images"].get("landscape")
         if isinstance(land, dict) and land.get("file"):
-            return f"{IMAGE_META_BASE}/{movie_slug}/{land['file']}"
+            candidates.append(f"{IMAGE_META_BASE}/{movie_slug}/{land['file']}")
         poster = meta["images"].get("poster")
         if isinstance(poster, dict) and poster.get("file"):
-            return f"{IMAGE_META_BASE}/{movie_slug}/{poster['file']}"
+            candidates.append(f"{IMAGE_META_BASE}/{movie_slug}/{poster['file']}")
+    if movie_slug:
+        candidates.append(f"{IMAGE_META_BASE}/{movie_slug}/landscape-poster.jpg")
+        candidates.append(f"{IMAGE_META_BASE}/{movie_slug}/poster.jpg")
+    seen = set()
+    for url in candidates:
+        if url in seen:
+            continue
+        seen.add(url)
+        if url_is_live(url):
+            return url
     return DEFAULT_BANNER
 
 
@@ -942,6 +970,214 @@ def build_advance_report(
     }
 
 
+
+def build_upcoming_advance_spotlight(
+    movie: Dict[str, Any],
+    show_date: date,
+    now_ist: datetime,
+    meta: Optional[Dict[str, Any]],
+    hero_image: str,
+    existing_iso: Optional[str],
+    days_out: int,
+) -> Dict[str, Any]:
+    date_long = fmt_date_long(show_date)
+    slug = f"{movie['slug']}-advance-booking-report-{fmt_date_slug(show_date)}"
+    gross_str = fmt_inr_short(movie["gross"])
+    pub_iso = existing_iso or now_ist.isoformat(timespec="seconds")
+    upd_iso = now_ist.isoformat(timespec="seconds")
+    countdown = f"In {days_out} Days" if days_out > 1 else "Tomorrow"
+
+    title = f"{movie['name']} Advance Booking ({date_long}): {gross_str} Pre-Sales Tracked"
+    if len(title) > 108:
+        title = f"{movie['name']} Advance Booking: {gross_str} for {date_long}"
+    short_title = f"{movie['name']} Adv: {gross_str}"
+
+    lang_sorted = sorted(movie["languages"].items(), key=lambda kv: kv[1]["gross"], reverse=True)
+    fmt_sorted = sorted(movie["formats"].items(), key=lambda kv: kv[1]["gross"], reverse=True)
+    state_sorted = sorted(movie["states"].items(), key=lambda kv: kv[1]["gross"], reverse=True)
+    city_sorted = sorted(movie["cities"].items(), key=lambda kv: kv[1]["gross"], reverse=True)
+    chain_sorted = sorted(movie["chains"].items(), key=lambda kv: kv[1]["gross"], reverse=True)
+    primary_lang = lang_sorted[0][0] if lang_sorted else "Multi-Language"
+
+    summary = (
+        f"Advance bookings for {movie['name']} ({date_long}, {countdown.lower()}) have reached "
+        f"{gross_str} across India, with {fmt_int(movie['sold'])} tickets pre-sold across "
+        f"{fmt_int(movie['shows'])} shows at {movie['occupancy']:.2f}% occupancy."
+    )
+    excerpt = (
+        f"{gross_str} pre-sales for {date_long} • {fmt_int(movie['sold'])} tickets sold • "
+        f"{fmt_int(movie['shows'])} shows tracked • {movie['occupancy']:.2f}% occupancy."
+    )
+
+    lang_bullets = "".join(
+        f"<li><strong>{esc(lg)}</strong>: {esc(fmt_inr_short(v['gross']))} · {esc(fmt_int(v['sold']))} tickets · {esc(fmt_int(v['shows']))} shows</li>"
+        for lg, v in lang_sorted[:6]
+        if v["gross"] > 0 or v["sold"] > 0
+    )
+    fmt_bullets = "".join(
+        f"<li><strong>{esc(fm)}</strong>: {esc(fmt_inr_short(v['gross']))} · {esc(fmt_int(v['sold']))} tickets · {esc(fmt_int(v['shows']))} shows</li>"
+        for fm, v in fmt_sorted[:6]
+        if v["gross"] > 0 or v["sold"] > 0
+    )
+    state_bullets = "".join(
+        f"<li><strong>{esc(st)}</strong>: {esc(fmt_inr_short(v['gross']))} · {esc(fmt_int(v['sold']))} tickets</li>"
+        for st, v in state_sorted[:6]
+        if v["gross"] > 0
+    )
+    city_bullets = "".join(
+        f"<li><strong>{esc(ct)}</strong> ({esc(v['state'])}): {esc(fmt_inr_short(v['gross']))} · {esc(fmt_int(v['sold']))} tickets</li>"
+        for ct, v in city_sorted[:6]
+        if v["gross"] > 0
+    )
+    chain_bullets = "".join(
+        f"<li><strong>{esc(ch)}</strong>: {esc(fmt_inr_short(v['gross']))} · {esc(fmt_int(v['sold']))} tickets · {esc(fmt_int(v['shows']))} shows</li>"
+        for ch, v in chain_sorted[:5]
+        if v["gross"] > 0
+    )
+
+    bo_fields: Dict[str, Any] = {
+        "showDate": date_long,
+        "countdown": countdown,
+        "reportedAdvanceGross": gross_str,
+        "ticketsPreSold": fmt_int(movie["sold"]),
+        "totalShows": fmt_int(movie["shows"]),
+        "occupancy": f"{movie['occupancy']:.2f}%",
+        "averageTicketPrice": f"₹{int(movie['atp'])}",
+        "fastFillingShows": fmt_int(movie["fastfilling"]),
+        "housefullShows": fmt_int(movie["housefull"]),
+    }
+    movie_meta_obj: Dict[str, Any] = {
+        "name": movie["name"],
+        "language": primary_lang,
+        "formats": [fm for fm, _ in fmt_sorted[:5]],
+    }
+    if meta:
+        if meta.get("genres"):
+            movie_meta_obj["genres"] = meta["genres"]
+        if meta.get("duration"):
+            movie_meta_obj["runtime"] = meta["duration"]
+        if meta.get("releaseDate"):
+            movie_meta_obj["releaseDate"] = meta["releaseDate"]
+        if meta.get("rating"):
+            movie_meta_obj["certification"] = meta["rating"]
+
+    sections: List[Dict[str, Any]] = [
+        {
+            "type": "intro",
+            "content": (
+                f"<p>Upcoming release <strong>{esc(movie['name'])}</strong> is building strong pre-sales momentum for "
+                f"<strong>{esc(date_long)}</strong> ({esc(countdown.lower())}), with tracked India advance bookings "
+                f"reaching <strong>{esc(gross_str)}</strong>.</p>"
+                f"<p>So far, <strong>{esc(fmt_int(movie['sold']))}</strong> tickets have been pre-sold across "
+                f"<strong>{esc(fmt_int(movie['shows']))}</strong> shows nationwide at "
+                f"<strong>{movie['occupancy']:.2f}%</strong> occupancy.</p>"
+            ),
+        },
+        {"type": "heading", "title": "Language & Format Pre-Sales Split"},
+        {
+            "type": "content",
+            "content": (
+                (f"<p><strong>By Language</strong></p><ul>{lang_bullets}</ul>" if lang_bullets else "")
+                + (f"<p><strong>By Format</strong></p><ul>{fmt_bullets}</ul>" if fmt_bullets else "")
+            ),
+        },
+    ]
+    if state_bullets:
+        sections.extend([
+            {"type": "heading", "title": "Top States Leading Pre-Sales"},
+            {"type": "content", "content": f"<ul>{state_bullets}</ul>"},
+        ])
+    if city_bullets:
+        sections.extend([
+            {"type": "heading", "title": "Top Cities"},
+            {"type": "content", "content": f"<ul>{city_bullets}</ul>"},
+        ])
+    if chain_bullets:
+        sections.extend([
+            {"type": "heading", "title": "Chain-Wise Advance Bookings"},
+            {"type": "content", "content": f"<ul>{chain_bullets}</ul>"},
+        ])
+    sections.extend([
+        {
+            "type": "quote",
+            "content": (
+                f"{movie['name']} advance bookings for {date_long}: {gross_str} pre-sales • "
+                f"{fmt_int(movie['sold'])} tickets sold across {fmt_int(movie['shows'])} shows."
+            ),
+        },
+        {
+            "type": "links",
+            "title": "Track Live Advance Bookings",
+            "links": [
+                {"title": f"Open Live Advance Bookings ({date_long})", "url": f"{SITE_ORIGIN}/advance-bookings/?date={show_date.isoformat()}"},
+                {"title": f"{movie['name']} Full Tracker", "url": f"{SITE_ORIGIN}/movie/{movie['slug']}"},
+                {"title": "India Live Box Office", "url": f"{SITE_ORIGIN}/live-boxoffice/"},
+            ],
+        },
+    ])
+
+    canonical = f"{SITE_ORIGIN}/article/{slug}"
+    return {
+        "seo": {
+            "title": title,
+            "metaTitle": title,
+            "description": summary,
+            "canonical": canonical,
+            "focusKeyword": f"{movie['name']} Advance Booking {date_long}",
+            "keywords": [
+                f"{movie['name']} advance booking",
+                f"{movie['name']} advance booking collection",
+                f"{movie['name']} pre sales",
+                f"{movie['name']} tickets sold",
+                "India advance bookings",
+            ],
+            "newsKeywords": [movie["name"], "Advance Booking", "Pre-Sales", primary_lang],
+            "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
+            "schemaType": "NewsArticle",
+        },
+        "meta": {
+            "slug": slug,
+            "published": True,
+            "featured": True,
+            "trending": True,
+            "editorPick": False,
+            "breaking": days_out <= 2,
+            "priority": 1,
+            "language": "en",
+            "region": "IN",
+            "category": "Advance Bookings",
+            "subcategory": "Upcoming Pre-Sales",
+            "categories": ["Advance Bookings", "Box Office", primary_lang],
+            "tags": [movie["name"], f"{movie['name']} Advance Booking", "Pre-Sales", primary_lang, date_long],
+            "breadcrumbs": ["Home", "Articles", "Advance Bookings", short_title],
+            "date": fmt_date_long(now_ist.date()),
+            "isoDate": pub_iso,
+            "updated": fmt_ist_label(now_ist),
+            "updatedISO": upd_iso,
+        },
+        "theme": {"accentColor": "#2563eb", "themeColor": "#050816"},
+        "hero": {
+            "title": title,
+            "shortTitle": short_title,
+            "summary": summary,
+            "excerpt": excerpt,
+            "image": hero_image,
+            "thumbnail": hero_image,
+            "coverImage": hero_image,
+            "heroPosition": "center center",
+        },
+        "author": {
+            "name": "BFILMY Editorial Team",
+            "slug": "bfilmy-editorial-team",
+            "role": "Trade Analysis & Box Office Tracking",
+        },
+        "metrics": {"views": "0", "likes": "0", "shares": "0", "comments": 0, "engagement": "Live"},
+        "movie": movie_meta_obj,
+        "boxOffice": bo_fields,
+        "sections": sections,
+    }
+
+
 def write_article(doc: Dict[str, Any], dry_run: bool) -> str:
     slug = doc["meta"]["slug"]
     year = str(doc["meta"]["isoDate"])[:4]
@@ -1002,6 +1238,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Generate Google News-ready BFILMY box office articles")
     parser.add_argument("--mode", choices=["auto", "daily", "advance"], default="auto")
     parser.add_argument("--date", default="", help="Optional YYYY-MM-DD override (IST)")
+    parser.add_argument("--upcoming-days", type=int, default=UPCOMING_SCAN_DAYS)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
@@ -1098,6 +1335,37 @@ def main() -> int:
                 print(f"[SKIP] Advance pre-sales below threshold ({fmt_inr_short(adv_totals['gross'])})")
         else:
             print(f"[WARN] No advance data found for {target_adv_date.isoformat()}")
+
+    if args.mode in ("auto", "advance") and args.upcoming_days > 0:
+        upcoming_candidates: List[Tuple[int, date, Dict[str, Any]]] = []
+        seen_movie_keys = set()
+        for d_off in range(1, args.upcoming_days + 1):
+            scan_date = today_ist + timedelta(days=d_off)
+            if scan_date == target_adv_date:
+                continue
+            up_data, up_url = load_summary_for_date("advance", scan_date, today_ist)
+            if not up_data:
+                continue
+            up_movies, _ = aggregate_movies(up_data, merge_lookup)
+            for mv in up_movies:
+                if mv["gross"] < MIN_UPCOMING_ADV_GROSS and mv["sold"] < MIN_UPCOMING_ADV_SOLD:
+                    continue
+                if mv["slug"] in seen_movie_keys:
+                    continue
+                seen_movie_keys.add(mv["slug"])
+                upcoming_candidates.append((d_off, scan_date, mv))
+                print(f"[UPCOMING] Found {mv['name']} for {scan_date.isoformat()} ({fmt_inr_short(mv['gross'])}) from {up_url}")
+        upcoming_candidates.sort(key=lambda t: t[2]["gross"], reverse=True)
+        for d_off, scan_date, mv in upcoming_candidates[:MAX_UPCOMING_SPOTLIGHTS]:
+            mv_meta = fetch_movie_metadata(mv["slug"])
+            mv_img = resolve_hero_image(mv["slug"], mv_meta)
+            up_slug = f"{mv['slug']}-advance-booking-report-{fmt_date_slug(scan_date)}"
+            up_path = os.path.join(str(now_ist.year), f"{up_slug}.json")
+            up_doc = build_upcoming_advance_spotlight(
+                mv, scan_date, now_ist, mv_meta, mv_img, load_existing_iso_date(up_path), d_off
+            )
+            write_article(up_doc, args.dry_run)
+            generated_docs.append(up_doc)
 
     update_latest_index(generated_docs, args.dry_run)
     return 0
