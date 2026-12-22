@@ -15,6 +15,7 @@ Zero secrets required.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import os
@@ -361,6 +362,147 @@ def resolve_hero_image(movie_slug: Optional[str], meta: Optional[Dict[str, Any]]
     return DEFAULT_BANNER
 
 
+
+
+MILESTONES_CR = [10, 25, 50, 75, 100, 125, 150, 200, 250, 300, 350, 400, 500, 600, 750, 1000]
+
+
+def pick_variant(seed_text: str, options: List[str]) -> str:
+    if not options:
+        return ""
+    h = int(hashlib.sha256(seed_text.encode("utf-8")).hexdigest()[:8], 16)
+    return options[h % len(options)]
+
+
+def compute_signature(payload: Dict[str, Any]) -> str:
+    canonical = json.dumps(payload, sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:16]
+
+
+def load_existing_doc(file_path: str) -> Optional[Dict[str, Any]]:
+    if not os.path.exists(file_path):
+        return None
+    try:
+        with open(file_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else None
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+def get_occupancy_tone(occ: float, seed: str) -> Tuple[str, str]:
+    if occ >= 60:
+        return "packed", pick_variant(seed, ["near-capacity turnout", "packed theatres", "electrifying footfalls"])
+    if occ >= 40:
+        return "strong", pick_variant(seed, ["robust occupancy", "crowded halls", "strong audience turnout"])
+    if occ >= 25:
+        return "healthy", pick_variant(seed, ["healthy occupancy", "solid turnout", "steady footfalls"])
+    if occ >= 15:
+        return "moderate", pick_variant(seed, ["moderate occupancy", "measured footfalls", "selective turnout"])
+    return "muted", pick_variant(seed, ["muted occupancy", "low footfalls", "quiet theatrical turnout"])
+
+
+def get_show_scale_label(shows: int, seed: str) -> str:
+    if shows >= 15000:
+        return pick_variant(seed, ["massive nationwide showcase", "expansive pan-India rollout"])
+    if shows >= 7500:
+        return pick_variant(seed, ["wide theatrical footprint", "broad nationwide presence"])
+    if shows >= 3000:
+        return pick_variant(seed, ["substantial screen presence", "healthy theatrical spread"])
+    if shows >= 1000:
+        return pick_variant(seed, ["focused circuit release", "targeted theatrical footprint"])
+    return pick_variant(seed, ["limited theatrical run", "boutique screen count"])
+
+
+def get_day_context(d: date) -> str:
+    wd = d.weekday()  # Mon=0 .. Sun=6
+    if wd == 4:
+        return "Friday"
+    if wd == 5:
+        return "Saturday"
+    if wd == 6:
+        return "Sunday"
+    if wd == 0:
+        return "Monday"
+    return f"{d.strftime('%A')} weekday"
+
+
+def get_dod_phrase(today_gross: float, prev_gross: float, seed: str) -> Tuple[Optional[float], str]:
+    if prev_gross <= 0:
+        return None, ""
+    pct = ((today_gross - prev_gross) / prev_gross) * 100.0
+    abs_pct = abs(pct)
+    if pct >= 35:
+        verb = pick_variant(seed, ["surges", "jumps dramatically", "roars ahead"])
+        return pct, f"{verb} {abs_pct:.1f}% over the previous day"
+    if pct >= 12:
+        verb = pick_variant(seed, ["climbs sharply", "jumps", "gains strong traction"])
+        return pct, f"{verb} {abs_pct:.1f}% day-over-day"
+    if pct >= 2:
+        verb = pick_variant(seed, ["edges higher", "builds steadily", "ticks up"])
+        return pct, f"{verb} {abs_pct:.1f}% compared to the prior day"
+    if pct >= -5:
+        verb = pick_variant(seed, ["holds firm", "stays remarkably steady", "maintains flat momentum"])
+        return pct, f"{verb} ({pct:+.1f}% vs. previous day)"
+    if pct >= -20:
+        verb = pick_variant(seed, ["posts a controlled dip", "eases slightly", "records a reasonable hold"])
+        return pct, f"{verb} ({pct:.1f}% day-over-day)"
+    if pct >= -40:
+        verb = pick_variant(seed, ["cools off", "slows down", "sees a noticeable drop"])
+        return pct, f"{verb} ({pct:.1f}% day-over-day)"
+    verb = pick_variant(seed, ["drops steeply", "tumbles", "suffers a sharp fall"])
+    return pct, f"{verb} ({pct:.1f}% day-over-day)"
+
+
+def detect_milestone_crossed(total_gross: float, today_gross: float) -> Tuple[Optional[int], Optional[int], float]:
+    total_cr = total_gross / 1e7
+    prev_cr = max(0.0, (total_gross - today_gross) / 1e7)
+    crossed: Optional[int] = None
+    for m in MILESTONES_CR:
+        if prev_cr < m <= total_cr:
+            crossed = m
+    next_m: Optional[int] = None
+    for m in MILESTONES_CR:
+        if total_cr < m:
+            next_m = m
+            break
+    gap = max(0.0, (next_m - total_cr)) if next_m else 0.0
+    return crossed, next_m, gap
+
+
+def get_demand_pulse(ff: int, hf: int, shows: int) -> Tuple[float, str]:
+    if shows <= 0:
+        return 0.0, ""
+    hot_pct = ((ff + hf) / shows) * 100.0
+    if hot_pct >= 25:
+        return hot_pct, "surging peak-hour sellouts"
+    if hot_pct >= 12:
+        return hot_pct, "brisk high-demand pockets"
+    if hot_pct >= 5:
+        return hot_pct, "steady fast-filling traction"
+    return hot_pct, "ample walk-in capacity"
+
+
+def should_skip_unchanged(
+    existing_doc: Optional[Dict[str, Any]],
+    new_sig: str,
+    new_gross: float = 0.0,
+    new_sold: int = 0,
+    is_advance: bool = False,
+) -> bool:
+    if not existing_doc:
+        return False
+    prev_meta = existing_doc.get("meta") or {}
+    if prev_meta.get("dataSignature") == new_sig:
+        return True
+    if is_advance:
+        prev_gross = float(prev_meta.get("rawGross") or 0)
+        prev_sold = int(prev_meta.get("rawSold") or 0)
+        if prev_gross > 0 and abs(new_gross - prev_gross) < 100_000 and abs(new_sold - prev_sold) < 500:
+            return True
+    return False
+
+
 def compute_release_day(report_date: date, meta: Optional[Dict[str, Any]]) -> Optional[int]:
     if not meta or not meta.get("releaseDate"):
         return None
@@ -578,40 +720,70 @@ def build_daily_roundup(
     upd_iso = now_ist.isoformat(timespec="seconds")
     top10 = [m for m in movies if m["gross"] > 0 or m["sold"] > 0][:10]
     leader = top10[0] if top10 else None
-    total_gross_str = fmt_inr_short(totals["gross"])
-    leader_line = f" led by {leader['name']} at {fmt_inr_short(leader['gross'])}" if leader else ""
-    title = (
-        f"India Box Office Report ({date_long}): {total_gross_str} Tracked{leader_line}"
-        if leader
-        else f"India Box Office Report ({date_long}): {total_gross_str} Tracked Across {totals['movieCount']} Titles"
+    runner_up = top10[1] if len(top10) > 1 else None
+    total_gross = float(totals["gross"] or 0)
+    total_gross_str = fmt_inr_short(total_gross)
+
+    leader_share = (leader["gross"] / total_gross * 100.0) if (leader and total_gross > 0) else 0.0
+    occ_tier, occ_phrase = get_occupancy_tone(totals["occupancy"], slug)
+    scale_phrase = get_show_scale_label(totals["shows"], slug)
+    hot_pct, demand_phrase = get_demand_pulse(totals["fastfilling"], totals["housefull"], totals["shows"])
+    day_ctx = get_day_context(report_date)
+
+    top_state = totals["topStates"][0] if totals.get("topStates") else None
+    top_state_share = (top_state[1]["gross"] / total_gross * 100.0) if (top_state and total_gross > 0) else 0.0
+    top_chain = totals["topChains"][0] if totals.get("topChains") else None
+    top_chain_share = (top_chain[1]["gross"] / total_gross * 100.0) if (top_chain and total_gross > 0) else 0.0
+
+    if leader and leader_share >= 50:
+        lead_verb = pick_variant(slug, ["dominates", "commands", "rules"])
+        title = f"India Box Office ({date_long}): {leader['name']} {lead_verb.title()} With {fmt_inr_short(leader['gross'])} ({leader_share:.0f}% Share)"
+    elif leader:
+        lead_verb = pick_variant(slug, ["leads", "tops", "heads"])
+        title = f"India Box Office ({date_long}): {total_gross_str} Tracked as {leader['name']} {lead_verb.title()} Chart"
+    else:
+        title = f"India Box Office Report ({date_long}): {total_gross_str} Tracked Across {totals['movieCount']} Titles"
+    if len(title) > 108 and leader:
+        title = f"India Box Office ({date_long}): {leader['name']} Leads {total_gross_str} Slate"
+
+    short_title = f"India BO: {total_gross_str}"
+    dominance_line = (
+        f"accounting for {leader_share:.1f}% of the day's total tracked business"
+        if leader_share >= 45
+        else f"setting the pace ahead of {runner_up['name']} ({fmt_inr_short(runner_up['gross'])})"
+        if runner_up
+        else "setting the pace nationwide"
     )
-    if len(title) > 108:
-        title = f"India Box Office ({date_long}): {leader['name']} Leads With {fmt_inr_short(leader['gross'])}"
-    short_title = f"India BO: {fmt_inr_short(totals['gross'])}"
     summary = (
-        f"Tracked Indian theatrical collections reached {total_gross_str} on {date_long} "
-        f"with {fmt_int(totals['sold'])} tickets sold across {fmt_int(totals['shows'])} shows "
-        f"({totals['occupancy']:.2f}% occupancy){leader_line}."
+        f"India recorded {total_gross_str} in tracked box office gross on {day_ctx}, {date_long}, "
+        f"powered by {occ_phrase} ({totals['occupancy']:.2f}%) and {fmt_int(totals['sold'])} admissions "
+        f"across {fmt_int(totals['shows'])} shows"
+        + (f", with {leader['name']} {dominance_line}." if leader else ".")
     )
     excerpt = (
-        f"{total_gross_str} tracked gross • {fmt_int(totals['sold'])} tickets sold • "
-        f"{totals['occupancy']:.2f}% occupancy • {totals['movieCount']} active titles."
+        f"{total_gross_str} gross • {fmt_int(totals['sold'])} tickets • {totals['occupancy']:.2f}% occ. • "
+        f"{leader['name']} holds {leader_share:.1f}% share." if leader else
+        f"{total_gross_str} gross • {fmt_int(totals['sold'])} tickets • {totals['occupancy']:.2f}% occ."
     )
-    tracker_url = f"{SITE_ORIGIN}/live-boxoffice/?date={date_iso_str}"
 
+    tracker_url = f"{SITE_ORIGIN}/live-boxoffice/?date={date_iso_str}"
     movie_bullets = "".join(
-        f"<li><strong>{i}. {esc(m['name'])}</strong>: {esc(fmt_inr_short(m['gross']))} gross · "
-        f"{esc(fmt_int(m['sold']))} tickets · {esc(fmt_int(m['shows']))} shows · {m['occupancy']:.2f}% occ.</li>"
+        f"<li><strong>{i}. {esc(m['name'])}</strong>: {esc(fmt_inr_short(m['gross']))} gross"
+        + (f" ({(m['gross']/total_gross*100):.1f}% share)" if total_gross > 0 else "")
+        + f" · {esc(fmt_int(m['sold']))} tickets · {esc(fmt_int(m['shows']))} shows · {m['occupancy']:.2f}% occ.</li>"
         for i, m in enumerate(top10, 1)
     )
     state_bullets = "".join(
-        f"<li><strong>{esc(st)}</strong>: {esc(fmt_inr_short(vals['gross']))} · {esc(fmt_int(int(vals['sold'])))} tickets</li>"
+        f"<li><strong>{esc(st)}</strong>: {esc(fmt_inr_short(vals['gross']))}"
+        + (f" ({(vals['gross']/total_gross*100):.1f}%)" if total_gross > 0 else "")
+        + f" · {esc(fmt_int(int(vals['sold'])))} tickets</li>"
         for st, vals in totals["topStates"][:6]
         if vals["gross"] > 0
     )
     chain_bullets = "".join(
-        f"<li><strong>{esc(ch)}</strong>: {esc(fmt_inr_short(vals['gross']))} · {esc(fmt_int(int(vals['sold'])))} tickets · "
-        f"{esc(fmt_int(int(vals['shows'])))} shows</li>"
+        f"<li><strong>{esc(ch)}</strong>: {esc(fmt_inr_short(vals['gross']))}"
+        + (f" ({(vals['gross']/total_gross*100):.1f}%)" if total_gross > 0 else "")
+        + f" · {esc(fmt_int(int(vals['sold'])))} tickets · {esc(fmt_int(int(vals['shows'])))} shows</li>"
         for ch, vals in totals["topChains"][:5]
         if vals["gross"] > 0
     )
@@ -621,10 +793,12 @@ def build_daily_roundup(
 
     bo_fields: Dict[str, Any] = {
         "reportDate": date_long,
+        "dayType": day_ctx,
         "trackedGross": total_gross_str,
         "ticketsSold": fmt_int(totals["sold"]),
         "totalShows": fmt_int(totals["shows"]),
         "overallOccupancy": f"{totals['occupancy']:.2f}%",
+        "demandPulse": demand_phrase.title(),
         "averageTicketPrice": f"₹{int(totals['atp'])}",
         "activeTitles": str(totals["movieCount"]),
         "fastFillingShows": fmt_int(totals["fastfilling"]),
@@ -632,30 +806,28 @@ def build_daily_roundup(
         "dataUpdated": totals.get("lastUpdated") or fmt_ist_label(now_ist),
     }
     if leader:
-        bo_fields["topMovie"] = f"{leader['name']} ({fmt_inr_short(leader['gross'])})"
+        bo_fields["topMovie"] = f"{leader['name']} ({fmt_inr_short(leader['gross'])}, {leader_share:.1f}% share)"
 
-    canonical = f"{SITE_ORIGIN}/article/{slug}"
-    tags = [
-        "India Box Office",
-        "Daily Box Office Report",
-        "Box Office Collection",
-        date_long,
-    ] + [m["name"] for m in top10[:5]]
+    sig = compute_signature({
+        "gross": round(total_gross, -3),
+        "sold": totals["sold"],
+        "shows": totals["shows"],
+        "occ": round(totals["occupancy"], 2),
+        "top": [(m["slug"], round(m["gross"], -3)) for m in top10[:5]],
+    })
+    editorial_signals = [f"occ-{occ_tier}", f"hot-{round(hot_pct)}pct", "leader-dominant" if leader_share >= 50 else "competitive-slate"]
 
     sections: List[Dict[str, Any]] = [
         {
             "type": "intro",
             "content": (
-                f"<p>Indian theatres tracked <strong>{esc(total_gross_str)}</strong> in gross collections on "
-                f"{esc(date_long)}, driven by <strong>{esc(fmt_int(totals['sold']))}</strong> ticket admissions "
-                f"across <strong>{esc(fmt_int(totals['shows']))}</strong> shows nationwide.</p>"
-                f"<p>Overall tracked occupancy stood at <strong>{totals['occupancy']:.2f}%</strong> with an "
-                f"average ticket price of <strong>₹{int(totals['atp'])}</strong>"
-                + (
-                    f", as <strong>{esc(leader['name'])}</strong> led the chart with {esc(fmt_inr_short(leader['gross']))}."
-                    if leader
-                    else "."
-                )
+                f"<p>Indian exhibition circuits posted <strong>{esc(total_gross_str)}</strong> across a {esc(scale_phrase)} "
+                f"on {esc(day_ctx)}, {esc(date_long)}, converting <strong>{esc(fmt_int(totals['sold']))}</strong> "
+                f"ticket admissions over <strong>{esc(fmt_int(totals['shows']))}</strong> shows.</p>"
+                f"<p>Market-wide performance reflected <strong>{esc(occ_phrase)}</strong> at "
+                f"<strong>{totals['occupancy']:.2f}%</strong> (ATP ₹{int(totals['atp'])}), marked by {esc(demand_phrase)} "
+                f"({esc(fmt_int(totals['fastfilling']))} fast-filling and {esc(fmt_int(totals['housefull']))} housefull shows)"
+                + (f", while <strong>{esc(leader['name'])}</strong> led with {esc(fmt_inr_short(leader['gross']))} ({leader_share:.1f}% market share)." if leader else ".")
                 + "</p>"
             ),
         },
@@ -664,31 +836,46 @@ def build_daily_roundup(
             "type": "content",
             "content": (
                 f"<ul>{movie_bullets}</ul>"
-                "<p>Totals above merge all tracked formats and language versions for each title using BFILMY's live circuit feed.</p>"
+                "<p>Each figure consolidates all tracked formats and language versions from BFILMY's live circuit feed.</p>"
             ),
         },
     ]
     if state_bullets:
+        state_note = (
+            f"<p><strong>{esc(top_state[0])}</strong> anchored regional collections with "
+            f"<strong>{top_state_share:.1f}%</strong> of tracked national gross.</p>"
+            if top_state
+            else ""
+        )
         sections.extend([
             {"type": "heading", "title": "Top Performing States"},
-            {"type": "content", "content": f"<ul>{state_bullets}</ul>"},
+            {"type": "content", "content": f"<ul>{state_bullets}</ul>{state_note}"},
         ])
     if chain_bullets:
+        chain_note = (
+            f"<p>Among exhibition chains, <strong>{esc(top_chain[0])}</strong> drove "
+            f"<strong>{top_chain_share:.1f}%</strong> of reported gross revenue.</p>"
+            if top_chain
+            else ""
+        )
         sections.extend([
             {"type": "heading", "title": "Exhibition Chain Breakdown"},
-            {"type": "content", "content": f"<ul>{chain_bullets}</ul>"},
+            {"type": "content", "content": f"<ul>{chain_bullets}</ul>{chain_note}"},
         ])
     sections.extend([
         {
             "type": "quote",
             "content": (
-                f"{total_gross_str} tracked gross on {date_long} from {fmt_int(totals['sold'])} tickets sold "
-                f"across {fmt_int(totals['shows'])} shows ({totals['occupancy']:.2f}% occupancy)."
+                f"{total_gross_str} on {date_long} · {fmt_int(totals['sold'])} tickets · {occ_phrase.capitalize()} "
+                f"({totals['occupancy']:.2f}%)"
+                + (f" · {leader['name']} holds {leader_share:.1f}% share." if leader else ".")
             ),
         },
         {"type": "links", "title": "Live Trackers & Related Pages", "links": link_items},
     ])
 
+    canonical = f"{SITE_ORIGIN}/article/{slug}"
+    tags = ["India Box Office", "Daily Box Office Report", "Box Office Collection", date_long] + [m["name"] for m in top10[:5]]
     return {
         "seo": {
             "title": title,
@@ -725,6 +912,10 @@ def build_daily_roundup(
             "isoDate": pub_iso,
             "updated": fmt_ist_label(now_ist),
             "updatedISO": upd_iso,
+            "dataSignature": sig,
+            "rawGross": round(total_gross, 2),
+            "rawSold": totals["sold"],
+            "editorialSignals": editorial_signals,
         },
         "theme": {"accentColor": "#dc2626", "themeColor": "#050816"},
         "hero": {
@@ -737,17 +928,12 @@ def build_daily_roundup(
             "coverImage": hero_image,
             "heroPosition": "center center",
         },
-        "author": {
-            "name": "BFILMY Editorial Team",
-            "slug": "bfilmy-editorial-team",
-            "role": "Trade Analysis & Box Office Tracking",
-        },
+        "author": {"name": "BFILMY Editorial Team", "slug": "bfilmy-editorial-team", "role": "Trade Analysis & Box Office Tracking"},
         "metrics": {"views": "0", "likes": "0", "shares": "0", "comments": 0, "engagement": "Live"},
         "movie": {"name": leader["name"], "language": next(iter(leader["languages"].keys()), "Multi-Language")} if leader else None,
         "boxOffice": bo_fields,
         "sections": sections,
     }
-
 
 def build_movie_spotlight(
     movie: Dict[str, Any],
@@ -764,11 +950,32 @@ def build_movie_spotlight(
     day_tag = f"Day {day_num}" if day_num else date_long
     day_slug = f"day-{day_num}" if day_num else fmt_date_slug(report_date)
     slug = f"{movie['slug']}-{day_slug}-india-box-office-{fmt_date_slug(report_date)}"
-    gross_str = fmt_inr_short(movie["gross"])
+    gross_val = float(movie["gross"] or 0)
+    gross_str = fmt_inr_short(gross_val)
     pub_iso = existing_iso or now_ist.isoformat(timespec="seconds")
     upd_iso = now_ist.isoformat(timespec="seconds")
 
-    title = f"{movie['name']} {day_tag} Box Office Collection: {gross_str} Tracked Across India"
+    occ_tier, occ_phrase = get_occupancy_tone(movie["occupancy"], slug)
+    scale_phrase = get_show_scale_label(movie["shows"], slug)
+    hot_pct, demand_phrase = get_demand_pulse(movie["fastfilling"], movie["housefull"], movie["shows"])
+    day_ctx = get_day_context(report_date)
+
+    total_dw_gross = sum(r["gross"] for r in daywise_rows) if daywise_rows else gross_val
+    prev_day_gross = daywise_rows[-2]["gross"] if (daywise_rows and len(daywise_rows) >= 2) else 0.0
+    dod_pct, dod_phrase = get_dod_phrase(gross_val, prev_day_gross, slug)
+    crossed_m, next_m, next_gap = detect_milestone_crossed(total_dw_gross, gross_val) if daywise_rows else (None, None, 0.0)
+
+    # Smart headline selection driven by milestone > strong surge/hold > standard day report
+    if crossed_m:
+        title = f"{movie['name']} Crosses ₹{crossed_m} Crore Mark on {day_tag}: {gross_str} Added Across India"
+    elif dod_pct is not None and dod_pct >= 20:
+        title = f"{movie['name']} Surges {dod_pct:.0f}% on {day_tag}: {gross_str} India Box Office"
+    elif dod_pct is not None and -5 <= dod_pct <= 5 and day_num and day_num >= 2:
+        title = f"{movie['name']} Holds Firm on {day_tag}: {gross_str} Tracked Across India"
+    elif daywise_rows and total_dw_gross >= 10_000_000:
+        title = f"{movie['name']} {day_tag} Box Office: {gross_str} Added, Total Hits {fmt_inr_short(total_dw_gross)}"
+    else:
+        title = f"{movie['name']} {day_tag} Box Office Collection: {gross_str} Tracked Across India"
     if len(title) > 108:
         title = f"{movie['name']} {day_tag} Box Office: {gross_str} India Gross"
     short_title = f"{movie['name']}: {gross_str}"
@@ -778,57 +985,67 @@ def build_movie_spotlight(
     state_sorted = sorted(movie["states"].items(), key=lambda kv: kv[1]["gross"], reverse=True)
     city_sorted = sorted(movie["cities"].items(), key=lambda kv: kv[1]["gross"], reverse=True)
     chain_sorted = sorted(movie["chains"].items(), key=lambda kv: kv[1]["gross"], reverse=True)
-
     primary_lang = lang_sorted[0][0] if lang_sorted else "Multi-Language"
+    primary_lang_share = (lang_sorted[0][1]["gross"] / gross_val * 100.0) if (lang_sorted and gross_val > 0) else 0.0
+    top_state = state_sorted[0] if state_sorted else None
+    top_state_share = (top_state[1]["gross"] / gross_val * 100.0) if (top_state and gross_val > 0) else 0.0
+    top_chain = chain_sorted[0] if chain_sorted else None
+    top_chain_share = (top_chain[1]["gross"] / gross_val * 100.0) if (top_chain and gross_val > 0) else 0.0
+
     summary = (
-        f"{movie['name']} recorded {gross_str} in tracked India gross on {date_long}"
-        + (f" (Day {day_num})" if day_num else "")
-        + f", selling {fmt_int(movie['sold'])} tickets across {fmt_int(movie['shows'])} shows "
-        f"at {movie['occupancy']:.2f}% occupancy."
+        f"{movie['name']} posted {gross_str} in tracked India gross on {day_ctx}, {date_long}"
+        + (f" ({day_tag})" if day_num else "")
+        + (f" — {dod_phrase}" if dod_phrase else "")
+        + f" — with {occ_phrase} ({movie['occupancy']:.2f}%) across {fmt_int(movie['shows'])} shows"
+        + (f", lifting its cumulative total to {fmt_inr_short(total_dw_gross)}." if daywise_rows else ".")
     )
     excerpt = (
-        f"{gross_str} tracked gross • {fmt_int(movie['sold'])} tickets sold • "
-        f"{movie['occupancy']:.2f}% occupancy • #{rank} on India charts."
+        f"{gross_str} on {day_tag}"
+        + (f" ({dod_pct:+.1f}% DoD)" if dod_pct is not None else "")
+        + (f" • Total: {fmt_inr_short(total_dw_gross)}" if daywise_rows else "")
+        + f" • {movie['occupancy']:.2f}% occupancy."
     )
 
-    lang_bullets = "".join(
-        f"<li><strong>{esc(lg)}</strong>: {esc(fmt_inr_short(v['gross']))} · {esc(fmt_int(v['sold']))} tickets · {esc(fmt_int(v['shows']))} shows</li>"
-        for lg, v in lang_sorted[:6]
-        if v["gross"] > 0 or v["sold"] > 0
-    )
-    fmt_bullets = "".join(
-        f"<li><strong>{esc(fm)}</strong>: {esc(fmt_inr_short(v['gross']))} · {esc(fmt_int(v['sold']))} tickets · {esc(fmt_int(v['shows']))} shows</li>"
-        for fm, v in fmt_sorted[:6]
-        if v["gross"] > 0 or v["sold"] > 0
-    )
-    state_bullets = "".join(
-        f"<li><strong>{esc(st)}</strong>: {esc(fmt_inr_short(v['gross']))} · {esc(fmt_int(v['sold']))} tickets</li>"
-        for st, v in state_sorted[:6]
-        if v["gross"] > 0
-    )
+    def _bullets_with_share(items: List[Tuple[str, Dict[str, Any]]], show_shows: bool = True) -> str:
+        out = []
+        for lbl, v in items[:6]:
+            if v["gross"] <= 0 and v["sold"] <= 0:
+                continue
+            sh = f" ({(v['gross']/gross_val*100):.1f}%)" if (gross_val > 0 and v["gross"] > 0) else ""
+            tail = f" · {esc(fmt_int(v['shows']))} shows" if show_shows else ""
+            out.append(f"<li><strong>{esc(lbl)}</strong>: {esc(fmt_inr_short(v['gross']))}{sh} · {esc(fmt_int(v['sold']))} tickets{tail}</li>")
+        return "".join(out)
+
+    lang_bullets = _bullets_with_share(lang_sorted)
+    fmt_bullets = _bullets_with_share(fmt_sorted)
+    state_bullets = _bullets_with_share(state_sorted, show_shows=False)
     city_bullets = "".join(
         f"<li><strong>{esc(ct)}</strong> ({esc(v['state'])}): {esc(fmt_inr_short(v['gross']))} · {esc(fmt_int(v['sold']))} tickets</li>"
         for ct, v in city_sorted[:6]
         if v["gross"] > 0
     )
-    chain_bullets = "".join(
-        f"<li><strong>{esc(ch)}</strong>: {esc(fmt_inr_short(v['gross']))} · {esc(fmt_int(v['sold']))} tickets · {esc(fmt_int(v['shows']))} shows</li>"
-        for ch, v in chain_sorted[:5]
-        if v["gross"] > 0
-    )
+    chain_bullets = _bullets_with_share(chain_sorted)
 
     bo_fields: Dict[str, Any] = {
         "trackedGross": gross_str,
         "ticketsSold": fmt_int(movie["sold"]),
         "totalShows": fmt_int(movie["shows"]),
         "occupancy": f"{movie['occupancy']:.2f}%",
+        "demandPulse": demand_phrase.title(),
         "averageTicketPrice": f"₹{int(movie['atp'])}",
         "fastFillingShows": fmt_int(movie["fastfilling"]),
         "housefullShows": fmt_int(movie["housefull"]),
         "chartRank": f"#{rank} India",
     }
     if day_num:
-        bo_fields["releaseDay"] = f"Day {day_num}"
+        bo_fields["releaseDay"] = day_tag
+    if dod_pct is not None:
+        bo_fields["dayOverDayTrend"] = f"{dod_pct:+.1f}%"
+    if crossed_m:
+        bo_fields["milestoneCrossed"] = f"₹{crossed_m} Crore"
+    if next_m and next_gap > 0:
+        bo_fields["nextMilestoneWatch"] = f"₹{next_gap:.2f} Crore away from ₹{next_m} Crore"
+
     if daywise_rows:
         _, dw_totals = render_daywise_table_html(daywise_rows)
         bo_fields["totalTrackedIndiaGross"] = fmt_inr_short(dw_totals["totalGross"])
@@ -838,6 +1055,7 @@ def build_movie_spotlight(
             f"day{r['day']} ({r['dateShort']})": f"Nett {fmt_inr_short(r['nett'])} | {fmt_int(r['shows'])} shows | Gross {fmt_inr_short(r['gross'])}"
             for r in daywise_rows
         }
+
     for lg, v in lang_sorted[:4]:
         if v["gross"] > 0:
             bo_fields[f"{slugify(lg).replace('-', '')}Gross"] = fmt_inr_short(v["gross"])
@@ -851,29 +1069,44 @@ def build_movie_spotlight(
         "formats": [fm for fm, _ in fmt_sorted[:5]],
     }
     if meta:
-        if meta.get("genres"):
-            movie_meta_obj["genres"] = meta["genres"]
-        if meta.get("duration"):
-            movie_meta_obj["runtime"] = meta["duration"]
-        if meta.get("releaseDate"):
-            movie_meta_obj["releaseDate"] = meta["releaseDate"]
-        if meta.get("rating"):
-            movie_meta_obj["certification"] = meta["rating"]
+        for mk, ok in [("genres", "genres"), ("duration", "runtime"), ("releaseDate", "releaseDate"), ("rating", "certification")]:
+            if meta.get(mk):
+                movie_meta_obj[ok] = meta[mk]
+
+    sig = compute_signature({
+        "gross": round(gross_val, -3),
+        "sold": movie["sold"],
+        "shows": movie["shows"],
+        "occ": round(movie["occupancy"], 2),
+        "dw_total": round(total_dw_gross, -3),
+        "dw_days": len(daywise_rows or []),
+    })
+    editorial_signals = [f"rank-{rank}", f"occ-{occ_tier}", f"hot-{round(hot_pct)}pct"]
+    if day_num:
+        editorial_signals.append(f"day-{day_num}")
+    if crossed_m:
+        editorial_signals.append(f"milestone-{crossed_m}cr")
+
+    milestone_sentence = ""
+    if crossed_m:
+        milestone_sentence = f" The haul also pushed <strong>{esc(movie['name'])}</strong> past the <strong>₹{crossed_m} Crore</strong> tracked gross milestone" + (f" (now ₹{next_gap:.2f} Crore shy of ₹{next_m} Crore)." if next_m else ".")
+    elif next_m and next_gap > 0 and daywise_rows:
+        milestone_sentence = f" It now stands <strong>₹{next_gap:.2f} Crore</strong> away from the <strong>₹{next_m} Crore</strong> tracked gross mark."
+
+    intro_html = (
+        f"<p><strong>{esc(movie['name'])}</strong> held the <strong>#{rank}</strong> spot on BFILMY's tracked India chart "
+        f"on {esc(day_ctx)}, {esc(date_long)}" + (f" ({esc(day_tag)})" if day_num else "")
+        + f", collecting <strong>{esc(gross_str)}</strong> across a {esc(scale_phrase)}."
+        + (f" Business {esc(dod_phrase)}." if dod_phrase else "")
+        + "</p>"
+        f"<p>The release sold <strong>{esc(fmt_int(movie['sold']))}</strong> tickets over "
+        f"<strong>{esc(fmt_int(movie['shows']))}</strong> shows, registering <strong>{esc(occ_phrase)}</strong> "
+        f"({movie['occupancy']:.2f}%) and {esc(demand_phrase)} with {esc(fmt_int(movie['fastfilling']))} fast-filling "
+        f"and {esc(fmt_int(movie['housefull']))} housefull shows.{milestone_sentence}</p>"
+    )
 
     sections: List[Dict[str, Any]] = [
-        {
-            "type": "intro",
-            "content": (
-                f"<p><strong>{esc(movie['name'])}</strong> ranked <strong>#{rank}</strong> on BFILMY's tracked "
-                f"India box office chart on {esc(date_long)}"
-                + (f" (Day {day_num})" if day_num else "")
-                + f", posting <strong>{esc(gross_str)}</strong> in gross collections.</p>"
-                f"<p>The film sold <strong>{esc(fmt_int(movie['sold']))}</strong> tickets across "
-                f"<strong>{esc(fmt_int(movie['shows']))}</strong> shows with an overall occupancy of "
-                f"<strong>{movie['occupancy']:.2f}%</strong>, including {esc(fmt_int(movie['fastfilling']))} "
-                f"fast-filling and {esc(fmt_int(movie['housefull']))} housefull shows.</p>"
-            ),
-        },
+        {"type": "intro", "content": intro_html},
         *(
             [
                 {"type": "heading", "title": f"{movie['name']} Day-Wise Box Office Collection"},
@@ -886,15 +1119,21 @@ def build_movie_spotlight(
         {
             "type": "content",
             "content": (
-                (f"<p><strong>By Language</strong></p><ul>{lang_bullets}</ul>" if lang_bullets else "")
+                (f"<p><strong>{esc(primary_lang)}</strong> drove <strong>{primary_lang_share:.1f}%</strong> of the film's day revenue.</p>" if primary_lang_share > 0 else "")
+                + (f"<p><strong>By Language</strong></p><ul>{lang_bullets}</ul>" if lang_bullets else "")
                 + (f"<p><strong>By Format</strong></p><ul>{fmt_bullets}</ul>" if fmt_bullets else "")
             ),
         },
     ]
     if state_bullets:
+        state_lead = (
+            f"<p><strong>{esc(top_state[0])}</strong> led domestic circuits with <strong>{top_state_share:.1f}%</strong> of tracked gross.</p>"
+            if top_state
+            else ""
+        )
         sections.extend([
             {"type": "heading", "title": "Leading States & Circuits"},
-            {"type": "content", "content": f"<ul>{state_bullets}</ul>"},
+            {"type": "content", "content": f"<ul>{state_bullets}</ul>{state_lead}"},
         ])
     if city_bullets:
         sections.extend([
@@ -902,16 +1141,22 @@ def build_movie_spotlight(
             {"type": "content", "content": f"<ul>{city_bullets}</ul>"},
         ])
     if chain_bullets:
+        chain_lead = (
+            f"<p><strong>{esc(top_chain[0])}</strong> contributed <strong>{top_chain_share:.1f}%</strong> of tracked chain collections.</p>"
+            if top_chain
+            else ""
+        )
         sections.extend([
             {"type": "heading", "title": "Multiplex & Chain Performance"},
-            {"type": "content", "content": f"<ul>{chain_bullets}</ul>"},
+            {"type": "content", "content": f"<ul>{chain_bullets}</ul>{chain_lead}"},
         ])
     sections.extend([
         {
             "type": "quote",
             "content": (
-                f"{movie['name']}: {gross_str} tracked gross • {fmt_int(movie['sold'])} tickets sold • "
-                f"{movie['occupancy']:.2f}% occupancy across {fmt_int(movie['shows'])} shows on {date_long}."
+                f"{movie['name']} ({day_tag}): {gross_str} tracked gross · {occ_phrase.capitalize()} ({movie['occupancy']:.2f}%)"
+                + (f" · {dod_pct:+.1f}% day-over-day" if dod_pct is not None else "")
+                + (f" · Cumulative total {fmt_inr_short(total_dw_gross)}." if daywise_rows else ".")
             ),
         },
         {
@@ -927,6 +1172,8 @@ def build_movie_spotlight(
 
     canonical = f"{SITE_ORIGIN}/article/{slug}"
     tags = [movie["name"], f"{movie['name']} Box Office", day_tag, primary_lang, "India Box Office"]
+    if crossed_m:
+        tags.append(f"₹{crossed_m} Crore Club")
 
     return {
         "seo": {
@@ -939,8 +1186,8 @@ def build_movie_spotlight(
                 f"{movie['name']} box office collection",
                 f"{movie['name']} {day_tag} collection",
                 f"{movie['name']} India gross",
+                f"{movie['name']} day wise collection",
                 f"{movie['name']} occupancy",
-                "India box office today",
             ],
             "newsKeywords": [movie["name"], "Box Office Collection", day_tag, primary_lang],
             "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
@@ -951,9 +1198,9 @@ def build_movie_spotlight(
             "published": True,
             "featured": rank == 1,
             "trending": True,
-            "editorPick": rank == 1,
-            "breaking": rank == 1,
-            "priority": 1 if rank == 1 else 2,
+            "editorPick": rank == 1 or bool(crossed_m),
+            "breaking": rank == 1 or bool(crossed_m),
+            "priority": 1 if (rank == 1 or crossed_m) else 2,
             "language": "en",
             "region": "IN",
             "category": "Box Office",
@@ -965,6 +1212,10 @@ def build_movie_spotlight(
             "isoDate": pub_iso,
             "updated": fmt_ist_label(now_ist),
             "updatedISO": upd_iso,
+            "dataSignature": sig,
+            "rawGross": round(gross_val, 2),
+            "rawSold": movie["sold"],
+            "editorialSignals": editorial_signals,
         },
         "theme": {"accentColor": "#dc2626", "themeColor": "#050816"},
         "hero": {
@@ -977,17 +1228,12 @@ def build_movie_spotlight(
             "coverImage": hero_image,
             "heroPosition": "center center",
         },
-        "author": {
-            "name": "BFILMY Editorial Team",
-            "slug": "bfilmy-editorial-team",
-            "role": "Trade Analysis & Box Office Tracking",
-        },
+        "author": {"name": "BFILMY Editorial Team", "slug": "bfilmy-editorial-team", "role": "Trade Analysis & Box Office Tracking"},
         "metrics": {"views": "0", "likes": "0", "shares": "0", "comments": 0, "engagement": "Live"},
         "movie": movie_meta_obj,
         "boxOffice": bo_fields,
         "sections": sections,
     }
-
 
 def build_advance_report(
     target_date: date,
@@ -1061,6 +1307,9 @@ def build_advance_report(
             "categories": ["Advance Bookings", "Box Office", "India"],
             "tags": ["Advance Bookings", "Pre-Sales", date_long] + [m["name"] for m in top8[:4]],
             "breadcrumbs": ["Home", "Articles", "Advance Bookings", date_long],
+            "dataSignature": compute_signature({"gross": round(totals["gross"], -3), "sold": totals["sold"], "shows": totals["shows"], "occ": round(totals["occupancy"], 2)}),
+            "rawGross": round(totals["gross"], 2),
+            "rawSold": totals["sold"],
             "date": fmt_date_long(now_ist.date()),
             "isoDate": pub_iso,
             "updated": fmt_ist_label(now_ist),
@@ -1304,6 +1553,9 @@ def build_upcoming_advance_spotlight(
             "categories": ["Advance Bookings", "Box Office", primary_lang],
             "tags": [movie["name"], f"{movie['name']} Advance Booking", "Pre-Sales", primary_lang, date_long],
             "breadcrumbs": ["Home", "Articles", "Advance Bookings", short_title],
+            "dataSignature": compute_signature({"gross": round(movie["gross"], -3), "sold": movie["sold"], "shows": movie["shows"], "occ": round(movie["occupancy"], 2)}),
+            "rawGross": round(movie["gross"], 2),
+            "rawSold": movie["sold"],
             "date": fmt_date_long(now_ist.date()),
             "isoDate": pub_iso,
             "updated": fmt_ist_label(now_ist),
@@ -1332,26 +1584,37 @@ def build_upcoming_advance_spotlight(
     }
 
 
-def write_article(doc: Dict[str, Any], dry_run: bool) -> str:
+def write_article(doc: Dict[str, Any], dry_run: bool, force: bool = False) -> Tuple[str, bool]:
     slug = doc["meta"]["slug"]
     year = str(doc["meta"]["isoDate"])[:4]
     if not re.match(r"^\d{4}$", year):
         year = str(datetime.now(IST).year)
     out_dir = year
     out_path = os.path.join(out_dir, f"{slug}.json")
+    existing = load_existing_doc(out_path)
+    new_sig = str((doc.get("meta") or {}).get("dataSignature") or "")
+    is_adv = str((doc.get("meta") or {}).get("category") or "") == "Advance Bookings"
+    new_gross = float((doc.get("meta") or {}).get("rawGross") or 0)
+    new_sold = int((doc.get("meta") or {}).get("rawSold") or 0)
+
+    if not force and new_sig and should_skip_unchanged(existing, new_sig, new_gross, new_sold, is_advance=is_adv):
+        print(f"[SKIP-UNCHANGED] {out_path} (sig={new_sig})")
+        return out_path, False
+
     if dry_run:
         print(f"[DRY-RUN] Would write {out_path} | {doc['hero']['title']}")
-        return out_path
+        return out_path, True
     os.makedirs(out_dir, exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(doc, f, indent=2, ensure_ascii=False)
         f.write("\n")
     print(f"[WRITE] {out_path} | {doc['hero']['title']}")
-    return out_path
+    return out_path, True
 
 
 def update_latest_index(new_docs: List[Dict[str, Any]], dry_run: bool) -> None:
     if not new_docs:
+        print("[INDEX] No changed articles — articles/latest.json left untouched.")
         return
     existing: List[Dict[str, Any]] = []
     if os.path.exists(LATEST_INDEX_PATH):
@@ -1393,6 +1656,7 @@ def main() -> int:
     parser.add_argument("--mode", choices=["auto", "daily", "advance"], default="auto")
     parser.add_argument("--date", default="", help="Optional YYYY-MM-DD override (IST)")
     parser.add_argument("--upcoming-days", type=int, default=UPCOMING_SCAN_DAYS)
+    parser.add_argument("--force", action="store_true", help="Ignore unchanged-data skip check")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
@@ -1434,8 +1698,9 @@ def main() -> int:
                     hero_img,
                     load_existing_iso_date(roundup_path),
                 )
-                write_article(roundup_doc, args.dry_run)
-                generated_docs.append(roundup_doc)
+                _, _changed = write_article(roundup_doc, args.dry_run, force=args.force)
+                if _changed:
+                    generated_docs.append(roundup_doc)
 
                 spotlights_written = 0
                 day_cache: Dict[date, Optional[Dict[str, Any]]] = {target_daily_date: daily_data}
@@ -1469,8 +1734,9 @@ def main() -> int:
                         idx,
                         daywise_rows=daywise_rows,
                     )
-                    write_article(sp_doc, args.dry_run)
-                    generated_docs.append(sp_doc)
+                    _, _changed = write_article(sp_doc, args.dry_run, force=args.force)
+                    if _changed:
+                        generated_docs.append(sp_doc)
                     spotlights_written += 1
                 print(f"[INFO] Daily articles generated: 1 roundup + {spotlights_written} spotlight(s)")
             else:
@@ -1496,8 +1762,9 @@ def main() -> int:
                     adv_img,
                     load_existing_iso_date(adv_path),
                 )
-                write_article(adv_doc, args.dry_run)
-                generated_docs.append(adv_doc)
+                _, _changed = write_article(adv_doc, args.dry_run, force=args.force)
+                if _changed:
+                    generated_docs.append(adv_doc)
             else:
                 print(f"[SKIP] Advance pre-sales below threshold ({fmt_inr_short(adv_totals['gross'])})")
         else:
@@ -1531,8 +1798,9 @@ def main() -> int:
             up_doc = build_upcoming_advance_spotlight(
                 mv, scan_date, now_ist, mv_meta, mv_img, load_existing_iso_date(up_path), d_off
             )
-            write_article(up_doc, args.dry_run)
-            generated_docs.append(up_doc)
+            _, _changed = write_article(up_doc, args.dry_run, force=args.force)
+            if _changed:
+                generated_docs.append(up_doc)
 
     update_latest_index(generated_docs, args.dry_run)
     return 0
