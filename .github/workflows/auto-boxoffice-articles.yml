@@ -1,0 +1,44 @@
+name: Auto Post Box Office Articles
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Article generation mode'
+        required: false
+        default: 'auto'
+        type: choice
+        options: [auto, daily, advance]
+      date:
+        description: 'Optional YYYY-MM-DD override (IST)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Generate box office articles
+        run: |
+          ARGS="--mode ${{ inputs.mode || 'auto' }}"
+          if [ -n "${{ inputs.date }}" ]; then ARGS="$ARGS --date ${{ inputs.date }}"; fi
+          python scripts/auto_boxoffice_articles.py $ARGS
+      - name: Commit & push updated articles
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add articles/latest.json 202*/ 2>/dev/null || true
+          if git diff --staged --quiet; then
+            echo "No new or updated articles to commit."
+          else
+            git commit -m "chore(auto-articles): update box office reports ($(date -u '+%Y-%m-%d %H:%M UTC'))"
+            git push
+          fi
