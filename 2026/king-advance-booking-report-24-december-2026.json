@@ -51,10 +51,13 @@
       "Advance Bookings",
       "King Adv: ₹22.53 Crore"
     ],
+    "dataSignature": "8c4291ce43cafbf4",
+    "rawGross": 225319461.39,
+    "rawSold": 603260,
     "date": "December 23, 2026",
-    "isoDate": "2026-12-23T03:12:26+05:30",
-    "updated": "December 23, 2026 • 3:12 AM IST",
-    "updatedISO": "2026-12-23T03:12:26+05:30"
+    "isoDate": "2026-12-23T03:23:35+05:30",
+    "updated": "December 23, 2026 • 3:23 AM IST",
+    "updatedISO": "2026-12-23T03:23:35+05:30"
   },
   "theme": {
     "accentColor": "#2563eb",
