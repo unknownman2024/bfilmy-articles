@@ -12,9 +12,9 @@
     "ogImage": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
     "heroPosition": "center center",
     "date": "December 22, 2026",
-    "isoDate": "2026-12-23T03:01:30+05:30",
-    "updated": "December 23, 2026 • 3:01 AM IST",
-    "updatedISO": "2026-12-23T03:01:30+05:30",
+    "isoDate": "2026-12-23T03:12:26+05:30",
+    "updated": "December 23, 2026 • 3:12 AM IST",
+    "updatedISO": "2026-12-23T03:12:26+05:30",
     "published": true,
     "featured": true,
     "trending": true,
@@ -96,9 +96,9 @@
     "ogImage": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
     "heroPosition": "center center",
     "date": "December 22, 2026",
-    "isoDate": "2026-12-23T03:01:30+05:30",
-    "updated": "December 23, 2026 • 3:01 AM IST",
-    "updatedISO": "2026-12-23T03:01:30+05:30",
+    "isoDate": "2026-12-23T03:12:26+05:30",
+    "updated": "December 23, 2026 • 3:12 AM IST",
+    "updatedISO": "2026-12-23T03:12:26+05:30",
     "published": true,
     "featured": true,
     "trending": true,
@@ -198,9 +198,9 @@
     "ogImage": "https://bfilmyimages.pages.dev/database/eetha/landscape-poster.jpg",
     "heroPosition": "center center",
     "date": "December 22, 2026",
-    "isoDate": "2026-12-23T03:01:30+05:30",
-    "updated": "December 23, 2026 • 3:01 AM IST",
-    "updatedISO": "2026-12-23T03:01:30+05:30",
+    "isoDate": "2026-12-23T03:12:26+05:30",
+    "updated": "December 23, 2026 • 3:12 AM IST",
+    "updatedISO": "2026-12-23T03:12:26+05:30",
     "published": true,
     "featured": false,
     "trending": true,
@@ -291,9 +291,9 @@
     "ogImage": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
     "heroPosition": "center center",
     "date": "December 23, 2026",
-    "isoDate": "2026-12-23T03:01:30+05:30",
-    "updated": "December 23, 2026 • 3:01 AM IST",
-    "updatedISO": "2026-12-23T03:01:30+05:30",
+    "isoDate": "2026-12-23T03:12:26+05:30",
+    "updated": "December 23, 2026 • 3:12 AM IST",
+    "updatedISO": "2026-12-23T03:12:26+05:30",
     "published": true,
     "featured": false,
     "trending": true,
@@ -353,6 +353,187 @@
       "occupancy": "11.53%",
       "averageTicketPrice": "₹240",
       "dataUpdated": "2026-12-22 23:46 IST"
+    }
+  },
+  {
+    "slug": "king-advance-booking-report-24-december-2026",
+    "title": "King Advance Booking (December 24, 2026): ₹22.53 Crore Pre-Sales Tracked",
+    "shortTitle": "King Adv: ₹22.53 Crore",
+    "summary": "Advance bookings for King (December 24, 2026, tomorrow) have reached ₹22.53 Crore across India, with 603,260 tickets pre-sold across 12,829 shows at 21.54% occupancy.",
+    "description": "Advance bookings for King (December 24, 2026, tomorrow) have reached ₹22.53 Crore across India, with 603,260 tickets pre-sold across 12,829 shows at 21.54% occupancy.",
+    "excerpt": "₹22.53 Crore pre-sales for December 24, 2026 • 603,260 tickets sold • 12,829 shows tracked • 21.54% occupancy.",
+    "image": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "thumbnail": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "coverImage": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "ogImage": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "heroPosition": "center center",
+    "date": "December 23, 2026",
+    "isoDate": "2026-12-23T03:12:26+05:30",
+    "updated": "December 23, 2026 • 3:12 AM IST",
+    "updatedISO": "2026-12-23T03:12:26+05:30",
+    "published": true,
+    "featured": true,
+    "trending": true,
+    "editorPick": false,
+    "breaking": true,
+    "priority": 1,
+    "language": "en",
+    "region": "IN",
+    "exclusive": false,
+    "review": false,
+    "author": {
+      "name": "BFILMY Editorial Team",
+      "slug": "bfilmy-editorial-team",
+      "role": "Trade Analysis & Box Office Tracking"
+    },
+    "category": "Advance Bookings",
+    "subcategory": "Upcoming Pre-Sales",
+    "categories": [
+      "Advance Bookings",
+      "Box Office",
+      "Hindi"
+    ],
+    "tags": [
+      "King",
+      "King Advance Booking",
+      "Pre-Sales",
+      "Hindi",
+      "December 24, 2026"
+    ],
+    "breadcrumbs": [
+      "Home",
+      "Articles",
+      "Advance Bookings",
+      "King Adv: ₹22.53 Crore"
+    ],
+    "metrics": {
+      "views": "0",
+      "likes": "0",
+      "shares": "0",
+      "comments": 0,
+      "engagement": "Live"
+    },
+    "theme": {
+      "accentColor": "#2563eb",
+      "themeColor": "#050816"
+    },
+    "movie": {
+      "name": "King",
+      "language": "Hindi",
+      "formats": [
+        "2D",
+        "DOLBY CINEMA 2D",
+        "4DX",
+        "EPIQ"
+      ],
+      "genres": [
+        "Action",
+        "Thriller"
+      ],
+      "runtime": "3 hrs 17 mins",
+      "releaseDate": "2026-12-24",
+      "certification": "UA16"
+    },
+    "boxOffice": {
+      "showDate": "December 24, 2026",
+      "countdown": "Tomorrow",
+      "reportedAdvanceGross": "₹22.53 Crore",
+      "ticketsPreSold": "603,260",
+      "totalShows": "12,829",
+      "occupancy": "21.54%",
+      "averageTicketPrice": "₹374",
+      "fastFillingShows": "1,644",
+      "housefullShows": "142"
+    }
+  },
+  {
+    "slug": "athimanoharam-advance-booking-report-24-december-2026",
+    "title": "Athimanoharam Advance Booking (December 24, 2026): ₹5.09 Crore Pre-Sales Tracked",
+    "shortTitle": "Athimanoharam Adv: ₹5.09 Crore",
+    "summary": "Advance bookings for Athimanoharam (December 24, 2026, tomorrow) have reached ₹5.09 Crore across India, with 280,793 tickets pre-sold across 2,232 shows at 45.59% occupancy.",
+    "description": "Advance bookings for Athimanoharam (December 24, 2026, tomorrow) have reached ₹5.09 Crore across India, with 280,793 tickets pre-sold across 2,232 shows at 45.59% occupancy.",
+    "excerpt": "₹5.09 Crore pre-sales for December 24, 2026 • 280,793 tickets sold • 2,232 shows tracked • 45.59% occupancy.",
+    "image": "https://bfilmyimages.pages.dev/database/athimanoharam/landscape-poster.jpg",
+    "thumbnail": "https://bfilmyimages.pages.dev/database/athimanoharam/landscape-poster.jpg",
+    "coverImage": "https://bfilmyimages.pages.dev/database/athimanoharam/landscape-poster.jpg",
+    "ogImage": "https://bfilmyimages.pages.dev/database/athimanoharam/landscape-poster.jpg",
+    "heroPosition": "center center",
+    "date": "December 23, 2026",
+    "isoDate": "2026-12-23T03:12:26+05:30",
+    "updated": "December 23, 2026 • 3:12 AM IST",
+    "updatedISO": "2026-12-23T03:12:26+05:30",
+    "published": true,
+    "featured": true,
+    "trending": true,
+    "editorPick": false,
+    "breaking": true,
+    "priority": 1,
+    "language": "en",
+    "region": "IN",
+    "exclusive": false,
+    "review": false,
+    "author": {
+      "name": "BFILMY Editorial Team",
+      "slug": "bfilmy-editorial-team",
+      "role": "Trade Analysis & Box Office Tracking"
+    },
+    "category": "Advance Bookings",
+    "subcategory": "Upcoming Pre-Sales",
+    "categories": [
+      "Advance Bookings",
+      "Box Office",
+      "Malayalam"
+    ],
+    "tags": [
+      "Athimanoharam",
+      "Athimanoharam Advance Booking",
+      "Pre-Sales",
+      "Malayalam",
+      "December 24, 2026"
+    ],
+    "breadcrumbs": [
+      "Home",
+      "Articles",
+      "Advance Bookings",
+      "Athimanoharam Adv: ₹5.09 Crore"
+    ],
+    "metrics": {
+      "views": "0",
+      "likes": "0",
+      "shares": "0",
+      "comments": 0,
+      "engagement": "Live"
+    },
+    "theme": {
+      "accentColor": "#2563eb",
+      "themeColor": "#050816"
+    },
+    "movie": {
+      "name": "Athimanoharam",
+      "language": "Malayalam",
+      "formats": [
+        "2D"
+      ],
+      "genres": [
+        "Crime",
+        "Drama",
+        "Family",
+        "Thriller"
+      ],
+      "runtime": "2 hrs 59 mins",
+      "releaseDate": "2026-12-24",
+      "certification": "UA16"
+    },
+    "boxOffice": {
+      "showDate": "December 24, 2026",
+      "countdown": "Tomorrow",
+      "reportedAdvanceGross": "₹5.09 Crore",
+      "ticketsPreSold": "280,793",
+      "totalShows": "2,232",
+      "occupancy": "45.59%",
+      "averageTicketPrice": "₹181",
+      "fastFillingShows": "1,040",
+      "housefullShows": "37"
     }
   },
   {
