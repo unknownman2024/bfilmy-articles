@@ -51,10 +51,13 @@
       "Advance Bookings",
       "Athimanoharam Adv: ₹5.09 Crore"
     ],
+    "dataSignature": "0f9a059d6253d84a",
+    "rawGross": 50883411.75,
+    "rawSold": 280793,
     "date": "December 23, 2026",
-    "isoDate": "2026-12-23T03:12:26+05:30",
-    "updated": "December 23, 2026 • 3:12 AM IST",
-    "updatedISO": "2026-12-23T03:12:26+05:30"
+    "isoDate": "2026-12-23T03:23:35+05:30",
+    "updated": "December 23, 2026 • 3:23 AM IST",
+    "updatedISO": "2026-12-23T03:23:35+05:30"
   },
   "theme": {
     "accentColor": "#2563eb",
