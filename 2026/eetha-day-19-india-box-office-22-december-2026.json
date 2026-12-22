@@ -1,16 +1,16 @@
 {
   "seo": {
-    "title": "Eetha Day 19 Box Office Collection: ₹3.55 Crore Tracked Across India",
-    "metaTitle": "Eetha Day 19 Box Office Collection: ₹3.55 Crore Tracked Across India",
-    "description": "Eetha recorded ₹3.55 Crore in tracked India gross on December 22, 2026 (Day 19), selling 232,918 tickets across 5,193 shows at 25.51% occupancy.",
+    "title": "Eetha Day 19 Box Office: ₹3.55 Crore Added, Total Hits ₹143.91 Crore",
+    "metaTitle": "Eetha Day 19 Box Office: ₹3.55 Crore Added, Total Hits ₹143.91 Crore",
+    "description": "Eetha posted ₹3.55 Crore in tracked India gross on Tuesday weekday, December 22, 2026 (Day 19) — gains strong traction 14.6% day-over-day — with steady footfalls (25.51%) across 5,193 shows, lifting its cumulative total to ₹143.91 Crore.",
     "canonical": "https://bfilmy.pages.dev/article/eetha-day-19-india-box-office-22-december-2026",
     "focusKeyword": "Eetha Day 19 Box Office",
     "keywords": [
       "Eetha box office collection",
       "Eetha Day 19 collection",
       "Eetha India gross",
-      "Eetha occupancy",
-      "India box office today"
+      "Eetha day wise collection",
+      "Eetha occupancy"
     ],
     "newsKeywords": [
       "Eetha",
@@ -52,19 +52,28 @@
       "Eetha: ₹3.55 Crore"
     ],
     "date": "December 22, 2026",
-    "isoDate": "2026-12-23T03:19:36+05:30",
-    "updated": "December 23, 2026 • 3:19 AM IST",
-    "updatedISO": "2026-12-23T03:19:36+05:30"
+    "isoDate": "2026-12-23T03:23:35+05:30",
+    "updated": "December 23, 2026 • 3:23 AM IST",
+    "updatedISO": "2026-12-23T03:23:35+05:30",
+    "dataSignature": "aec0189c42195684",
+    "rawGross": 35471660.4,
+    "rawSold": 232918,
+    "editorialSignals": [
+      "rank-2",
+      "occ-healthy",
+      "hot-21pct",
+      "day-19"
+    ]
   },
   "theme": {
     "accentColor": "#dc2626",
     "themeColor": "#050816"
   },
   "hero": {
-    "title": "Eetha Day 19 Box Office Collection: ₹3.55 Crore Tracked Across India",
+    "title": "Eetha Day 19 Box Office: ₹3.55 Crore Added, Total Hits ₹143.91 Crore",
     "shortTitle": "Eetha: ₹3.55 Crore",
-    "summary": "Eetha recorded ₹3.55 Crore in tracked India gross on December 22, 2026 (Day 19), selling 232,918 tickets across 5,193 shows at 25.51% occupancy.",
-    "excerpt": "₹3.55 Crore tracked gross • 232,918 tickets sold • 25.51% occupancy • #2 on India charts.",
+    "summary": "Eetha posted ₹3.55 Crore in tracked India gross on Tuesday weekday, December 22, 2026 (Day 19) — gains strong traction 14.6% day-over-day — with steady footfalls (25.51%) across 5,193 shows, lifting its cumulative total to ₹143.91 Crore.",
+    "excerpt": "₹3.55 Crore on Day 19 (+14.6% DoD) • Total: ₹143.91 Crore • 25.51% occupancy.",
     "image": "https://bfilmyimages.pages.dev/database/eetha/landscape-poster.jpg",
     "thumbnail": "https://bfilmyimages.pages.dev/database/eetha/landscape-poster.jpg",
     "coverImage": "https://bfilmyimages.pages.dev/database/eetha/landscape-poster.jpg",
@@ -101,11 +110,14 @@
     "ticketsSold": "232,918",
     "totalShows": "5,193",
     "occupancy": "25.51%",
+    "demandPulse": "Brisk High-Demand Pockets",
     "averageTicketPrice": "₹152",
     "fastFillingShows": "973",
     "housefullShows": "114",
     "chartRank": "#2 India",
     "releaseDay": "Day 19",
+    "dayOverDayTrend": "+14.6%",
+    "nextMilestoneWatch": "₹6.09 Crore away from ₹150 Crore",
     "totalTrackedIndiaGross": "₹143.91 Crore",
     "totalTrackedIndiaNettEst": "₹121.96 Crore",
     "totalTrackedShows": "135,335",
@@ -139,7 +151,7 @@
   "sections": [
     {
       "type": "intro",
-      "content": "<p><strong>Eetha</strong> ranked <strong>#2</strong> on BFILMY's tracked India box office chart on December 22, 2026 (Day 19), posting <strong>₹3.55 Crore</strong> in gross collections.</p><p>The film sold <strong>232,918</strong> tickets across <strong>5,193</strong> shows with an overall occupancy of <strong>25.51%</strong>, including 973 fast-filling and 114 housefull shows.</p>"
+      "content": "<p><strong>Eetha</strong> held the <strong>#2</strong> spot on BFILMY's tracked India chart on Tuesday weekday, December 22, 2026 (Day 19), collecting <strong>₹3.55 Crore</strong> across a healthy theatrical spread. Business gains strong traction 14.6% day-over-day.</p><p>The release sold <strong>232,918</strong> tickets over <strong>5,193</strong> shows, registering <strong>steady footfalls</strong> (25.51%) and brisk high-demand pockets with 973 fast-filling and 114 housefull shows. It now stands <strong>₹6.09 Crore</strong> away from the <strong>₹150 Crore</strong> tracked gross mark.</p>"
     },
     {
       "type": "heading",
@@ -155,7 +167,7 @@
     },
     {
       "type": "content",
-      "content": "<p><strong>By Language</strong></p><ul><li><strong>Hindi</strong>: ₹3.55 Crore · 232,918 tickets · 5,193 shows</li></ul><p><strong>By Format</strong></p><ul><li><strong>2D</strong>: ₹3.55 Crore · 232,918 tickets · 5,193 shows</li></ul>"
+      "content": "<p><strong>Hindi</strong> drove <strong>100.0%</strong> of the film's day revenue.</p><p><strong>By Language</strong></p><ul><li><strong>Hindi</strong>: ₹3.55 Crore (100.0%) · 232,918 tickets · 5,193 shows</li></ul><p><strong>By Format</strong></p><ul><li><strong>2D</strong>: ₹3.55 Crore (100.0%) · 232,918 tickets · 5,193 shows</li></ul>"
     },
     {
       "type": "heading",
@@ -163,7 +175,7 @@
     },
     {
       "type": "content",
-      "content": "<ul><li><strong>Maharashtra</strong>: ₹2.10 Crore · 135,439 tickets</li><li><strong>NCR</strong>: ₹31.76 Lakh · 20,083 tickets</li><li><strong>Gujarat</strong>: ₹21.60 Lakh · 16,724 tickets</li><li><strong>Karnataka</strong>: ₹15.88 Lakh · 9,074 tickets</li><li><strong>Uttar Pradesh</strong>: ₹13.26 Lakh · 9,282 tickets</li><li><strong>Madhya Pradesh</strong>: ₹11.97 Lakh · 9,863 tickets</li></ul>"
+      "content": "<ul><li><strong>Maharashtra</strong>: ₹2.10 Crore (59.2%) · 135,439 tickets</li><li><strong>NCR</strong>: ₹31.76 Lakh (9.0%) · 20,083 tickets</li><li><strong>Gujarat</strong>: ₹21.60 Lakh (6.1%) · 16,724 tickets</li><li><strong>Karnataka</strong>: ₹15.88 Lakh (4.5%) · 9,074 tickets</li><li><strong>Uttar Pradesh</strong>: ₹13.26 Lakh (3.7%) · 9,282 tickets</li><li><strong>Madhya Pradesh</strong>: ₹11.97 Lakh (3.4%) · 9,863 tickets</li></ul><p><strong>Maharashtra</strong> led domestic circuits with <strong>59.2%</strong> of tracked gross.</p>"
     },
     {
       "type": "heading",
@@ -179,11 +191,11 @@
     },
     {
       "type": "content",
-      "content": "<ul><li><strong>PVR</strong>: ₹74.69 Lakh · 47,811 tickets · 598 shows</li><li><strong>INOX</strong>: ₹57.85 Lakh · 39,684 tickets · 454 shows</li><li><strong>Cinepolis</strong>: ₹32.07 Lakh · 18,856 tickets · 231 shows</li><li><strong>Miraj</strong>: ₹17.69 Lakh · 14,361 tickets · 256 shows</li><li><strong>MovieMax</strong>: ₹13.44 Lakh · 9,267 tickets · 93 shows</li></ul>"
+      "content": "<ul><li><strong>PVR</strong>: ₹74.69 Lakh (21.1%) · 47,811 tickets · 598 shows</li><li><strong>INOX</strong>: ₹57.85 Lakh (16.3%) · 39,684 tickets · 454 shows</li><li><strong>Cinepolis</strong>: ₹32.07 Lakh (9.0%) · 18,856 tickets · 231 shows</li><li><strong>Miraj</strong>: ₹17.69 Lakh (5.0%) · 14,361 tickets · 256 shows</li><li><strong>MovieMax</strong>: ₹13.44 Lakh (3.8%) · 9,267 tickets · 93 shows</li><li><strong>City Pride</strong>: ₹9.86 Lakh (2.8%) · 5,325 tickets · 63 shows</li></ul><p><strong>PVR</strong> contributed <strong>21.1%</strong> of tracked chain collections.</p>"
     },
     {
       "type": "quote",
-      "content": "Eetha: ₹3.55 Crore tracked gross • 232,918 tickets sold • 25.51% occupancy across 5,193 shows on December 22, 2026."
+      "content": "Eetha (Day 19): ₹3.55 Crore tracked gross · Steady footfalls (25.51%) · +14.6% day-over-day · Cumulative total ₹143.91 Crore."
     },
     {
       "type": "links",
