@@ -1,8 +1,8 @@
 {
   "seo": {
-    "title": "India Box Office Report (December 22, 2026): ₹38.16 Crore Tracked led by Avengers: Doomsday at ₹23.91 Crore",
-    "metaTitle": "India Box Office Report (December 22, 2026): ₹38.16 Crore Tracked led by Avengers: Doomsday at ₹23.91 Crore",
-    "description": "Tracked Indian theatrical collections reached ₹38.16 Crore on December 22, 2026 with 1,737,676 tickets sold across 36,978 shows (19.63% occupancy) led by Avengers: Doomsday at ₹23.91 Crore.",
+    "title": "India Box Office (December 22, 2026): Avengers: Doomsday Rules With ₹23.91 Crore (63% Share)",
+    "metaTitle": "India Box Office (December 22, 2026): Avengers: Doomsday Rules With ₹23.91 Crore (63% Share)",
+    "description": "India recorded ₹38.16 Crore in tracked box office gross on Tuesday weekday, December 22, 2026, powered by selective turnout (19.63%) and 1,737,676 admissions across 36,978 shows, with Avengers: Doomsday accounting for 62.7% of the day's total tracked business.",
     "canonical": "https://bfilmy.pages.dev/article/all-india-box-office-report-22-december-2026",
     "focusKeyword": "India Box Office December 22, 2026",
     "keywords": [
@@ -60,19 +60,27 @@
       "India Report December 22, 2026"
     ],
     "date": "December 22, 2026",
-    "isoDate": "2026-12-23T03:01:30+05:30",
-    "updated": "December 23, 2026 • 3:01 AM IST",
-    "updatedISO": "2026-12-23T03:01:30+05:30"
+    "isoDate": "2026-12-23T03:23:35+05:30",
+    "updated": "December 23, 2026 • 3:23 AM IST",
+    "updatedISO": "2026-12-23T03:23:35+05:30",
+    "dataSignature": "ead4ea9eeb596aa4",
+    "rawGross": 381584282.61,
+    "rawSold": 1737676,
+    "editorialSignals": [
+      "occ-moderate",
+      "hot-13pct",
+      "leader-dominant"
+    ]
   },
   "theme": {
     "accentColor": "#dc2626",
     "themeColor": "#050816"
   },
   "hero": {
-    "title": "India Box Office Report (December 22, 2026): ₹38.16 Crore Tracked led by Avengers: Doomsday at ₹23.91 Crore",
+    "title": "India Box Office (December 22, 2026): Avengers: Doomsday Rules With ₹23.91 Crore (63% Share)",
     "shortTitle": "India BO: ₹38.16 Crore",
-    "summary": "Tracked Indian theatrical collections reached ₹38.16 Crore on December 22, 2026 with 1,737,676 tickets sold across 36,978 shows (19.63% occupancy) led by Avengers: Doomsday at ₹23.91 Crore.",
-    "excerpt": "₹38.16 Crore tracked gross • 1,737,676 tickets sold • 19.63% occupancy • 180 active titles.",
+    "summary": "India recorded ₹38.16 Crore in tracked box office gross on Tuesday weekday, December 22, 2026, powered by selective turnout (19.63%) and 1,737,676 admissions across 36,978 shows, with Avengers: Doomsday accounting for 62.7% of the day's total tracked business.",
+    "excerpt": "₹38.16 Crore gross • 1,737,676 tickets • 19.63% occ. • Avengers: Doomsday holds 62.7% share.",
     "image": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
     "thumbnail": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
     "coverImage": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
@@ -96,21 +104,23 @@
   },
   "boxOffice": {
     "reportDate": "December 22, 2026",
+    "dayType": "Tuesday weekday",
     "trackedGross": "₹38.16 Crore",
     "ticketsSold": "1,737,676",
     "totalShows": "36,978",
     "overallOccupancy": "19.63%",
+    "demandPulse": "Brisk High-Demand Pockets",
     "averageTicketPrice": "₹220",
     "activeTitles": "180",
     "fastFillingShows": "4,299",
     "housefullShows": "466",
     "dataUpdated": "2026-12-22 23:30 IST",
-    "topMovie": "Avengers: Doomsday (₹23.91 Crore)"
+    "topMovie": "Avengers: Doomsday (₹23.91 Crore, 62.7% share)"
   },
   "sections": [
     {
       "type": "intro",
-      "content": "<p>Indian theatres tracked <strong>₹38.16 Crore</strong> in gross collections on December 22, 2026, driven by <strong>1,737,676</strong> ticket admissions across <strong>36,978</strong> shows nationwide.</p><p>Overall tracked occupancy stood at <strong>19.63%</strong> with an average ticket price of <strong>₹220</strong>, as <strong>Avengers: Doomsday</strong> led the chart with ₹23.91 Crore.</p>"
+      "content": "<p>Indian exhibition circuits posted <strong>₹38.16 Crore</strong> across a massive nationwide showcase on Tuesday weekday, December 22, 2026, converting <strong>1,737,676</strong> ticket admissions over <strong>36,978</strong> shows.</p><p>Market-wide performance reflected <strong>selective turnout</strong> at <strong>19.63%</strong> (ATP ₹220), marked by brisk high-demand pockets (4,299 fast-filling and 466 housefull shows), while <strong>Avengers: Doomsday</strong> led with ₹23.91 Crore (62.7% market share).</p>"
     },
     {
       "type": "heading",
@@ -118,7 +128,7 @@
     },
     {
       "type": "content",
-      "content": "<ul><li><strong>1. Avengers: Doomsday</strong>: ₹23.91 Crore gross · 811,197 tickets · 17,833 shows · 17.42% occ.</li><li><strong>2. Eetha</strong>: ₹3.55 Crore gross · 232,918 tickets · 5,193 shows · 25.51% occ.</li><li><strong>3. Dune: Part Three</strong>: ₹3.05 Crore gross · 122,370 tickets · 2,651 shows · 22.78% occ.</li><li><strong>4. Amba</strong>: ₹1.67 Crore gross · 133,273 tickets · 1,823 shows · 44.38% occ.</li><li><strong>5. Love Bite</strong>: ₹1.66 Crore gross · 116,268 tickets · 1,808 shows · 21.12% occ.</li><li><strong>6. Idupu Kayitham</strong>: ₹1.50 Crore gross · 120,344 tickets · 1,564 shows · 22.67% occ.</li><li><strong>7. Vrushakarma</strong>: ₹40.29 Lakh gross · 31,919 tickets · 629 shows · 15.05% occ.</li><li><strong>8. Ramayana</strong>: ₹36.89 Lakh gross · 20,581 tickets · 613 shows · 22.34% occ.</li><li><strong>9. Mayan - Beyond The Shadows</strong>: ₹34.58 Lakh gross · 22,687 tickets · 723 shows · 15.05% occ.</li><li><strong>10. Hubballi Hunters</strong>: ₹30.48 Lakh gross · 18,245 tickets · 380 shows · 17.17% occ.</li></ul><p>Totals above merge all tracked formats and language versions for each title using BFILMY's live circuit feed.</p>"
+      "content": "<ul><li><strong>1. Avengers: Doomsday</strong>: ₹23.91 Crore gross (62.7% share) · 811,197 tickets · 17,833 shows · 17.42% occ.</li><li><strong>2. Eetha</strong>: ₹3.55 Crore gross (9.3% share) · 232,918 tickets · 5,193 shows · 25.51% occ.</li><li><strong>3. Dune: Part Three</strong>: ₹3.05 Crore gross (8.0% share) · 122,370 tickets · 2,651 shows · 22.78% occ.</li><li><strong>4. Amba</strong>: ₹1.67 Crore gross (4.4% share) · 133,273 tickets · 1,823 shows · 44.38% occ.</li><li><strong>5. Love Bite</strong>: ₹1.66 Crore gross (4.3% share) · 116,268 tickets · 1,808 shows · 21.12% occ.</li><li><strong>6. Idupu Kayitham</strong>: ₹1.50 Crore gross (3.9% share) · 120,344 tickets · 1,564 shows · 22.67% occ.</li><li><strong>7. Vrushakarma</strong>: ₹40.29 Lakh gross (1.1% share) · 31,919 tickets · 629 shows · 15.05% occ.</li><li><strong>8. Ramayana</strong>: ₹36.89 Lakh gross (1.0% share) · 20,581 tickets · 613 shows · 22.34% occ.</li><li><strong>9. Mayan - Beyond The Shadows</strong>: ₹34.58 Lakh gross (0.9% share) · 22,687 tickets · 723 shows · 15.05% occ.</li><li><strong>10. Hubballi Hunters</strong>: ₹30.48 Lakh gross (0.8% share) · 18,245 tickets · 380 shows · 17.17% occ.</li></ul><p>Each figure consolidates all tracked formats and language versions from BFILMY's live circuit feed.</p>"
     },
     {
       "type": "heading",
@@ -126,7 +136,7 @@
     },
     {
       "type": "content",
-      "content": "<ul><li><strong>Maharashtra</strong>: ₹6.76 Crore · 270,366 tickets</li><li><strong>Tamil Nadu</strong>: ₹4.24 Crore · 254,198 tickets</li><li><strong>NCR</strong>: ₹4.05 Crore · 126,051 tickets</li><li><strong>Karnataka</strong>: ₹3.93 Crore · 144,292 tickets</li><li><strong>Gujarat</strong>: ₹3.37 Crore · 200,588 tickets</li><li><strong>Telangana</strong>: ₹2.91 Crore · 155,109 tickets</li></ul>"
+      "content": "<ul><li><strong>Maharashtra</strong>: ₹6.76 Crore (17.7%) · 270,366 tickets</li><li><strong>Tamil Nadu</strong>: ₹4.24 Crore (11.1%) · 254,198 tickets</li><li><strong>NCR</strong>: ₹4.05 Crore (10.6%) · 126,051 tickets</li><li><strong>Karnataka</strong>: ₹3.93 Crore (10.3%) · 144,292 tickets</li><li><strong>Gujarat</strong>: ₹3.37 Crore (8.8%) · 200,588 tickets</li><li><strong>Telangana</strong>: ₹2.91 Crore (7.6%) · 155,109 tickets</li></ul><p><strong>Maharashtra</strong> anchored regional collections with <strong>17.7%</strong> of tracked national gross.</p>"
     },
     {
       "type": "heading",
@@ -134,11 +144,11 @@
     },
     {
       "type": "content",
-      "content": "<ul><li><strong>PVR</strong>: ₹9.69 Crore · 320,538 tickets · 4,925 shows</li><li><strong>INOX</strong>: ₹5.67 Crore · 212,590 tickets · 3,624 shows</li><li><strong>Cinepolis</strong>: ₹3.14 Crore · 104,153 tickets · 2,080 shows</li><li><strong>Miraj</strong>: ₹1.09 Crore · 55,901 tickets · 1,189 shows</li><li><strong>Justickets</strong>: ₹74.29 Lakh · 72,352 tickets · 992 shows</li></ul>"
+      "content": "<ul><li><strong>PVR</strong>: ₹9.69 Crore (25.4%) · 320,538 tickets · 4,925 shows</li><li><strong>INOX</strong>: ₹5.67 Crore (14.9%) · 212,590 tickets · 3,624 shows</li><li><strong>Cinepolis</strong>: ₹3.14 Crore (8.2%) · 104,153 tickets · 2,080 shows</li><li><strong>Miraj</strong>: ₹1.09 Crore (2.9%) · 55,901 tickets · 1,189 shows</li><li><strong>Justickets</strong>: ₹74.29 Lakh (1.9%) · 72,352 tickets · 992 shows</li></ul><p>Among exhibition chains, <strong>PVR</strong> drove <strong>25.4%</strong> of reported gross revenue.</p>"
     },
     {
       "type": "quote",
-      "content": "₹38.16 Crore tracked gross on December 22, 2026 from 1,737,676 tickets sold across 36,978 shows (19.63% occupancy)."
+      "content": "₹38.16 Crore on December 22, 2026 · 1,737,676 tickets · Selective turnout (19.63%) · Avengers: Doomsday holds 62.7% share."
     },
     {
       "type": "links",
