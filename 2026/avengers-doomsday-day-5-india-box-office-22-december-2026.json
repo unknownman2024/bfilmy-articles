@@ -52,9 +52,9 @@
       "Avengers: Doomsday: ₹23.91 Crore"
     ],
     "date": "December 22, 2026",
-    "isoDate": "2026-12-23T03:01:30+05:30",
-    "updated": "December 23, 2026 • 3:01 AM IST",
-    "updatedISO": "2026-12-23T03:01:30+05:30"
+    "isoDate": "2026-12-23T03:19:36+05:30",
+    "updated": "December 23, 2026 • 3:19 AM IST",
+    "updatedISO": "2026-12-23T03:19:36+05:30"
   },
   "theme": {
     "accentColor": "#dc2626",
@@ -112,6 +112,16 @@
     "housefullShows": "53",
     "chartRank": "#1 India",
     "releaseDay": "Day 5",
+    "totalTrackedIndiaGross": "₹321.32 Crore",
+    "totalTrackedIndiaNettEst": "₹272.31 Crore",
+    "totalTrackedShows": "97,278",
+    "dayWise": {
+      "day1 (18 Dec)": "Nett ₹68.75 Crore | 20,418 shows | Gross ₹81.12 Crore",
+      "day2 (19 Dec)": "Nett ₹79.90 Crore | 20,392 shows | Gross ₹94.28 Crore",
+      "day3 (20 Dec)": "Nett ₹81.22 Crore | 20,364 shows | Gross ₹95.84 Crore",
+      "day4 (21 Dec)": "Nett ₹22.18 Crore | 18,271 shows | Gross ₹26.17 Crore",
+      "day5 (22 Dec)": "Nett ₹20.26 Crore | 17,833 shows | Gross ₹23.91 Crore"
+    },
     "englishGross": "₹12.26 Crore",
     "hindiGross": "₹9.04 Crore",
     "tamilGross": "₹1.46 Crore",
@@ -125,6 +135,14 @@
     {
       "type": "intro",
       "content": "<p><strong>Avengers: Doomsday</strong> ranked <strong>#1</strong> on BFILMY's tracked India box office chart on December 22, 2026 (Day 5), posting <strong>₹23.91 Crore</strong> in gross collections.</p><p>The film sold <strong>811,197</strong> tickets across <strong>17,833</strong> shows with an overall occupancy of <strong>17.42%</strong>, including 1,418 fast-filling and 53 housefull shows.</p>"
+    },
+    {
+      "type": "heading",
+      "title": "Avengers: Doomsday Day-Wise Box Office Collection"
+    },
+    {
+      "type": "content",
+      "content": "<div class=\"pt-table-wrap\"><table class=\"pt-table\"><thead><tr><th>Day</th><th>Nett (Est.)</th><th>Shows</th><th>Gross</th></tr></thead><tbody><tr><td><strong>Day 1</strong> (18 Dec)</td><td class=\"mono\">₹68.75 Crore</td><td class=\"mono\">20,418</td><td class=\"mono\"><strong>₹81.12 Crore</strong></td></tr><tr><td><strong>Day 2</strong> (19 Dec)</td><td class=\"mono\">₹79.90 Crore</td><td class=\"mono\">20,392</td><td class=\"mono\"><strong>₹94.28 Crore</strong></td></tr><tr><td><strong>Day 3</strong> (20 Dec)</td><td class=\"mono\">₹81.22 Crore</td><td class=\"mono\">20,364</td><td class=\"mono\"><strong>₹95.84 Crore</strong></td></tr><tr><td><strong>Day 4</strong> (21 Dec)</td><td class=\"mono\">₹22.18 Crore</td><td class=\"mono\">18,271</td><td class=\"mono\"><strong>₹26.17 Crore</strong></td></tr><tr><td><strong>Day 5</strong> (22 Dec)</td><td class=\"mono\">₹20.26 Crore</td><td class=\"mono\">17,833</td><td class=\"mono\"><strong>₹23.91 Crore</strong></td></tr></tbody><tfoot><tr><td><strong>Total</strong></td><td class=\"mono\"><strong>₹272.31 Crore</strong></td><td class=\"mono\"><strong>97,278</strong></td><td class=\"mono\"><strong>₹321.32 Crore</strong></td></tr></tfoot></table></div><p><small>Note: Nett figures are estimated using standard 18% GST adjustment on tracked India gross collections.</small></p>"
     },
     {
       "type": "heading",
