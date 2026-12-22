@@ -1,5 +1,361 @@
 [
   {
+    "slug": "all-india-box-office-report-22-december-2026",
+    "title": "India Box Office Report (December 22, 2026): ₹38.16 Crore Tracked led by Avengers: Doomsday at ₹23.91 Crore",
+    "shortTitle": "India BO: ₹38.16 Crore",
+    "summary": "Tracked Indian theatrical collections reached ₹38.16 Crore on December 22, 2026 with 1,737,676 tickets sold across 36,978 shows (19.63% occupancy) led by Avengers: Doomsday at ₹23.91 Crore.",
+    "description": "Tracked Indian theatrical collections reached ₹38.16 Crore on December 22, 2026 with 1,737,676 tickets sold across 36,978 shows (19.63% occupancy) led by Avengers: Doomsday at ₹23.91 Crore.",
+    "excerpt": "₹38.16 Crore tracked gross • 1,737,676 tickets sold • 19.63% occupancy • 180 active titles.",
+    "image": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "thumbnail": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "coverImage": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "ogImage": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "heroPosition": "center center",
+    "date": "December 22, 2026",
+    "isoDate": "2026-12-23T03:01:30+05:30",
+    "updated": "December 23, 2026 • 3:01 AM IST",
+    "updatedISO": "2026-12-23T03:01:30+05:30",
+    "published": true,
+    "featured": true,
+    "trending": true,
+    "editorPick": true,
+    "breaking": false,
+    "priority": 1,
+    "language": "en",
+    "region": "IN",
+    "exclusive": false,
+    "review": false,
+    "author": {
+      "name": "BFILMY Editorial Team",
+      "slug": "bfilmy-editorial-team",
+      "role": "Trade Analysis & Box Office Tracking"
+    },
+    "category": "Box Office",
+    "subcategory": "Daily Report",
+    "categories": [
+      "Box Office",
+      "Daily Report",
+      "India"
+    ],
+    "tags": [
+      "India Box Office",
+      "Daily Box Office Report",
+      "Box Office Collection",
+      "December 22, 2026",
+      "Avengers: Doomsday",
+      "Eetha",
+      "Dune: Part Three",
+      "Amba",
+      "Love Bite"
+    ],
+    "breadcrumbs": [
+      "Home",
+      "Articles",
+      "Box Office",
+      "India Report December 22, 2026"
+    ],
+    "metrics": {
+      "views": "0",
+      "likes": "0",
+      "shares": "0",
+      "comments": 0,
+      "engagement": "Live"
+    },
+    "theme": {
+      "accentColor": "#dc2626",
+      "themeColor": "#050816"
+    },
+    "movie": {
+      "name": "Avengers: Doomsday",
+      "language": "English"
+    },
+    "boxOffice": {
+      "reportDate": "December 22, 2026",
+      "trackedGross": "₹38.16 Crore",
+      "ticketsSold": "1,737,676",
+      "totalShows": "36,978",
+      "overallOccupancy": "19.63%",
+      "averageTicketPrice": "₹220",
+      "activeTitles": "180",
+      "fastFillingShows": "4,299",
+      "housefullShows": "466",
+      "dataUpdated": "2026-12-22 23:30 IST",
+      "topMovie": "Avengers: Doomsday (₹23.91 Crore)"
+    }
+  },
+  {
+    "slug": "avengers-doomsday-day-5-india-box-office-22-december-2026",
+    "title": "Avengers: Doomsday Day 5 Box Office Collection: ₹23.91 Crore Tracked Across India",
+    "shortTitle": "Avengers: Doomsday: ₹23.91 Crore",
+    "summary": "Avengers: Doomsday recorded ₹23.91 Crore in tracked India gross on December 22, 2026 (Day 5), selling 811,197 tickets across 17,833 shows at 17.42% occupancy.",
+    "description": "Avengers: Doomsday recorded ₹23.91 Crore in tracked India gross on December 22, 2026 (Day 5), selling 811,197 tickets across 17,833 shows at 17.42% occupancy.",
+    "excerpt": "₹23.91 Crore tracked gross • 811,197 tickets sold • 17.42% occupancy • #1 on India charts.",
+    "image": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "thumbnail": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "coverImage": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "ogImage": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "heroPosition": "center center",
+    "date": "December 22, 2026",
+    "isoDate": "2026-12-23T03:01:30+05:30",
+    "updated": "December 23, 2026 • 3:01 AM IST",
+    "updatedISO": "2026-12-23T03:01:30+05:30",
+    "published": true,
+    "featured": true,
+    "trending": true,
+    "editorPick": true,
+    "breaking": true,
+    "priority": 1,
+    "language": "en",
+    "region": "IN",
+    "exclusive": false,
+    "review": false,
+    "author": {
+      "name": "BFILMY Editorial Team",
+      "slug": "bfilmy-editorial-team",
+      "role": "Trade Analysis & Box Office Tracking"
+    },
+    "category": "Box Office",
+    "subcategory": "Day 5 Collection",
+    "categories": [
+      "Box Office",
+      "India",
+      "English"
+    ],
+    "tags": [
+      "Avengers: Doomsday",
+      "Avengers: Doomsday Box Office",
+      "Day 5",
+      "English",
+      "India Box Office"
+    ],
+    "breadcrumbs": [
+      "Home",
+      "Articles",
+      "Box Office",
+      "Avengers: Doomsday: ₹23.91 Crore"
+    ],
+    "metrics": {
+      "views": "0",
+      "likes": "0",
+      "shares": "0",
+      "comments": 0,
+      "engagement": "Live"
+    },
+    "theme": {
+      "accentColor": "#dc2626",
+      "themeColor": "#050816"
+    },
+    "movie": {
+      "name": "Avengers: Doomsday",
+      "language": "English",
+      "formats": [
+        "3D",
+        "MS INFVSN 3D",
+        "2D",
+        "MS INFVSN 2D",
+        "MS INFVSN 4DX 3D"
+      ],
+      "genres": [
+        "Action",
+        "Adventure",
+        "Fantasy",
+        "Sci-Fi"
+      ],
+      "runtime": "2 hrs 35 mins",
+      "releaseDate": "2026-12-18",
+      "certification": "UA16"
+    },
+    "boxOffice": {
+      "trackedGross": "₹23.91 Crore",
+      "ticketsSold": "811,197",
+      "totalShows": "17,833",
+      "occupancy": "17.42%",
+      "averageTicketPrice": "₹295",
+      "fastFillingShows": "1,418",
+      "housefullShows": "53",
+      "chartRank": "#1 India",
+      "releaseDay": "Day 5",
+      "englishGross": "₹12.26 Crore",
+      "hindiGross": "₹9.04 Crore",
+      "tamilGross": "₹1.46 Crore",
+      "teluguGross": "₹1.16 Crore",
+      "maharashtraGross": "₹3.96 Crore",
+      "ncrGross": "₹3.25 Crore",
+      "karnatakaGross": "₹2.35 Crore",
+      "tamilnaduGross": "₹2.13 Crore"
+    }
+  },
+  {
+    "slug": "eetha-day-19-india-box-office-22-december-2026",
+    "title": "Eetha Day 19 Box Office Collection: ₹3.55 Crore Tracked Across India",
+    "shortTitle": "Eetha: ₹3.55 Crore",
+    "summary": "Eetha recorded ₹3.55 Crore in tracked India gross on December 22, 2026 (Day 19), selling 232,918 tickets across 5,193 shows at 25.51% occupancy.",
+    "description": "Eetha recorded ₹3.55 Crore in tracked India gross on December 22, 2026 (Day 19), selling 232,918 tickets across 5,193 shows at 25.51% occupancy.",
+    "excerpt": "₹3.55 Crore tracked gross • 232,918 tickets sold • 25.51% occupancy • #2 on India charts.",
+    "image": "https://bfilmyimages.pages.dev/database/eetha/landscape-poster.jpg",
+    "thumbnail": "https://bfilmyimages.pages.dev/database/eetha/landscape-poster.jpg",
+    "coverImage": "https://bfilmyimages.pages.dev/database/eetha/landscape-poster.jpg",
+    "ogImage": "https://bfilmyimages.pages.dev/database/eetha/landscape-poster.jpg",
+    "heroPosition": "center center",
+    "date": "December 22, 2026",
+    "isoDate": "2026-12-23T03:01:30+05:30",
+    "updated": "December 23, 2026 • 3:01 AM IST",
+    "updatedISO": "2026-12-23T03:01:30+05:30",
+    "published": true,
+    "featured": false,
+    "trending": true,
+    "editorPick": false,
+    "breaking": false,
+    "priority": 2,
+    "language": "en",
+    "region": "IN",
+    "exclusive": false,
+    "review": false,
+    "author": {
+      "name": "BFILMY Editorial Team",
+      "slug": "bfilmy-editorial-team",
+      "role": "Trade Analysis & Box Office Tracking"
+    },
+    "category": "Box Office",
+    "subcategory": "Day 19 Collection",
+    "categories": [
+      "Box Office",
+      "India",
+      "Hindi"
+    ],
+    "tags": [
+      "Eetha",
+      "Eetha Box Office",
+      "Day 19",
+      "Hindi",
+      "India Box Office"
+    ],
+    "breadcrumbs": [
+      "Home",
+      "Articles",
+      "Box Office",
+      "Eetha: ₹3.55 Crore"
+    ],
+    "metrics": {
+      "views": "0",
+      "likes": "0",
+      "shares": "0",
+      "comments": 0,
+      "engagement": "Live"
+    },
+    "theme": {
+      "accentColor": "#dc2626",
+      "themeColor": "#050816"
+    },
+    "movie": {
+      "name": "Eetha",
+      "language": "Hindi",
+      "formats": [
+        "2D"
+      ],
+      "genres": [
+        "Drama",
+        "Musical"
+      ],
+      "runtime": "2 hrs 52 mins",
+      "releaseDate": "2026-12-04",
+      "certification": "UA16"
+    },
+    "boxOffice": {
+      "trackedGross": "₹3.55 Crore",
+      "ticketsSold": "232,918",
+      "totalShows": "5,193",
+      "occupancy": "25.51%",
+      "averageTicketPrice": "₹152",
+      "fastFillingShows": "973",
+      "housefullShows": "114",
+      "chartRank": "#2 India",
+      "releaseDay": "Day 19",
+      "hindiGross": "₹3.55 Crore",
+      "maharashtraGross": "₹2.10 Crore",
+      "ncrGross": "₹31.76 Lakh",
+      "gujaratGross": "₹21.60 Lakh",
+      "karnatakaGross": "₹15.88 Lakh"
+    }
+  },
+  {
+    "slug": "india-advance-bookings-report-23-december-2026",
+    "title": "India Advance Bookings (December 23, 2026): Avengers: Doomsday Leads With ₹16.11 Crore",
+    "shortTitle": "Advance BO: ₹23.86 Crore",
+    "summary": "All-India advance bookings for December 23, 2026 reached ₹23.86 Crore with 994,253 tickets pre-sold across 36,143 shows (11.53% occupancy).",
+    "description": "All-India advance bookings for December 23, 2026 reached ₹23.86 Crore with 994,253 tickets pre-sold across 36,143 shows (11.53% occupancy).",
+    "excerpt": "₹23.86 Crore pre-sales • 994,253 tickets sold • 36,143 shows.",
+    "image": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "thumbnail": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "coverImage": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "ogImage": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "heroPosition": "center center",
+    "date": "December 23, 2026",
+    "isoDate": "2026-12-23T03:01:30+05:30",
+    "updated": "December 23, 2026 • 3:01 AM IST",
+    "updatedISO": "2026-12-23T03:01:30+05:30",
+    "published": true,
+    "featured": false,
+    "trending": true,
+    "editorPick": false,
+    "breaking": false,
+    "priority": 2,
+    "language": "en",
+    "region": "IN",
+    "exclusive": false,
+    "review": false,
+    "author": {
+      "name": "BFILMY Editorial Team",
+      "slug": "bfilmy-editorial-team",
+      "role": "Trade Analysis & Box Office Tracking"
+    },
+    "category": "Advance Bookings",
+    "subcategory": "Pre-Sales Report",
+    "categories": [
+      "Advance Bookings",
+      "Box Office",
+      "India"
+    ],
+    "tags": [
+      "Advance Bookings",
+      "Pre-Sales",
+      "December 23, 2026",
+      "Avengers: Doomsday",
+      "Dune: Part Three",
+      "Eetha",
+      "Love Bite"
+    ],
+    "breadcrumbs": [
+      "Home",
+      "Articles",
+      "Advance Bookings",
+      "December 23, 2026"
+    ],
+    "metrics": {
+      "views": "0",
+      "likes": "0",
+      "shares": "0",
+      "comments": 0,
+      "engagement": "Live"
+    },
+    "theme": {
+      "accentColor": "#2563eb",
+      "themeColor": "#050816"
+    },
+    "movie": {
+      "name": "Avengers: Doomsday"
+    },
+    "boxOffice": {
+      "targetDate": "December 23, 2026",
+      "reportedAdvanceGross": "₹23.86 Crore",
+      "ticketsPreSold": "994,253",
+      "totalShows": "36,143",
+      "occupancy": "11.53%",
+      "averageTicketPrice": "₹240",
+      "dataUpdated": "2026-12-22 23:46 IST"
+    }
+  },
+  {
     "slug": "haiwaan-box-office-disaster-fan-leaves-akshay-kumar-fandom",
     "title": "Haiwaan Box Office Disaster: ₹75 Crore Loss Looms As Fan Leaves Akshay Kumar's Fandom",
     "shortTitle": "Haiwaan Disaster & Fan Exodus",
@@ -2252,136 +2608,6 @@
     }
   },
   {
-    "slug": "the-odyssey-india-advance-booking-1-crore-first-day",
-    "title": "The Odyssey India Advance Booking Hits ₹1.10 Crore Gross, Nearly 10,000 Tickets Sold In First Day",
-    "shortTitle": "The Odyssey Opens Strong",
-    "summary": "Christopher Nolan's The Odyssey has made a strong start in India, grossing ₹1.10 crore and selling 9,983 tickets within the first day of advance bookings opening. The film has already recorded 27 fast-filling shows and 3 housefull shows across major multiplex chains, signaling strong audience interest more than five weeks ahead of its July 17, 2026 release.",
-    "description": "A detailed BFILMY report on The Odyssey's India advance booking performance, including ticket sales, occupancy trends, city-wise and state-wise demand, premium-format bookings, and what the early numbers indicate for Christopher Nolan's next theatrical event film.",
-    "excerpt": "₹1.10 crore gross. 9,983 tickets sold in 24 hours.",
-    "image": "https://bfilmy.pages.dev/images/2026/the-odyssey-poster.jpg",
-    "thumbnail": "https://bfilmy.pages.dev/images/2026/the-odyssey-poster.jpg",
-    "coverImage": "https://bfilmy.pages.dev/images/2026/the-odyssey-poster.jpg",
-    "ogImage": "https://bfilmy.pages.dev/images/2026/the-odyssey-poster.jpg",
-    "heroPosition": "center center",
-    "date": "June 9, 2026",
-    "isoDate": "2026-06-09T10:48:00+05:30",
-    "updated": "June 9, 2026 • 10:48 AM IST",
-    "updatedISO": "2026-06-09T10:48:00+05:30",
-    "published": true,
-    "featured": true,
-    "trending": true,
-    "editorPick": true,
-    "breaking": false,
-    "priority": 2,
-    "language": "en",
-    "region": "IN",
-    "exclusive": false,
-    "author": {
-      "name": "BFILMY Editorial Team",
-      "slug": "bfilmy-editorial-team",
-      "role": "Trade Analysis & Box Office Tracking"
-    },
-    "category": "Advance Booking",
-    "subcategory": "Hollywood Box Office",
-    "categories": [
-      "Advance Booking",
-      "Hollywood Box Office",
-      "English Cinema"
-    ],
-    "tags": [
-      "The Odyssey",
-      "Christopher Nolan",
-      "Advance Booking",
-      "Hollywood",
-      "India Box Office",
-      "English Cinema",
-      "IMAX",
-      "The Odyssey Advance Sales"
-    ],
-    "breadcrumbs": [
-      "Home",
-      "Articles",
-      "Advance Booking",
-      "The Odyssey India Advance Booking"
-    ],
-    "metrics": {
-      "views": "32K",
-      "likes": "3.2K",
-      "shares": "1.1K",
-      "comments": 184,
-      "engagement": "High"
-    },
-    "theme": {
-      "accentColor": "#0f172a",
-      "themeColor": "#020617"
-    },
-    "movie": {
-      "name": "The Odyssey",
-      "originalTitle": "The Odyssey",
-      "language": "English",
-      "genres": [
-        "Epic Adventure",
-        "Fantasy",
-        "Drama"
-      ],
-      "stars": [
-        "Matt Damon",
-        "Tom Holland",
-        "Anne Hathaway",
-        "Zendaya"
-      ],
-      "director": "Christopher Nolan",
-      "production": "Universal Pictures",
-      "marketPositioning": "Global Event Film"
-    },
-    "boxOffice": {
-      "indiaAdvanceGross": "₹1.10 Crore",
-      "ticketsSold": "9,983",
-      "shows": "67",
-      "venues": "34",
-      "fastFillingShows": "27",
-      "housefullShows": "3",
-      "occupancy": "47.9%",
-      "averageTicketPrice": "₹1,139",
-      "karnatakaGross": "₹33.20 Lakh",
-      "maharashtraGross": "₹30.33 Lakh",
-      "ncrGross": "₹21.29 Lakh",
-      "tamilNaduGross": "₹12.05 Lakh",
-      "keralaGross": "₹6.84 Lakh",
-      "trackingStatus": "Strong Start",
-      "marketResponse": "Excellent",
-      "premiumDemand": "High",
-      "releaseDate": "July 17, 2026"
-    },
-    "seo": {
-      "title": "The Odyssey India Advance Booking Hits ₹1.10 Crore Gross, Nearly 10,000 Tickets Sold In First Day",
-      "metaTitle": "The Odyssey Advance Booking Report: ₹1.10 Crore Gross In First 24 Hours",
-      "description": "Christopher Nolan's The Odyssey has grossed ₹1.10 crore from 9,983 tickets sold within the first day of advance bookings opening in India. The film releases on July 17, 2026.",
-      "focusKeyword": "The Odyssey Advance Booking",
-      "keywords": [
-        "The Odyssey advance booking",
-        "The Odyssey India booking",
-        "Christopher Nolan box office",
-        "The Odyssey tickets sold",
-        "The Odyssey advance sales",
-        "The Odyssey occupancy",
-        "The Odyssey IMAX booking",
-        "The Odyssey India gross",
-        "Hollywood advance booking India",
-        "The Odyssey July 17 release"
-      ],
-      "newsKeywords": [
-        "The Odyssey",
-        "Christopher Nolan",
-        "Advance Booking",
-        "Hollywood Box Office"
-      ],
-      "canonical": "https://bfilmy.pages.dev/article/the-odyssey-india-advance-booking-1-crore-first-day",
-      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
-      "schemaType": "NewsArticle"
-    }
-  },
-  {
     "slug": "peddi-day-5-worldwide-box-office-252-crore",
     "title": "Peddi Day 5 Worldwide Box Office Collection: Ram Charan Crosses ₹252.60 Crore Worldwide",
     "shortTitle": "Peddi Hits ₹252.60CR",
@@ -2518,6 +2744,136 @@
         "Monday Collection"
       ],
       "canonical": "https://bfilmy.pages.dev/article/peddi-day-5-worldwide-box-office-252-crore",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
+      "schemaType": "NewsArticle"
+    }
+  },
+  {
+    "slug": "the-odyssey-india-advance-booking-1-crore-first-day",
+    "title": "The Odyssey India Advance Booking Hits ₹1.10 Crore Gross, Nearly 10,000 Tickets Sold In First Day",
+    "shortTitle": "The Odyssey Opens Strong",
+    "summary": "Christopher Nolan's The Odyssey has made a strong start in India, grossing ₹1.10 crore and selling 9,983 tickets within the first day of advance bookings opening. The film has already recorded 27 fast-filling shows and 3 housefull shows across major multiplex chains, signaling strong audience interest more than five weeks ahead of its July 17, 2026 release.",
+    "description": "A detailed BFILMY report on The Odyssey's India advance booking performance, including ticket sales, occupancy trends, city-wise and state-wise demand, premium-format bookings, and what the early numbers indicate for Christopher Nolan's next theatrical event film.",
+    "excerpt": "₹1.10 crore gross. 9,983 tickets sold in 24 hours.",
+    "image": "https://bfilmy.pages.dev/images/2026/the-odyssey-poster.jpg",
+    "thumbnail": "https://bfilmy.pages.dev/images/2026/the-odyssey-poster.jpg",
+    "coverImage": "https://bfilmy.pages.dev/images/2026/the-odyssey-poster.jpg",
+    "ogImage": "https://bfilmy.pages.dev/images/2026/the-odyssey-poster.jpg",
+    "heroPosition": "center center",
+    "date": "June 9, 2026",
+    "isoDate": "2026-06-09T10:48:00+05:30",
+    "updated": "June 9, 2026 • 10:48 AM IST",
+    "updatedISO": "2026-06-09T10:48:00+05:30",
+    "published": true,
+    "featured": true,
+    "trending": true,
+    "editorPick": true,
+    "breaking": false,
+    "priority": 2,
+    "language": "en",
+    "region": "IN",
+    "exclusive": false,
+    "author": {
+      "name": "BFILMY Editorial Team",
+      "slug": "bfilmy-editorial-team",
+      "role": "Trade Analysis & Box Office Tracking"
+    },
+    "category": "Advance Booking",
+    "subcategory": "Hollywood Box Office",
+    "categories": [
+      "Advance Booking",
+      "Hollywood Box Office",
+      "English Cinema"
+    ],
+    "tags": [
+      "The Odyssey",
+      "Christopher Nolan",
+      "Advance Booking",
+      "Hollywood",
+      "India Box Office",
+      "English Cinema",
+      "IMAX",
+      "The Odyssey Advance Sales"
+    ],
+    "breadcrumbs": [
+      "Home",
+      "Articles",
+      "Advance Booking",
+      "The Odyssey India Advance Booking"
+    ],
+    "metrics": {
+      "views": "32K",
+      "likes": "3.2K",
+      "shares": "1.1K",
+      "comments": 184,
+      "engagement": "High"
+    },
+    "theme": {
+      "accentColor": "#0f172a",
+      "themeColor": "#020617"
+    },
+    "movie": {
+      "name": "The Odyssey",
+      "originalTitle": "The Odyssey",
+      "language": "English",
+      "genres": [
+        "Epic Adventure",
+        "Fantasy",
+        "Drama"
+      ],
+      "stars": [
+        "Matt Damon",
+        "Tom Holland",
+        "Anne Hathaway",
+        "Zendaya"
+      ],
+      "director": "Christopher Nolan",
+      "production": "Universal Pictures",
+      "marketPositioning": "Global Event Film"
+    },
+    "boxOffice": {
+      "indiaAdvanceGross": "₹1.10 Crore",
+      "ticketsSold": "9,983",
+      "shows": "67",
+      "venues": "34",
+      "fastFillingShows": "27",
+      "housefullShows": "3",
+      "occupancy": "47.9%",
+      "averageTicketPrice": "₹1,139",
+      "karnatakaGross": "₹33.20 Lakh",
+      "maharashtraGross": "₹30.33 Lakh",
+      "ncrGross": "₹21.29 Lakh",
+      "tamilNaduGross": "₹12.05 Lakh",
+      "keralaGross": "₹6.84 Lakh",
+      "trackingStatus": "Strong Start",
+      "marketResponse": "Excellent",
+      "premiumDemand": "High",
+      "releaseDate": "July 17, 2026"
+    },
+    "seo": {
+      "title": "The Odyssey India Advance Booking Hits ₹1.10 Crore Gross, Nearly 10,000 Tickets Sold In First Day",
+      "metaTitle": "The Odyssey Advance Booking Report: ₹1.10 Crore Gross In First 24 Hours",
+      "description": "Christopher Nolan's The Odyssey has grossed ₹1.10 crore from 9,983 tickets sold within the first day of advance bookings opening in India. The film releases on July 17, 2026.",
+      "focusKeyword": "The Odyssey Advance Booking",
+      "keywords": [
+        "The Odyssey advance booking",
+        "The Odyssey India booking",
+        "Christopher Nolan box office",
+        "The Odyssey tickets sold",
+        "The Odyssey advance sales",
+        "The Odyssey occupancy",
+        "The Odyssey IMAX booking",
+        "The Odyssey India gross",
+        "Hollywood advance booking India",
+        "The Odyssey July 17 release"
+      ],
+      "newsKeywords": [
+        "The Odyssey",
+        "Christopher Nolan",
+        "Advance Booking",
+        "Hollywood Box Office"
+      ],
+      "canonical": "https://bfilmy.pages.dev/article/the-odyssey-india-advance-booking-1-crore-first-day",
       "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "schemaType": "NewsArticle"
     }
@@ -4899,6 +5255,234 @@
     }
   },
   {
+    "slug": "peddi-usa-bookings-tracking",
+    "title": "Why Trade Circles Are Closely Watching Peddi’s USA Advance Bookings",
+    "shortTitle": "Peddi USA Tracking",
+    "summary": "BFILMY tracks Peddi’s early USA bookings momentum, overseas demand trends, and North American market positioning ahead of release.",
+    "description": "A detailed overseas trade report analyzing Peddi’s USA advance bookings, Telugu diaspora demand, and premiere potential.",
+    "excerpt": "Overseas bookings often act as an early momentum indicator for large Telugu releases, and Peddi has already begun attracting attention within North American trade circles.",
+    "image": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/thumbnail/xlarge/peddi-et00439772-1743151669.jpg",
+    "thumbnail": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/listing/xlarge/peddi-et00439772-1743151669.jpg",
+    "coverImage": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/listing/xlarge/peddi-et00439772-1743151669.jpg",
+    "ogImage": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/listing/xlarge/peddi-et00439772-1743151669.jpg",
+    "heroPosition": "center top",
+    "date": "May 8, 2026",
+    "isoDate": "2026-05-08T16:10:00+05:30",
+    "updated": "May 8, 2026 • 4:10 PM IST",
+    "updatedISO": "2026-05-08T16:10:00+05:30",
+    "published": true,
+    "featured": true,
+    "trending": true,
+    "editorPick": true,
+    "breaking": true,
+    "priority": 1,
+    "language": "en",
+    "region": "US",
+    "author": {
+      "name": "BFILMY Editorial Team",
+      "slug": "bfilmy-editorial-team",
+      "role": "Indian Box Office & Trade Analysis"
+    },
+    "category": "Overseas Tracking",
+    "subcategory": "USA Advance Booking Analysis",
+    "categories": [
+      "Trade Analysis",
+      "Telugu Cinema",
+      "USA Market"
+    ],
+    "tags": [
+      "Peddi",
+      "USA Bookings",
+      "Overseas Box Office",
+      "Telugu Cinema",
+      "North America"
+    ],
+    "breadcrumbs": [
+      "Home",
+      "Articles",
+      "Overseas Tracking",
+      "Peddi USA Bookings"
+    ],
+    "metrics": {
+      "views": "133K",
+      "likes": "11.2K",
+      "shares": "3.8K",
+      "comments": 402,
+      "engagement": "Very High"
+    },
+    "theme": {
+      "accentColor": "#8b5cf6",
+      "themeColor": "#0b0618"
+    },
+    "movie": {
+      "name": "Peddi",
+      "originalTitle": "Peddi",
+      "language": "Telugu",
+      "dubLanguages": [
+        "Hindi",
+        "Tamil",
+        "Malayalam",
+        "Kannada"
+      ],
+      "genres": [
+        "Sports Drama",
+        "Action"
+      ],
+      "stars": [
+        "Ram Charan",
+        "Janhvi Kapoor"
+      ],
+      "director": "Buchi Babu Sana",
+      "production": "Mythri Movie Makers",
+      "releaseDate": "2027",
+      "formats": [
+        "2D",
+        "IMAX"
+      ],
+      "marketPositioning": "Overseas Event Release"
+    },
+    "boxOffice": {
+      "trackingStatus": "Accelerating",
+      "expectedOpening": "Huge",
+      "advanceBuzz": "Very High",
+      "premiumDemand": "Strong",
+      "overseasInterest": "Massive",
+      "usaPotential": "Exceptional"
+    },
+    "seo": {
+      "title": "Why Trade Circles Are Closely Watching Peddi’s USA Advance Bookings",
+      "metaTitle": "Peddi USA Bookings Analysis: Ram Charan Film Showing Strong Overseas Momentum",
+      "description": "BFILMY tracks Peddi’s USA advance bookings, overseas momentum, and Telugu market demand across North America.",
+      "focusKeyword": "Peddi USA bookings",
+      "keywords": [
+        "Peddi USA bookings",
+        "Peddi overseas",
+        "Ram Charan Peddi",
+        "Peddi advance booking",
+        "Telugu USA market",
+        "North America premieres"
+      ],
+      "newsKeywords": [
+        "Peddi",
+        "Ram Charan",
+        "USA Bookings",
+        "Overseas Box Office"
+      ],
+      "canonical": "https://bfilmy.pages.dev/article/peddi-usa-bookings-tracking",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
+      "schemaType": "NewsArticle"
+    }
+  },
+  {
+    "slug": "karuppu-box-office-analysis",
+    "title": "Can Karuppu Emerge as Tamil Cinema’s Next Rural Action Blockbuster?",
+    "shortTitle": "Karuppu Analysis",
+    "summary": "BFILMY examines Karuppu’s rural mass appeal, theatrical positioning, and box office expectations within Tamil Nadu’s commercial market.",
+    "description": "A detailed trade analysis of Karuppu’s market positioning, action-drama appeal, and commercial theatrical prospects.",
+    "excerpt": "Karuppu appears strategically positioned as a rooted rural commercial entertainer targeting mass theatrical audiences across Tamil Nadu.",
+    "image": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/thumbnail/xlarge/karuppu-et00450573-1753253510.jpg",
+    "thumbnail": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/listing/xlarge/karuppu-et00450573-1753253510.jpg",
+    "coverImage": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/listing/xlarge/karuppu-et00450573-1753253510.jpg",
+    "ogImage": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/listing/xlarge/karuppu-et00450573-1753253510.jpg",
+    "heroPosition": "center top",
+    "date": "May 8, 2026",
+    "isoDate": "2026-05-08T15:05:00+05:30",
+    "updated": "May 8, 2026 • 3:05 PM IST",
+    "updatedISO": "2026-05-08T15:05:00+05:30",
+    "published": true,
+    "featured": true,
+    "trending": true,
+    "editorPick": false,
+    "breaking": false,
+    "priority": 2,
+    "language": "en",
+    "region": "IN",
+    "author": {
+      "name": "BFILMY Editorial Team",
+      "slug": "bfilmy-editorial-team",
+      "role": "Indian Box Office & Trade Analysis"
+    },
+    "category": "Trade Analysis",
+    "subcategory": "Tamil Mass Market Forecast",
+    "categories": [
+      "Trade Analysis",
+      "Tamil Cinema",
+      "Action Drama"
+    ],
+    "tags": [
+      "Karuppu",
+      "Tamil Cinema",
+      "Rural Action",
+      "Kollywood",
+      "Mass Entertainer"
+    ],
+    "breadcrumbs": [
+      "Home",
+      "Articles",
+      "Trade Analysis",
+      "Karuppu Analysis"
+    ],
+    "metrics": {
+      "views": "76K",
+      "likes": "6.4K",
+      "shares": "2.1K",
+      "comments": 208,
+      "engagement": "High"
+    },
+    "theme": {
+      "accentColor": "#ea580c",
+      "themeColor": "#1c0f05"
+    },
+    "movie": {
+      "name": "Karuppu",
+      "originalTitle": "Karuppu",
+      "language": "Tamil",
+      "genres": [
+        "Action Drama",
+        "Rural Mass"
+      ],
+      "stars": [
+        "Suriya"
+      ],
+      "director": "RJ Balaji",
+      "production": "Dream Warrior Pictures",
+      "releaseDate": "2026",
+      "formats": [
+        "2D"
+      ],
+      "marketPositioning": "Rural Mass Commercial Film"
+    },
+    "boxOffice": {
+      "trackingStatus": "Strong",
+      "expectedOpening": "Big",
+      "advanceBuzz": "High",
+      "premiumDemand": "Moderate",
+      "overseasInterest": "Good",
+      "tamilNaduPotential": "Very Strong"
+    },
+    "seo": {
+      "title": "Can Karuppu Emerge as Tamil Cinema’s Next Rural Action Blockbuster?",
+      "metaTitle": "Karuppu Box Office Analysis: Tamil Mass Action Film Has Strong Potential",
+      "description": "BFILMY explores Karuppu’s theatrical appeal, rural mass positioning, and Tamil Nadu box office potential.",
+      "focusKeyword": "Karuppu box office",
+      "keywords": [
+        "Karuppu box office",
+        "Karuppu Tamil movie",
+        "Suriya Karuppu",
+        "Tamil mass films",
+        "Karuppu release"
+      ],
+      "newsKeywords": [
+        "Karuppu",
+        "Suriya",
+        "Tamil Cinema"
+      ],
+      "canonical": "https://bfilmy.pages.dev/article/karuppu-box-office-analysis",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
+      "schemaType": "NewsArticle"
+    }
+  },
+  {
     "slug": "drishyam-3-malayalam-box-office-hype",
     "title": "Why Drishyam 3 Could Become Malayalam Cinema’s Biggest Thriller Event",
     "shortTitle": "Drishyam 3 Analysis",
@@ -5017,21 +5601,21 @@
     }
   },
   {
-    "slug": "karuppu-box-office-analysis",
-    "title": "Can Karuppu Emerge as Tamil Cinema’s Next Rural Action Blockbuster?",
-    "shortTitle": "Karuppu Analysis",
-    "summary": "BFILMY examines Karuppu’s rural mass appeal, theatrical positioning, and box office expectations within Tamil Nadu’s commercial market.",
-    "description": "A detailed trade analysis of Karuppu’s market positioning, action-drama appeal, and commercial theatrical prospects.",
-    "excerpt": "Karuppu appears strategically positioned as a rooted rural commercial entertainer targeting mass theatrical audiences across Tamil Nadu.",
-    "image": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/thumbnail/xlarge/karuppu-et00450573-1753253510.jpg",
-    "thumbnail": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/listing/xlarge/karuppu-et00450573-1753253510.jpg",
-    "coverImage": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/listing/xlarge/karuppu-et00450573-1753253510.jpg",
-    "ogImage": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/listing/xlarge/karuppu-et00450573-1753253510.jpg",
+    "slug": "naagzilla-box-office-potential",
+    "title": "Can Naagzilla Become Bollywood’s Next Big Fantasy Blockbuster?",
+    "shortTitle": "Naagzilla Analysis",
+    "summary": "BFILMY analyzes Naagzilla’s commercial positioning, fantasy-comedy appeal, and Kartik Aaryan’s theatrical pull ahead of release.",
+    "description": "An in-depth trade report on Naagzilla’s box office potential, creature-comedy market positioning, and Valentine weekend strategy.",
+    "excerpt": "Naagzilla attempts to blend creature comedy, Indian folklore, and commercial spectacle into a mass theatrical entertainer.",
+    "image": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/thumbnail/xlarge/naagzilla--naag-lok-ka-pehla-kaand-et00442916-1745312196.jpg",
+    "thumbnail": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/listing/xlarge/naagzilla--naag-lok-ka-pehla-kaand-et00442916-1745312196.jpg",
+    "coverImage": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/listing/xlarge/naagzilla--naag-lok-ka-pehla-kaand-et00442916-1745312196.jpg",
+    "ogImage": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/listing/xlarge/naagzilla--naag-lok-ka-pehla-kaand-et00442916-1745312196.jpg",
     "heroPosition": "center top",
     "date": "May 8, 2026",
-    "isoDate": "2026-05-08T15:05:00+05:30",
-    "updated": "May 8, 2026 • 3:05 PM IST",
-    "updatedISO": "2026-05-08T15:05:00+05:30",
+    "isoDate": "2026-05-08T12:15:00+05:30",
+    "updated": "May 8, 2026 • 12:15 PM IST",
+    "updatedISO": "2026-05-08T12:15:00+05:30",
     "published": true,
     "featured": true,
     "trending": true,
@@ -5046,200 +5630,213 @@
       "role": "Indian Box Office & Trade Analysis"
     },
     "category": "Trade Analysis",
-    "subcategory": "Tamil Mass Market Forecast",
+    "subcategory": "Fantasy Comedy Forecast",
     "categories": [
       "Trade Analysis",
-      "Tamil Cinema",
-      "Action Drama"
+      "Hindi Cinema",
+      "Fantasy Films"
     ],
     "tags": [
-      "Karuppu",
-      "Tamil Cinema",
-      "Rural Action",
-      "Kollywood",
-      "Mass Entertainer"
+      "Naagzilla",
+      "Kartik Aaryan",
+      "Fantasy Comedy",
+      "Creature Comedy",
+      "Bollywood"
     ],
     "breadcrumbs": [
       "Home",
       "Articles",
       "Trade Analysis",
-      "Karuppu Analysis"
+      "Naagzilla Analysis"
     ],
     "metrics": {
-      "views": "76K",
-      "likes": "6.4K",
-      "shares": "2.1K",
-      "comments": 208,
+      "views": "91K",
+      "likes": "8.1K",
+      "shares": "2.4K",
+      "comments": 291,
       "engagement": "High"
     },
     "theme": {
-      "accentColor": "#ea580c",
-      "themeColor": "#1c0f05"
+      "accentColor": "#22c55e",
+      "themeColor": "#04130b"
     },
     "movie": {
-      "name": "Karuppu",
-      "originalTitle": "Karuppu",
-      "language": "Tamil",
+      "name": "Naagzilla",
+      "originalTitle": "Naagzilla: Naag Lok Ka Pehla Kaand",
+      "language": "Hindi",
       "genres": [
-        "Action Drama",
-        "Rural Mass"
+        "Fantasy",
+        "Comedy",
+        "Adventure"
       ],
       "stars": [
-        "Suriya"
+        "Kartik Aaryan"
       ],
-      "director": "RJ Balaji",
-      "production": "Dream Warrior Pictures",
-      "releaseDate": "2026",
+      "director": "Mrighdeep Singh Lamba",
+      "production": "Dharma Productions",
+      "releaseDate": "February 12, 2027",
       "formats": [
         "2D"
       ],
-      "marketPositioning": "Rural Mass Commercial Film"
+      "marketPositioning": "Fantasy Comedy Event Film"
     },
     "boxOffice": {
       "trackingStatus": "Strong",
       "expectedOpening": "Big",
       "advanceBuzz": "High",
       "premiumDemand": "Moderate",
-      "overseasInterest": "Good",
-      "tamilNaduPotential": "Very Strong"
+      "overseasInterest": "Good"
     },
     "seo": {
-      "title": "Can Karuppu Emerge as Tamil Cinema’s Next Rural Action Blockbuster?",
-      "metaTitle": "Karuppu Box Office Analysis: Tamil Mass Action Film Has Strong Potential",
-      "description": "BFILMY explores Karuppu’s theatrical appeal, rural mass positioning, and Tamil Nadu box office potential.",
-      "focusKeyword": "Karuppu box office",
+      "title": "Can Naagzilla Become Bollywood’s Next Big Fantasy Blockbuster?",
+      "metaTitle": "Naagzilla Box Office Analysis: Kartik Aaryan’s Fantasy Comedy Has Strong Potential",
+      "description": "BFILMY explores Naagzilla’s theatrical potential, fantasy-comedy appeal, and Kartik Aaryan’s audience pull.",
+      "focusKeyword": "Naagzilla box office",
       "keywords": [
-        "Karuppu box office",
-        "Karuppu Tamil movie",
-        "Suriya Karuppu",
-        "Tamil mass films",
-        "Karuppu release"
+        "Naagzilla box office",
+        "Kartik Aaryan Naagzilla",
+        "Naagzilla advance booking",
+        "Fantasy comedy Bollywood",
+        "Naagzilla release"
       ],
       "newsKeywords": [
-        "Karuppu",
-        "Suriya",
-        "Tamil Cinema"
+        "Naagzilla",
+        "Kartik Aaryan",
+        "Bollywood"
       ],
-      "canonical": "https://bfilmy.pages.dev/article/karuppu-box-office-analysis",
+      "canonical": "https://bfilmy.pages.dev/article/naagzilla-box-office-potential",
       "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "schemaType": "NewsArticle"
     }
   },
   {
-    "slug": "peddi-usa-bookings-tracking",
-    "title": "Why Trade Circles Are Closely Watching Peddi’s USA Advance Bookings",
-    "shortTitle": "Peddi USA Tracking",
-    "summary": "BFILMY tracks Peddi’s early USA bookings momentum, overseas demand trends, and North American market positioning ahead of release.",
-    "description": "A detailed overseas trade report analyzing Peddi’s USA advance bookings, Telugu diaspora demand, and premiere potential.",
-    "excerpt": "Overseas bookings often act as an early momentum indicator for large Telugu releases, and Peddi has already begun attracting attention within North American trade circles.",
-    "image": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/thumbnail/xlarge/peddi-et00439772-1743151669.jpg",
-    "thumbnail": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/listing/xlarge/peddi-et00439772-1743151669.jpg",
-    "coverImage": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/listing/xlarge/peddi-et00439772-1743151669.jpg",
-    "ogImage": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/listing/xlarge/peddi-et00439772-1743151669.jpg",
+    "slug": "toxic-global-box-office-hype",
+    "title": "Why Toxic Could Become One of Indian Cinema’s Biggest Global Openers",
+    "shortTitle": "Toxic Global Analysis",
+    "summary": "A detailed BFILMY trade analysis exploring Toxic’s global theatrical potential, Yash’s market pull, premium format demand, and worldwide event-film positioning.",
+    "description": "An in-depth trade report analyzing Toxic’s worldwide opening potential, pan-India market reach, overseas momentum, and premium theatrical demand.",
+    "excerpt": "Yash and Geetu Mohandas’ Toxic has rapidly emerged as one of the most anticipated Indian theatrical spectacles, carrying massive domestic and overseas expectations.",
+    "image": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/thumbnail/xlarge/toxic-a-fairy-tale-for-grown-ups-et00378770-1771578880.jpg",
+    "thumbnail": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/listing/xlarge/toxic-a-fairy-tale-for-grown-ups-et00378770-1771578880.jpg",
+    "coverImage": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/listing/xlarge/toxic-a-fairy-tale-for-grown-ups-et00378770-1771578880.jpg",
+    "ogImage": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/listing/xlarge/toxic-a-fairy-tale-for-grown-ups-et00378770-1771578880.jpg",
     "heroPosition": "center top",
     "date": "May 8, 2026",
-    "isoDate": "2026-05-08T16:10:00+05:30",
-    "updated": "May 8, 2026 • 4:10 PM IST",
-    "updatedISO": "2026-05-08T16:10:00+05:30",
+    "isoDate": "2026-05-08T11:45:00+05:30",
+    "updated": "May 8, 2026 • 11:45 AM IST",
+    "updatedISO": "2026-05-08T11:45:00+05:30",
     "published": true,
     "featured": true,
     "trending": true,
     "editorPick": true,
-    "breaking": true,
+    "breaking": false,
     "priority": 1,
     "language": "en",
-    "region": "US",
+    "region": "IN",
     "author": {
       "name": "BFILMY Editorial Team",
       "slug": "bfilmy-editorial-team",
-      "role": "Indian Box Office & Trade Analysis"
+      "role": "Indian Box Office & Trade Analysis",
+      "image": "/images/authors/bfilmy-editorial.jpg",
+      "twitter": "@bfilmy"
     },
-    "category": "Overseas Tracking",
-    "subcategory": "USA Advance Booking Analysis",
+    "category": "Trade Analysis",
+    "subcategory": "Global Box Office Forecast",
     "categories": [
       "Trade Analysis",
-      "Telugu Cinema",
-      "USA Market"
+      "Kannada Cinema",
+      "Pan India Cinema"
     ],
     "tags": [
-      "Peddi",
-      "USA Bookings",
-      "Overseas Box Office",
-      "Telugu Cinema",
-      "North America"
+      "Toxic",
+      "Yash",
+      "Geetu Mohandas",
+      "Kannada Cinema",
+      "Pan India",
+      "Indian Box Office",
+      "Overseas Market",
+      "IMAX"
     ],
     "breadcrumbs": [
       "Home",
       "Articles",
-      "Overseas Tracking",
-      "Peddi USA Bookings"
+      "Trade Analysis",
+      "Toxic Global Analysis"
     ],
     "metrics": {
-      "views": "133K",
-      "likes": "11.2K",
-      "shares": "3.8K",
-      "comments": 402,
-      "engagement": "Very High"
+      "views": "182K",
+      "likes": "15.2K",
+      "shares": "5.8K",
+      "comments": 611,
+      "engagement": "Exceptional"
     },
     "theme": {
-      "accentColor": "#8b5cf6",
-      "themeColor": "#0b0618"
+      "accentColor": "#dc2626",
+      "themeColor": "#050816"
     },
     "movie": {
-      "name": "Peddi",
-      "originalTitle": "Peddi",
-      "language": "Telugu",
+      "name": "Toxic",
+      "originalTitle": "Toxic: A Fairy Tale for Grown-Ups",
+      "language": "Kannada",
       "dubLanguages": [
         "Hindi",
         "Tamil",
-        "Malayalam",
-        "Kannada"
+        "Telugu",
+        "Malayalam"
       ],
       "genres": [
-        "Sports Drama",
-        "Action"
+        "Gangster Drama",
+        "Action Thriller"
       ],
+      "certificate": "TBA",
+      "runtime": "TBA",
       "stars": [
-        "Ram Charan",
-        "Janhvi Kapoor"
+        "Yash",
+        "Kiara Advani",
+        "Nayanthara",
+        "Huma Qureshi"
       ],
-      "director": "Buchi Babu Sana",
-      "production": "Mythri Movie Makers",
-      "releaseDate": "2027",
+      "director": "Geetu Mohandas",
+      "musicDirector": "Ravi Basrur",
+      "production": "KVN Productions",
+      "releaseDate": "2026",
       "formats": [
         "2D",
         "IMAX"
       ],
-      "marketPositioning": "Overseas Event Release"
+      "marketPositioning": "Global Event Film"
     },
     "boxOffice": {
-      "trackingStatus": "Accelerating",
-      "expectedOpening": "Huge",
-      "advanceBuzz": "Very High",
-      "premiumDemand": "Strong",
+      "trackingStatus": "Explosive",
+      "expectedOpening": "Historic",
+      "advanceBuzz": "Exceptional",
+      "premiumDemand": "Very High",
       "overseasInterest": "Massive",
-      "usaPotential": "Exceptional"
+      "northIndiaPotential": "Strong",
+      "karnatakaPotential": "Record Level"
     },
     "seo": {
-      "title": "Why Trade Circles Are Closely Watching Peddi’s USA Advance Bookings",
-      "metaTitle": "Peddi USA Bookings Analysis: Ram Charan Film Showing Strong Overseas Momentum",
-      "description": "BFILMY tracks Peddi’s USA advance bookings, overseas momentum, and Telugu market demand across North America.",
-      "focusKeyword": "Peddi USA bookings",
+      "title": "Why Toxic Could Become One of Indian Cinema’s Biggest Global Openers",
+      "metaTitle": "Toxic Box Office Analysis: Yash’s Global Event Film Could Rewrite Records",
+      "description": "BFILMY analyzes Toxic’s worldwide box office potential, overseas pull, premium format demand, and pan-India theatrical momentum.",
+      "focusKeyword": "Toxic box office",
       "keywords": [
-        "Peddi USA bookings",
-        "Peddi overseas",
-        "Ram Charan Peddi",
-        "Peddi advance booking",
-        "Telugu USA market",
-        "North America premieres"
+        "Toxic box office",
+        "Yash Toxic",
+        "Toxic advance booking",
+        "Toxic overseas",
+        "Geetu Mohandas Toxic",
+        "Toxic IMAX",
+        "Kannada box office",
+        "Pan India opening"
       ],
       "newsKeywords": [
-        "Peddi",
-        "Ram Charan",
-        "USA Bookings",
-        "Overseas Box Office"
+        "Toxic",
+        "Yash",
+        "Indian Cinema",
+        "Box Office"
       ],
-      "canonical": "https://bfilmy.pages.dev/article/peddi-usa-bookings-tracking",
+      "canonical": "https://bfilmy.pages.dev/article/toxic-global-box-office-hype",
       "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "schemaType": "NewsArticle"
     }
@@ -5386,247 +5983,6 @@
       "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "schemaType": "NewsArticle",
       "twitterCard": "summary_large_image"
-    }
-  },
-  {
-    "slug": "toxic-global-box-office-hype",
-    "title": "Why Toxic Could Become One of Indian Cinema’s Biggest Global Openers",
-    "shortTitle": "Toxic Global Analysis",
-    "summary": "A detailed BFILMY trade analysis exploring Toxic’s global theatrical potential, Yash’s market pull, premium format demand, and worldwide event-film positioning.",
-    "description": "An in-depth trade report analyzing Toxic’s worldwide opening potential, pan-India market reach, overseas momentum, and premium theatrical demand.",
-    "excerpt": "Yash and Geetu Mohandas’ Toxic has rapidly emerged as one of the most anticipated Indian theatrical spectacles, carrying massive domestic and overseas expectations.",
-    "image": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/thumbnail/xlarge/toxic-a-fairy-tale-for-grown-ups-et00378770-1771578880.jpg",
-    "thumbnail": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/listing/xlarge/toxic-a-fairy-tale-for-grown-ups-et00378770-1771578880.jpg",
-    "coverImage": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/listing/xlarge/toxic-a-fairy-tale-for-grown-ups-et00378770-1771578880.jpg",
-    "ogImage": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/listing/xlarge/toxic-a-fairy-tale-for-grown-ups-et00378770-1771578880.jpg",
-    "heroPosition": "center top",
-    "date": "May 8, 2026",
-    "isoDate": "2026-05-08T11:45:00+05:30",
-    "updated": "May 8, 2026 • 11:45 AM IST",
-    "updatedISO": "2026-05-08T11:45:00+05:30",
-    "published": true,
-    "featured": true,
-    "trending": true,
-    "editorPick": true,
-    "breaking": false,
-    "priority": 1,
-    "language": "en",
-    "region": "IN",
-    "author": {
-      "name": "BFILMY Editorial Team",
-      "slug": "bfilmy-editorial-team",
-      "role": "Indian Box Office & Trade Analysis",
-      "image": "/images/authors/bfilmy-editorial.jpg",
-      "twitter": "@bfilmy"
-    },
-    "category": "Trade Analysis",
-    "subcategory": "Global Box Office Forecast",
-    "categories": [
-      "Trade Analysis",
-      "Kannada Cinema",
-      "Pan India Cinema"
-    ],
-    "tags": [
-      "Toxic",
-      "Yash",
-      "Geetu Mohandas",
-      "Kannada Cinema",
-      "Pan India",
-      "Indian Box Office",
-      "Overseas Market",
-      "IMAX"
-    ],
-    "breadcrumbs": [
-      "Home",
-      "Articles",
-      "Trade Analysis",
-      "Toxic Global Analysis"
-    ],
-    "metrics": {
-      "views": "182K",
-      "likes": "15.2K",
-      "shares": "5.8K",
-      "comments": 611,
-      "engagement": "Exceptional"
-    },
-    "theme": {
-      "accentColor": "#dc2626",
-      "themeColor": "#050816"
-    },
-    "movie": {
-      "name": "Toxic",
-      "originalTitle": "Toxic: A Fairy Tale for Grown-Ups",
-      "language": "Kannada",
-      "dubLanguages": [
-        "Hindi",
-        "Tamil",
-        "Telugu",
-        "Malayalam"
-      ],
-      "genres": [
-        "Gangster Drama",
-        "Action Thriller"
-      ],
-      "certificate": "TBA",
-      "runtime": "TBA",
-      "stars": [
-        "Yash",
-        "Kiara Advani",
-        "Nayanthara",
-        "Huma Qureshi"
-      ],
-      "director": "Geetu Mohandas",
-      "musicDirector": "Ravi Basrur",
-      "production": "KVN Productions",
-      "releaseDate": "2026",
-      "formats": [
-        "2D",
-        "IMAX"
-      ],
-      "marketPositioning": "Global Event Film"
-    },
-    "boxOffice": {
-      "trackingStatus": "Explosive",
-      "expectedOpening": "Historic",
-      "advanceBuzz": "Exceptional",
-      "premiumDemand": "Very High",
-      "overseasInterest": "Massive",
-      "northIndiaPotential": "Strong",
-      "karnatakaPotential": "Record Level"
-    },
-    "seo": {
-      "title": "Why Toxic Could Become One of Indian Cinema’s Biggest Global Openers",
-      "metaTitle": "Toxic Box Office Analysis: Yash’s Global Event Film Could Rewrite Records",
-      "description": "BFILMY analyzes Toxic’s worldwide box office potential, overseas pull, premium format demand, and pan-India theatrical momentum.",
-      "focusKeyword": "Toxic box office",
-      "keywords": [
-        "Toxic box office",
-        "Yash Toxic",
-        "Toxic advance booking",
-        "Toxic overseas",
-        "Geetu Mohandas Toxic",
-        "Toxic IMAX",
-        "Kannada box office",
-        "Pan India opening"
-      ],
-      "newsKeywords": [
-        "Toxic",
-        "Yash",
-        "Indian Cinema",
-        "Box Office"
-      ],
-      "canonical": "https://bfilmy.pages.dev/article/toxic-global-box-office-hype",
-      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
-      "schemaType": "NewsArticle"
-    }
-  },
-  {
-    "slug": "naagzilla-box-office-potential",
-    "title": "Can Naagzilla Become Bollywood’s Next Big Fantasy Blockbuster?",
-    "shortTitle": "Naagzilla Analysis",
-    "summary": "BFILMY analyzes Naagzilla’s commercial positioning, fantasy-comedy appeal, and Kartik Aaryan’s theatrical pull ahead of release.",
-    "description": "An in-depth trade report on Naagzilla’s box office potential, creature-comedy market positioning, and Valentine weekend strategy.",
-    "excerpt": "Naagzilla attempts to blend creature comedy, Indian folklore, and commercial spectacle into a mass theatrical entertainer.",
-    "image": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/thumbnail/xlarge/naagzilla--naag-lok-ka-pehla-kaand-et00442916-1745312196.jpg",
-    "thumbnail": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/listing/xlarge/naagzilla--naag-lok-ka-pehla-kaand-et00442916-1745312196.jpg",
-    "coverImage": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/listing/xlarge/naagzilla--naag-lok-ka-pehla-kaand-et00442916-1745312196.jpg",
-    "ogImage": "https://assets-in.bmscdn.com/iedb/movies/images/mobile/listing/xlarge/naagzilla--naag-lok-ka-pehla-kaand-et00442916-1745312196.jpg",
-    "heroPosition": "center top",
-    "date": "May 8, 2026",
-    "isoDate": "2026-05-08T12:15:00+05:30",
-    "updated": "May 8, 2026 • 12:15 PM IST",
-    "updatedISO": "2026-05-08T12:15:00+05:30",
-    "published": true,
-    "featured": true,
-    "trending": true,
-    "editorPick": false,
-    "breaking": false,
-    "priority": 2,
-    "language": "en",
-    "region": "IN",
-    "author": {
-      "name": "BFILMY Editorial Team",
-      "slug": "bfilmy-editorial-team",
-      "role": "Indian Box Office & Trade Analysis"
-    },
-    "category": "Trade Analysis",
-    "subcategory": "Fantasy Comedy Forecast",
-    "categories": [
-      "Trade Analysis",
-      "Hindi Cinema",
-      "Fantasy Films"
-    ],
-    "tags": [
-      "Naagzilla",
-      "Kartik Aaryan",
-      "Fantasy Comedy",
-      "Creature Comedy",
-      "Bollywood"
-    ],
-    "breadcrumbs": [
-      "Home",
-      "Articles",
-      "Trade Analysis",
-      "Naagzilla Analysis"
-    ],
-    "metrics": {
-      "views": "91K",
-      "likes": "8.1K",
-      "shares": "2.4K",
-      "comments": 291,
-      "engagement": "High"
-    },
-    "theme": {
-      "accentColor": "#22c55e",
-      "themeColor": "#04130b"
-    },
-    "movie": {
-      "name": "Naagzilla",
-      "originalTitle": "Naagzilla: Naag Lok Ka Pehla Kaand",
-      "language": "Hindi",
-      "genres": [
-        "Fantasy",
-        "Comedy",
-        "Adventure"
-      ],
-      "stars": [
-        "Kartik Aaryan"
-      ],
-      "director": "Mrighdeep Singh Lamba",
-      "production": "Dharma Productions",
-      "releaseDate": "February 12, 2027",
-      "formats": [
-        "2D"
-      ],
-      "marketPositioning": "Fantasy Comedy Event Film"
-    },
-    "boxOffice": {
-      "trackingStatus": "Strong",
-      "expectedOpening": "Big",
-      "advanceBuzz": "High",
-      "premiumDemand": "Moderate",
-      "overseasInterest": "Good"
-    },
-    "seo": {
-      "title": "Can Naagzilla Become Bollywood’s Next Big Fantasy Blockbuster?",
-      "metaTitle": "Naagzilla Box Office Analysis: Kartik Aaryan’s Fantasy Comedy Has Strong Potential",
-      "description": "BFILMY explores Naagzilla’s theatrical potential, fantasy-comedy appeal, and Kartik Aaryan’s audience pull.",
-      "focusKeyword": "Naagzilla box office",
-      "keywords": [
-        "Naagzilla box office",
-        "Kartik Aaryan Naagzilla",
-        "Naagzilla advance booking",
-        "Fantasy comedy Bollywood",
-        "Naagzilla release"
-      ],
-      "newsKeywords": [
-        "Naagzilla",
-        "Kartik Aaryan",
-        "Bollywood"
-      ],
-      "canonical": "https://bfilmy.pages.dev/article/naagzilla-box-office-potential",
-      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
-      "schemaType": "NewsArticle"
     }
   }
 ]
