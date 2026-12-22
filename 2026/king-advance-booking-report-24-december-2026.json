@@ -1,8 +1,8 @@
 {
   "seo": {
-    "title": "King Advance Booking (December 24, 2026): ₹22.53 Crore Pre-Sales Tracked",
-    "metaTitle": "King Advance Booking (December 24, 2026): ₹22.53 Crore Pre-Sales Tracked",
-    "description": "Advance bookings for King (December 24, 2026, tomorrow) have reached ₹22.53 Crore across India, with 603,260 tickets pre-sold across 12,829 shows at 21.54% occupancy.",
+    "title": "King Advance Booking (December 24, 2026): ₹21.01 Crore Pre-Sales Tracked",
+    "metaTitle": "King Advance Booking (December 24, 2026): ₹21.01 Crore Pre-Sales Tracked",
+    "description": "Advance bookings for King (December 24, 2026, tomorrow) have reached ₹21.01 Crore across India, with 558,353 tickets pre-sold across 12,843 shows at 19.98% occupancy.",
     "canonical": "https://bfilmy.pages.dev/article/king-advance-booking-report-24-december-2026",
     "focusKeyword": "King Advance Booking December 24, 2026",
     "keywords": [
@@ -49,25 +49,27 @@
       "Home",
       "Articles",
       "Advance Bookings",
-      "King Adv: ₹22.53 Crore"
+      "King Adv: ₹21.01 Crore"
     ],
-    "dataSignature": "8c4291ce43cafbf4",
-    "rawGross": 225319461.39,
-    "rawSold": 603260,
+    "dataSignature": "287f1336b0ddbbf2",
+    "movieKey": "king",
+    "reportDate": "2026-12-24",
+    "rawGross": 210090400.81,
+    "rawSold": 558353,
     "date": "December 23, 2026",
     "isoDate": "2026-12-23T03:23:35+05:30",
-    "updated": "December 23, 2026 • 3:23 AM IST",
-    "updatedISO": "2026-12-23T03:23:35+05:30"
+    "updated": "December 23, 2026 • 3:54 AM IST",
+    "updatedISO": "2026-12-23T03:54:46+05:30"
   },
   "theme": {
     "accentColor": "#2563eb",
     "themeColor": "#050816"
   },
   "hero": {
-    "title": "King Advance Booking (December 24, 2026): ₹22.53 Crore Pre-Sales Tracked",
-    "shortTitle": "King Adv: ₹22.53 Crore",
-    "summary": "Advance bookings for King (December 24, 2026, tomorrow) have reached ₹22.53 Crore across India, with 603,260 tickets pre-sold across 12,829 shows at 21.54% occupancy.",
-    "excerpt": "₹22.53 Crore pre-sales for December 24, 2026 • 603,260 tickets sold • 12,829 shows tracked • 21.54% occupancy.",
+    "title": "King Advance Booking (December 24, 2026): ₹21.01 Crore Pre-Sales Tracked",
+    "shortTitle": "King Adv: ₹21.01 Crore",
+    "summary": "Advance bookings for King (December 24, 2026, tomorrow) have reached ₹21.01 Crore across India, with 558,353 tickets pre-sold across 12,843 shows at 19.98% occupancy.",
+    "excerpt": "₹21.01 Crore pre-sales for December 24, 2026 • 558,353 tickets sold • 12,843 shows tracked • 19.98% occupancy.",
     "image": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
     "thumbnail": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
     "coverImage": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
@@ -105,18 +107,18 @@
   "boxOffice": {
     "showDate": "December 24, 2026",
     "countdown": "Tomorrow",
-    "reportedAdvanceGross": "₹22.53 Crore",
-    "ticketsPreSold": "603,260",
-    "totalShows": "12,829",
-    "occupancy": "21.54%",
-    "averageTicketPrice": "₹374",
-    "fastFillingShows": "1,644",
-    "housefullShows": "142"
+    "reportedAdvanceGross": "₹21.01 Crore",
+    "ticketsPreSold": "558,353",
+    "totalShows": "12,843",
+    "occupancy": "19.98%",
+    "averageTicketPrice": "₹376",
+    "fastFillingShows": "1,567",
+    "housefullShows": "141"
   },
   "sections": [
     {
       "type": "intro",
-      "content": "<p>Upcoming release <strong>King</strong> is building strong pre-sales momentum for <strong>December 24, 2026</strong> (tomorrow), with tracked India advance bookings reaching <strong>₹22.53 Crore</strong>.</p><p>So far, <strong>603,260</strong> tickets have been pre-sold across <strong>12,829</strong> shows nationwide at <strong>21.54%</strong> occupancy.</p>"
+      "content": "<p>Upcoming release <strong>King</strong> is building strong pre-sales momentum for <strong>December 24, 2026</strong> (tomorrow), with tracked India advance bookings reaching <strong>₹21.01 Crore</strong>.</p><p>So far, <strong>558,353</strong> tickets have been pre-sold across <strong>12,843</strong> shows nationwide at <strong>19.98%</strong> occupancy.</p>"
     },
     {
       "type": "heading",
@@ -124,7 +126,7 @@
     },
     {
       "type": "content",
-      "content": "<p><strong>By Language</strong></p><ul><li><strong>Hindi</strong>: ₹22.22 Crore · 580,586 tickets · 12,276 shows</li><li><strong>Telugu</strong>: ₹25.07 Lakh · 18,372 tickets · 426 shows</li><li><strong>Tamil</strong>: ₹6.12 Lakh · 4,302 tickets · 127 shows</li></ul><p><strong>By Format</strong></p><ul><li><strong>2D</strong>: ₹22.43 Crore · 601,565 tickets · 12,798 shows</li><li><strong>DOLBY CINEMA 2D</strong>: ₹5.99 Lakh · 940 tickets · 3 shows</li><li><strong>4DX</strong>: ₹3.94 Lakh · 724 tickets · 26 shows</li><li><strong>EPIQ</strong>: ₹6,200 · 31 tickets · 2 shows</li></ul>"
+      "content": "<p><strong>By Language</strong></p><ul><li><strong>Hindi</strong>: ₹20.76 Crore · 541,396 tickets · 12,290 shows</li><li><strong>Telugu</strong>: ₹18.77 Lakh · 12,677 tickets · 426 shows</li><li><strong>Tamil</strong>: ₹6.11 Lakh · 4,280 tickets · 127 shows</li></ul><p><strong>By Format</strong></p><ul><li><strong>2D</strong>: ₹20.91 Crore · 556,642 tickets · 12,811 shows</li><li><strong>DOLBY CINEMA 2D</strong>: ₹6.00 Lakh · 941 tickets · 3 shows</li><li><strong>4DX</strong>: ₹4.00 Lakh · 739 tickets · 27 shows</li><li><strong>EPIQ</strong>: ₹6,200 · 31 tickets · 2 shows</li></ul>"
     },
     {
       "type": "heading",
@@ -132,7 +134,7 @@
     },
     {
       "type": "content",
-      "content": "<ul><li><strong>Maharashtra</strong>: ₹4.54 Crore · 103,819 tickets</li><li><strong>NCR</strong>: ₹3.20 Crore · 62,631 tickets</li><li><strong>Karnataka</strong>: ₹2.47 Crore · 50,429 tickets</li><li><strong>West Bengal</strong>: ₹2.18 Crore · 57,291 tickets</li><li><strong>Uttar Pradesh</strong>: ₹1.72 Crore · 47,679 tickets</li><li><strong>Telangana</strong>: ₹1.57 Crore · 59,703 tickets</li></ul>"
+      "content": "<ul><li><strong>Maharashtra</strong>: ₹4.35 Crore · 99,184 tickets</li><li><strong>NCR</strong>: ₹2.92 Crore · 56,952 tickets</li><li><strong>Karnataka</strong>: ₹2.40 Crore · 48,743 tickets</li><li><strong>West Bengal</strong>: ₹2.13 Crore · 55,982 tickets</li><li><strong>Uttar Pradesh</strong>: ₹1.66 Crore · 46,065 tickets</li><li><strong>Telangana</strong>: ₹1.52 Crore · 57,600 tickets</li></ul>"
     },
     {
       "type": "heading",
@@ -140,7 +142,7 @@
     },
     {
       "type": "content",
-      "content": "<ul><li><strong>Mumbai</strong> (Maharashtra): ₹2.32 Crore · 45,990 tickets</li><li><strong>Bengaluru</strong> (Karnataka): ₹2.13 Crore · 39,513 tickets</li><li><strong>Kolkata</strong> (West Bengal): ₹1.70 Crore · 41,882 tickets</li><li><strong>Delhi</strong> (NCR): ₹1.66 Crore · 32,624 tickets</li><li><strong>Hyderabad</strong> (Telangana): ₹1.46 Crore · 53,469 tickets</li><li><strong>Pune</strong> (Maharashtra): ₹79.92 Lakh · 18,611 tickets</li></ul>"
+      "content": "<ul><li><strong>Mumbai</strong> (Maharashtra): ₹2.27 Crore · 45,077 tickets</li><li><strong>Bengaluru</strong> (Karnataka): ₹2.08 Crore · 38,708 tickets</li><li><strong>Kolkata</strong> (West Bengal): ₹1.67 Crore · 41,272 tickets</li><li><strong>Delhi</strong> (NCR): ₹1.52 Crore · 30,361 tickets</li><li><strong>Hyderabad</strong> (Telangana): ₹1.41 Crore · 51,693 tickets</li><li><strong>Pune</strong> (Maharashtra): ₹75.18 Lakh · 17,616 tickets</li></ul>"
     },
     {
       "type": "heading",
@@ -148,11 +150,11 @@
     },
     {
       "type": "content",
-      "content": "<ul><li><strong>PVR</strong>: ₹6.27 Crore · 123,239 tickets · 1,704 shows</li><li><strong>INOX</strong>: ₹4.46 Crore · 97,410 tickets · 1,449 shows</li><li><strong>Cinepolis</strong>: ₹1.93 Crore · 40,564 tickets · 886 shows</li><li><strong>Miraj</strong>: ₹58.79 Lakh · 16,320 tickets · 459 shows</li><li><strong>MovieMax</strong>: ₹35.88 Lakh · 8,226 tickets · 221 shows</li></ul>"
+      "content": "<ul><li><strong>PVR</strong>: ₹5.68 Crore · 109,567 tickets · 1,713 shows</li><li><strong>INOX</strong>: ₹4.01 Crore · 85,369 tickets · 1,455 shows</li><li><strong>Cinepolis</strong>: ₹1.92 Crore · 40,281 tickets · 886 shows</li><li><strong>Miraj</strong>: ₹57.99 Lakh · 16,063 tickets · 459 shows</li><li><strong>MovieMax</strong>: ₹35.55 Lakh · 8,132 tickets · 221 shows</li></ul>"
     },
     {
       "type": "quote",
-      "content": "King advance bookings for December 24, 2026: ₹22.53 Crore pre-sales • 603,260 tickets sold across 12,829 shows."
+      "content": "King advance bookings for December 24, 2026: ₹21.01 Crore pre-sales • 558,353 tickets sold across 12,843 shows."
     },
     {
       "type": "links",

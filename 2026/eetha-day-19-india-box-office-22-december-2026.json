@@ -53,11 +53,15 @@
     ],
     "date": "December 22, 2026",
     "isoDate": "2026-12-23T03:23:35+05:30",
-    "updated": "December 23, 2026 • 3:23 AM IST",
-    "updatedISO": "2026-12-23T03:23:35+05:30",
-    "dataSignature": "aec0189c42195684",
+    "updated": "December 23, 2026 • 3:54 AM IST",
+    "updatedISO": "2026-12-23T03:54:46+05:30",
+    "dataSignature": "ef0924e5ce928d90",
     "rawGross": 35471660.4,
     "rawSold": 232918,
+    "movieKey": "eetha",
+    "reportDate": "2026-12-22",
+    "releaseDate": "2026-12-04",
+    "premiereDate": null,
     "editorialSignals": [
       "rank-2",
       "occ-healthy",
@@ -103,7 +107,8 @@
     ],
     "runtime": "2 hrs 52 mins",
     "releaseDate": "2026-12-04",
-    "certification": "UA16"
+    "certification": "UA16",
+    "source": "metadata"
   },
   "boxOffice": {
     "trackedGross": "₹3.55 Crore",
