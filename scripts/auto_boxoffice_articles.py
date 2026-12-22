@@ -22,6 +22,7 @@ import re
 import sys
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -373,6 +374,141 @@ def compute_release_day(report_date: date, meta: Optional[Dict[str, Any]]) -> Op
     return None
 
 
+
+
+def fmt_date_short(d: date) -> str:
+    return f"{d.day} {d.strftime('%b')}"
+
+
+def estimate_nett(gross: float) -> float:
+    # Standard Indian theatrical GST adjustment (18%)
+    return float(gross or 0) / 1.18
+
+
+def extract_movie_day_metrics(
+    summary: Optional[Dict[str, Any]],
+    movie_canon: str,
+    merge_lookup: Dict[str, str],
+) -> Dict[str, Any]:
+    if not isinstance(summary, dict):
+        return {"gross": 0.0, "sold": 0, "shows": 0, "totalSeats": 0}
+    target_norm = normalize_alias_key(movie_canon)
+    gross = 0.0
+    sold = 0
+    shows = 0
+    seats = 0
+    for raw_key, entry in (summary.get("movies") or {}).items():
+        if not isinstance(entry, dict):
+            continue
+        base, _, _ = parse_movie_key(raw_key)
+        canon = merge_lookup.get(normalize_alias_key(base), base)
+        if normalize_alias_key(canon) != target_norm:
+            continue
+        gross += float(entry.get("gross") or 0)
+        sold += int(entry.get("sold") or 0)
+        shows += int(entry.get("shows") or 0)
+        seats += int(entry.get("totalSeats") or 0)
+    return {"gross": gross, "sold": sold, "shows": shows, "totalSeats": seats}
+
+
+def fetch_movie_daywise_history(
+    movie_canon: str,
+    report_date: date,
+    meta: Optional[Dict[str, Any]],
+    merge_lookup: Dict[str, str],
+    today_ist: date,
+    current_day_summary: Optional[Dict[str, Any]] = None,
+    day_cache: Optional[Dict[date, Optional[Dict[str, Any]]]] = None,
+    max_days: int = 30,
+) -> List[Dict[str, Any]]:
+    if not meta or not meta.get("releaseDate"):
+        return []
+    try:
+        rel_date = date.fromisoformat(str(meta["releaseDate"])[:10])
+    except ValueError:
+        return []
+    total_days = (report_date - rel_date).days + 1
+    if total_days < 1 or total_days > 120:
+        return []
+    start_day = max(1, total_days - max_days + 1)
+    dates_needed = [rel_date + timedelta(days=i - 1) for i in range(start_day, total_days + 1)]
+
+    cache = day_cache if day_cache is not None else {}
+    if current_day_summary is not None:
+        cache[report_date] = current_day_summary
+
+    missing_dates = [d for d in dates_needed if d not in cache]
+    if missing_dates:
+        def _load(d: date) -> Tuple[date, Optional[Dict[str, Any]]]:
+            data, _ = load_summary_for_date("daily", d, today_ist)
+            return d, data
+
+        with ThreadPoolExecutor(max_workers=6) as ex:
+            for d, data in ex.map(_load, missing_dates):
+                cache[d] = data
+
+    rows: List[Dict[str, Any]] = []
+    for day_idx, d in zip(range(start_day, total_days + 1), dates_needed):
+        metrics = extract_movie_day_metrics(cache.get(d), movie_canon, merge_lookup)
+        if metrics["gross"] <= 0 and metrics["shows"] <= 0 and d != report_date:
+            continue
+        rows.append({
+            "day": day_idx,
+            "date": d.isoformat(),
+            "dateShort": fmt_date_short(d),
+            "gross": metrics["gross"],
+            "nett": estimate_nett(metrics["gross"]),
+            "sold": metrics["sold"],
+            "shows": metrics["shows"],
+        })
+    return rows
+
+
+def render_daywise_table_html(rows: List[Dict[str, Any]]) -> Tuple[str, Dict[str, Any]]:
+    total_gross = sum(r["gross"] for r in rows)
+    total_nett = sum(r["nett"] for r in rows)
+    total_shows = sum(r["shows"] for r in rows)
+    total_sold = sum(r["sold"] for r in rows)
+
+    body_rows = "".join(
+        f"<tr>"
+        f"<td><strong>Day {r['day']}</strong> ({esc(r['dateShort'])})</td>"
+        f'<td class="mono">{esc(fmt_inr_short(r["nett"]))}</td>'
+        f'<td class="mono">{esc(fmt_int(r["shows"]))}</td>'
+        f'<td class="mono"><strong>{esc(fmt_inr_short(r["gross"]))}</strong></td>'
+        f"</tr>"
+        for r in rows
+    )
+    table_html = (
+        '<div class="pt-table-wrap">'
+        '<table class="pt-table">'
+        "<thead><tr>"
+        "<th>Day</th>"
+        "<th>Nett (Est.)</th>"
+        "<th>Shows</th>"
+        "<th>Gross</th>"
+        "</tr></thead>"
+        f"<tbody>{body_rows}</tbody>"
+        "<tfoot><tr>"
+        "<td><strong>Total</strong></td>"
+        f'<td class="mono"><strong>{esc(fmt_inr_short(total_nett))}</strong></td>'
+        f'<td class="mono"><strong>{esc(fmt_int(total_shows))}</strong></td>'
+        f'<td class="mono"><strong>{esc(fmt_inr_short(total_gross))}</strong></td>'
+        "</tr></tfoot>"
+        "</table>"
+        "</div>"
+        "<p><small>Note: Nett figures are estimated using standard 18% GST adjustment on tracked India gross collections.</small></p>"
+    )
+    totals_info = {
+        "totalGross": total_gross,
+        "totalNett": total_nett,
+        "totalShows": total_shows,
+        "totalSold": total_sold,
+        "daysCount": len(rows),
+    }
+    return table_html, totals_info
+
+
 def make_summary_entry(full_doc: Dict[str, Any]) -> Dict[str, Any]:
     meta = full_doc["meta"]
     hero = full_doc["hero"]
@@ -621,6 +757,7 @@ def build_movie_spotlight(
     hero_image: str,
     existing_iso: Optional[str],
     rank: int,
+    daywise_rows: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     date_long = fmt_date_long(report_date)
     day_num = compute_release_day(report_date, meta)
@@ -692,6 +829,15 @@ def build_movie_spotlight(
     }
     if day_num:
         bo_fields["releaseDay"] = f"Day {day_num}"
+    if daywise_rows:
+        _, dw_totals = render_daywise_table_html(daywise_rows)
+        bo_fields["totalTrackedIndiaGross"] = fmt_inr_short(dw_totals["totalGross"])
+        bo_fields["totalTrackedIndiaNettEst"] = fmt_inr_short(dw_totals["totalNett"])
+        bo_fields["totalTrackedShows"] = fmt_int(dw_totals["totalShows"])
+        bo_fields["dayWise"] = {
+            f"day{r['day']} ({r['dateShort']})": f"Nett {fmt_inr_short(r['nett'])} | {fmt_int(r['shows'])} shows | Gross {fmt_inr_short(r['gross'])}"
+            for r in daywise_rows
+        }
     for lg, v in lang_sorted[:4]:
         if v["gross"] > 0:
             bo_fields[f"{slugify(lg).replace('-', '')}Gross"] = fmt_inr_short(v["gross"])
@@ -728,6 +874,14 @@ def build_movie_spotlight(
                 f"fast-filling and {esc(fmt_int(movie['housefull']))} housefull shows.</p>"
             ),
         },
+        *(
+            [
+                {"type": "heading", "title": f"{movie['name']} Day-Wise Box Office Collection"},
+                {"type": "content", "content": render_daywise_table_html(daywise_rows)[0]},
+            ]
+            if daywise_rows
+            else []
+        ),
         {"type": "heading", "title": "Language-Wise & Format Breakdown"},
         {
             "type": "content",
@@ -1284,6 +1438,7 @@ def main() -> int:
                 generated_docs.append(roundup_doc)
 
                 spotlights_written = 0
+                day_cache: Dict[date, Optional[Dict[str, Any]]] = {target_daily_date: daily_data}
                 for idx, mv in enumerate(movies[:MAX_SPOTLIGHTS_PER_DAY], 1):
                     if mv["gross"] < MIN_SPOTLIGHT_GROSS and mv["sold"] < MIN_SPOTLIGHT_SOLD:
                         continue
@@ -1293,6 +1448,17 @@ def main() -> int:
                     day_slug = f"day-{day_num}" if day_num else fmt_date_slug(target_daily_date)
                     sp_slug = f"{mv['slug']}-{day_slug}-india-box-office-{fmt_date_slug(target_daily_date)}"
                     sp_path = os.path.join(str(target_daily_date.year), f"{sp_slug}.json")
+                    daywise_rows = fetch_movie_daywise_history(
+                        mv["name"],
+                        target_daily_date,
+                        mv_meta,
+                        merge_lookup,
+                        today_ist,
+                        current_day_summary=daily_data,
+                        day_cache=day_cache,
+                    )
+                    if daywise_rows:
+                        print(f"[DAYWISE] {mv['name']}: built {len(daywise_rows)}-day table (Total {fmt_inr_short(sum(r['gross'] for r in daywise_rows))})")
                     sp_doc = build_movie_spotlight(
                         mv,
                         target_daily_date,
@@ -1301,6 +1467,7 @@ def main() -> int:
                         mv_img,
                         load_existing_iso_date(sp_path),
                         idx,
+                        daywise_rows=daywise_rows,
                     )
                     write_article(sp_doc, args.dry_run)
                     generated_docs.append(sp_doc)
