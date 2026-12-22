@@ -15,6 +15,7 @@ Zero secrets required.
 from __future__ import annotations
 
 import argparse
+import difflib
 import hashlib
 import html
 import json
@@ -120,25 +121,255 @@ def esc(val: Any) -> str:
     return html.escape(str(val if val is not None else ""), quote=True)
 
 
+_ROMAN_TOKENS = {"i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x"}
+
+
+def normalize_movie_text(name: str) -> str:
+    s = re.sub(r"\[[^\]]*\]", " ", str(name or ""))
+    s = re.sub(r"\([^)]*\)", " ", s)
+    s = s.lower().replace("&", " and ")
+    s = re.sub(r"[^a-z0-9\s]+", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
 def normalize_alias_key(name: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "", str(name or "").lower())
+    return normalize_movie_text(name).replace(" ", "")
 
 
-def build_merge_lookup(merged_map: Any) -> Dict[str, str]:
-    lookup: Dict[str, str] = {}
-    if not isinstance(merged_map, dict):
-        return lookup
-    for canonical, aliases in merged_map.items():
-        canon = str(canonical or "").strip()
-        if not canon:
-            continue
-        lookup[normalize_alias_key(canon)] = canon
-        if isinstance(aliases, list):
+def movie_digits_key(name: str) -> str:
+    return "-".join(re.findall(r"\d+", normalize_movie_text(name)))
+
+
+def normalize_iso_date(raw: Any) -> Optional[str]:
+    if raw is None or raw == "":
+        return None
+    s = str(raw).strip()
+    m = re.match(r"^(\d{4})[-/](\d{1,2})[-/](\d{1,2})", s)
+    if m:
+        y, mo, da = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        try:
+            return date(y, mo, da).isoformat()
+        except ValueError:
+            return None
+    digits = re.sub(r"[^0-9]", "", s)
+    if len(digits) == 8:
+        try:
+            return date(int(digits[:4]), int(digits[4:6]), int(digits[6:8])).isoformat()
+        except ValueError:
+            return None
+    return None
+
+
+def is_safe_fuzzy_match(raw_a: str, raw_b: str) -> bool:
+    """Safe fuzzy matcher protecting sequel numbers (War vs War 2, Dune 2 vs Dune 3) and Roman numerals."""
+    na = normalize_movie_text(raw_a)
+    nb = normalize_movie_text(raw_b)
+    if not na or not nb:
+        return False
+    if na == nb:
+        return True
+    a = na.replace(" ", "")
+    b = nb.replace(" ", "")
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    if movie_digits_key(na) != movie_digits_key(nb):
+        return False
+    ta = na.split(" ")
+    tb = nb.split(" ")
+    if ta[-1] != tb[-1] and ta[-1] in _ROMAN_TOKENS and tb[-1] in _ROMAN_TOKENS:
+        return False
+    la, lb = len(a), len(b)
+    min_len = min(la, lb)
+    if min_len < 5:
+        return False
+    # Exact 1-edit match (with doubled-letter safety at len 5)
+    if abs(la - lb) == 0:
+        mismatches = sum(1 for x, y in zip(a, b) if x != y)
+        if mismatches == 1:
+            return True
+    elif abs(la - lb) == 1:
+        shorter, longer = (a, b) if la < lb else (b, a)
+        i = j = 0
+        skipped = False
+        skip_idx = -1
+        while i < len(shorter) and j < len(longer):
+            if shorter[i] == longer[j]:
+                i += 1
+                j += 1
+            elif not skipped:
+                skipped = True
+                skip_idx = j
+                j += 1
+            else:
+                skipped = False
+                break
+        if skipped or (i == len(shorter) and j == len(longer)):
+            if not skipped:
+                skip_idx = len(longer) - 1
+            if min_len == 5:
+                ch = longer[skip_idx]
+                return (skip_idx > 0 and longer[skip_idx - 1] == ch) or (
+                    skip_idx + 1 < len(longer) and longer[skip_idx + 1] == ch
+                )
+            return True
+    # High-confidence SequenceMatcher for longer titles (typos/spacing/subtitles)
+    if min_len >= 7:
+        ratio = difflib.SequenceMatcher(None, a, b).ratio()
+        if ratio >= 0.89:
+            return True
+        if min_len >= 12 and ta[0] == tb[0] and ratio >= 0.85:
+            return True
+    return False
+
+
+class MergeIndex:
+    """Unified mergedmovies.json index supporting legacy arrays, flat strings, and rich override objects."""
+
+    def __init__(self) -> None:
+        self.by_norm: Dict[str, str] = {}
+        self.by_compact: Dict[str, str] = {}
+        self.by_slug: Dict[str, str] = {}
+        self.aliases_by_canon: Dict[str, List[str]] = {}
+        self.overrides_by_canon: Dict[str, Dict[str, Any]] = {}
+
+    def _ensure_override(self, canon: str) -> Dict[str, Any]:
+        ov = self.overrides_by_canon.get(canon)
+        if ov is None:
+            ov = {"name": canon, "aliases": [canon], "releaseDate": None, "premiereDate": None}
+            self.overrides_by_canon[canon] = ov
+        return ov
+
+    def register(self, alias: str, canon: str) -> None:
+        c = str(canon or "").strip()
+        a = str(alias or "").strip()
+        if not c or not a:
+            return
+        na = normalize_movie_text(a)
+        ca = na.replace(" ", "")
+        sa = slugify(a)
+        if na:
+            self.by_norm[na] = c
+        if ca:
+            self.by_compact[ca] = c
+        if sa:
+            self.by_slug[sa] = c
+        al_list = self.aliases_by_canon.setdefault(c, [])
+        if a not in al_list:
+            al_list.append(a)
+        if c not in al_list:
+            al_list.append(c)
+        ov = self._ensure_override(c)
+        if a not in ov["aliases"]:
+            ov["aliases"].append(a)
+        if c not in ov["aliases"]:
+            ov["aliases"].append(c)
+
+    def resolve_canon(self, raw_title: str) -> Optional[str]:
+        t = str(raw_title or "").strip()
+        if not t:
+            return None
+        na = normalize_movie_text(t)
+        ca = na.replace(" ", "")
+        sa = slugify(t)
+        hit = self.by_norm.get(na) or self.by_compact.get(ca) or self.by_slug.get(sa)
+        if hit:
+            return hit
+        # Safe fuzzy fallback against registered mergedmovies.json entries
+        for canon, aliases in self.aliases_by_canon.items():
             for alias in aliases:
-                ak = normalize_alias_key(str(alias or ""))
-                if ak:
-                    lookup[ak] = canon
-    return lookup
+                if is_safe_fuzzy_match(t, alias):
+                    return canon
+        return None
+
+    def get_override(self, raw_title: str) -> Optional[Dict[str, Any]]:
+        canon = self.resolve_canon(raw_title)
+        if not canon:
+            return None
+        return self.overrides_by_canon.get(canon)
+
+    def get(self, key: str, default: str = "") -> str:
+        """Dict-compatible helper for existing callers."""
+        return self.resolve_canon(key) or default
+
+
+def build_merge_lookup(merged_map: Any) -> MergeIndex:
+    idx = MergeIndex()
+    if not isinstance(merged_map, dict):
+        return idx
+    for key, val in merged_map.items():
+        clean_key = str(key or "").strip()
+        if not clean_key:
+            continue
+        if isinstance(val, list):
+            # Legacy schema: { "Canonical Name": ["Alias 1", "Alias 2"] }
+            idx.register(clean_key, clean_key)
+            for alias in val:
+                if isinstance(alias, str) and alias.strip():
+                    idx.register(alias, clean_key)
+        elif isinstance(val, str) and val.strip():
+            # Flat fallback schema: { "Alias": "Canonical Name" }
+            idx.register(clean_key, val.strip())
+        elif isinstance(val, dict):
+            # Rich override schema: { "Key": { "name"?, "aliases"?, "releaseDate"?, "premiereDate"? } }
+            raw_name = val.get("name")
+            canon = raw_name.strip() if isinstance(raw_name, str) and raw_name.strip() else clean_key
+            idx.register(clean_key, canon)
+            idx.register(canon, canon)
+            aliases = val.get("aliases")
+            if isinstance(aliases, list):
+                for alias in aliases:
+                    if isinstance(alias, str) and alias.strip():
+                        idx.register(alias, canon)
+            ov = idx._ensure_override(canon)
+            rel = normalize_iso_date(val.get("releaseDate") or val.get("release_date"))
+            prem = normalize_iso_date(
+                val.get("premiereDate")
+                or val.get("premiere_date")
+                or val.get("premieres")
+                or val.get("premiere")
+            )
+            if rel:
+                ov["releaseDate"] = rel
+            if prem:
+                ov["premiereDate"] = prem
+    return idx
+
+
+def resolve_effective_movie_meta(
+    raw_name: str,
+    api_meta: Optional[Dict[str, Any]],
+    merge_index: MergeIndex,
+) -> Dict[str, Any]:
+    """Enforces strict precedence: mergedmovies.json > metadata.json for name, releaseDate, premiereDate."""
+    merged_meta: Dict[str, Any] = dict(api_meta) if isinstance(api_meta, dict) else {}
+    ov = merge_index.get_override(raw_name)
+    if not ov and merged_meta.get("name"):
+        ov = merge_index.get_override(str(merged_meta["name"]))
+
+    api_name = str(merged_meta.get("name") or "").strip() or None
+    api_rel = normalize_iso_date(merged_meta.get("releaseDate"))
+    api_prem = normalize_iso_date(
+        merged_meta.get("premiereDate") or merged_meta.get("premieres") or merged_meta.get("premiere")
+    )
+
+    eff_name = (ov["name"] if ov and ov.get("name") else None) or api_name or raw_name
+    eff_rel = (ov["releaseDate"] if ov and ov.get("releaseDate") else None) or api_rel
+    eff_prem = (ov["premiereDate"] if ov and ov.get("premiereDate") else None) or api_prem
+
+    merged_meta["name"] = eff_name
+    if eff_rel:
+        merged_meta["releaseDate"] = eff_rel
+    if eff_prem:
+        merged_meta["premiereDate"] = eff_prem
+    merged_meta["_overrideSource"] = {
+        "name": "merged" if (ov and ov.get("name")) else ("metadata" if api_name else "raw"),
+        "releaseDate": "merged" if (ov and ov.get("releaseDate")) else ("metadata" if api_rel else "none"),
+        "premiereDate": "merged" if (ov and ov.get("premiereDate")) else ("metadata" if api_prem else "none"),
+        "aliases": list(ov["aliases"]) if ov else [],
+    }
+    return merged_meta
 
 
 def parse_movie_key(raw_key: str) -> Tuple[str, str, str]:
@@ -181,7 +412,7 @@ def load_summary_for_date(folder: str, target_date: date, today_ist: date) -> Tu
     return None, urls[0]
 
 
-def aggregate_movies(summary: Dict[str, Any], merge_lookup: Dict[str, str]) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+def aggregate_movies(summary: Dict[str, Any], merge_lookup: MergeIndex) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     raw_movies = summary.get("movies") or {}
     grouped: Dict[str, Dict[str, Any]] = {}
     all_states: Dict[str, Dict[str, float]] = {}
@@ -199,7 +430,7 @@ def aggregate_movies(summary: Dict[str, Any], merge_lookup: Dict[str, str]) -> T
         if not isinstance(entry, dict):
             continue
         base, fmt, lang = parse_movie_key(raw_key)
-        canon = merge_lookup.get(normalize_alias_key(base), base)
+        canon = merge_lookup.resolve_canon(base) or base
         if not canon:
             continue
 
@@ -530,11 +761,13 @@ def estimate_nett(gross: float) -> float:
 def extract_movie_day_metrics(
     summary: Optional[Dict[str, Any]],
     movie_canon: str,
-    merge_lookup: Dict[str, str],
+    merge_lookup: MergeIndex,
 ) -> Dict[str, Any]:
     if not isinstance(summary, dict):
         return {"gross": 0.0, "sold": 0, "shows": 0, "totalSeats": 0}
-    target_norm = normalize_alias_key(movie_canon)
+    target_canon = merge_lookup.resolve_canon(movie_canon) or movie_canon
+    target_norm = normalize_alias_key(target_canon)
+    target_slug = slugify(target_canon)
     gross = 0.0
     sold = 0
     shows = 0
@@ -543,8 +776,12 @@ def extract_movie_day_metrics(
         if not isinstance(entry, dict):
             continue
         base, _, _ = parse_movie_key(raw_key)
-        canon = merge_lookup.get(normalize_alias_key(base), base)
-        if normalize_alias_key(canon) != target_norm:
+        canon = merge_lookup.resolve_canon(base) or base
+        if (
+            normalize_alias_key(canon) != target_norm
+            and slugify(canon) != target_slug
+            and not is_safe_fuzzy_match(canon, target_canon)
+        ):
             continue
         gross += float(entry.get("gross") or 0)
         sold += int(entry.get("sold") or 0)
@@ -557,7 +794,7 @@ def fetch_movie_daywise_history(
     movie_canon: str,
     report_date: date,
     meta: Optional[Dict[str, Any]],
-    merge_lookup: Dict[str, str],
+    merge_lookup: MergeIndex,
     today_ist: date,
     current_day_summary: Optional[Dict[str, Any]] = None,
     day_cache: Optional[Dict[date, Optional[Dict[str, Any]]]] = None,
@@ -569,11 +806,25 @@ def fetch_movie_daywise_history(
         rel_date = date.fromisoformat(str(meta["releaseDate"])[:10])
     except ValueError:
         return []
+    prem_date: Optional[date] = None
+    if meta.get("premiereDate"):
+        try:
+            cand_prem = date.fromisoformat(str(meta["premiereDate"])[:10])
+            if cand_prem < rel_date and cand_prem <= report_date:
+                prem_date = cand_prem
+        except ValueError:
+            prem_date = None
+
     total_days = (report_date - rel_date).days + 1
-    if total_days < 1 or total_days > 120:
+    if total_days < 0 or total_days > 120:
         return []
-    start_day = max(1, total_days - max_days + 1)
-    dates_needed = [rel_date + timedelta(days=i - 1) for i in range(start_day, total_days + 1)]
+    # Allow premiere-only report (report_date == prem_date) cleanly as Day 0
+    if total_days == 0 and prem_date is None:
+        return []
+
+    start_day = max(1, total_days - max_days + 1) if total_days >= 1 else 1
+    run_dates = [rel_date + timedelta(days=i - 1) for i in range(start_day, total_days + 1)] if total_days >= 1 else []
+    dates_needed = ([prem_date] if prem_date is not None else []) + run_dates
 
     cache = day_cache if day_cache is not None else {}
     if current_day_summary is not None:
@@ -590,12 +841,29 @@ def fetch_movie_daywise_history(
                 cache[d] = data
 
     rows: List[Dict[str, Any]] = []
-    for day_idx, d in zip(range(start_day, total_days + 1), dates_needed):
+    if prem_date is not None:
+        pm = extract_movie_day_metrics(cache.get(prem_date), movie_canon, merge_lookup)
+        if pm["gross"] > 0 or pm["shows"] > 0 or prem_date == report_date:
+            rows.append({
+                "day": 0,
+                "isPremiere": True,
+                "label": "Premieres",
+                "date": prem_date.isoformat(),
+                "dateShort": fmt_date_short(prem_date),
+                "gross": pm["gross"],
+                "nett": estimate_nett(pm["gross"]),
+                "sold": pm["sold"],
+                "shows": pm["shows"],
+            })
+
+    for day_idx, d in zip(range(start_day, total_days + 1), run_dates):
         metrics = extract_movie_day_metrics(cache.get(d), movie_canon, merge_lookup)
         if metrics["gross"] <= 0 and metrics["shows"] <= 0 and d != report_date:
             continue
         rows.append({
             "day": day_idx,
+            "isPremiere": False,
+            "label": f"Day {day_idx}",
             "date": d.isoformat(),
             "dateShort": fmt_date_short(d),
             "gross": metrics["gross"],
@@ -612,15 +880,18 @@ def render_daywise_table_html(rows: List[Dict[str, Any]]) -> Tuple[str, Dict[str
     total_shows = sum(r["shows"] for r in rows)
     total_sold = sum(r["sold"] for r in rows)
 
-    body_rows = "".join(
-        f"<tr>"
-        f"<td><strong>Day {r['day']}</strong> ({esc(r['dateShort'])})</td>"
-        f'<td class="mono">{esc(fmt_inr_short(r["nett"]))}</td>'
-        f'<td class="mono">{esc(fmt_int(r["shows"]))}</td>'
-        f'<td class="mono"><strong>{esc(fmt_inr_short(r["gross"]))}</strong></td>'
-        f"</tr>"
-        for r in rows
-    )
+    row_chunks: List[str] = []
+    for r in rows:
+        day_label = r.get("label") or ("Premieres" if r.get("isPremiere") else "Day " + str(r["day"]))
+        row_chunks.append(
+            "<tr>"
+            f"<td><strong>{esc(day_label)}</strong> ({esc(r['dateShort'])})</td>"
+            f'<td class="mono">{esc(fmt_inr_short(r["nett"]))}</td>'
+            f'<td class="mono">{esc(fmt_int(r["shows"]))}</td>'
+            f'<td class="mono"><strong>{esc(fmt_inr_short(r["gross"]))}</strong></td>'
+            "</tr>"
+        )
+    body_rows = "".join(row_chunks)
     table_html = (
         '<div class="pt-table-wrap">'
         '<table class="pt-table">'
@@ -946,9 +1217,11 @@ def build_movie_spotlight(
     daywise_rows: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     date_long = fmt_date_long(report_date)
-    day_num = compute_release_day(report_date, meta)
-    day_tag = f"Day {day_num}" if day_num else date_long
-    day_slug = f"day-{day_num}" if day_num else fmt_date_slug(report_date)
+    eff_prem_str = normalize_iso_date(meta.get("premiereDate")) if meta else None
+    is_premiere_report = bool(eff_prem_str and report_date.isoformat() == eff_prem_str)
+    day_num = 0 if is_premiere_report else compute_release_day(report_date, meta)
+    day_tag = "Premieres (Day 0)" if is_premiere_report else (f"Day {day_num}" if day_num else date_long)
+    day_slug = "premieres" if is_premiere_report else (f"day-{day_num}" if day_num else fmt_date_slug(report_date))
     slug = f"{movie['slug']}-{day_slug}-india-box-office-{fmt_date_slug(report_date)}"
     gross_val = float(movie["gross"] or 0)
     gross_str = fmt_inr_short(gross_val)
@@ -1052,7 +1325,7 @@ def build_movie_spotlight(
         bo_fields["totalTrackedIndiaNettEst"] = fmt_inr_short(dw_totals["totalNett"])
         bo_fields["totalTrackedShows"] = fmt_int(dw_totals["totalShows"])
         bo_fields["dayWise"] = {
-            f"day{r['day']} ({r['dateShort']})": f"Nett {fmt_inr_short(r['nett'])} | {fmt_int(r['shows'])} shows | Gross {fmt_inr_short(r['gross'])}"
+            (f"premieres ({r['dateShort']})" if r.get("isPremiere") else f"day{r['day']} ({r['dateShort']})"): f"Nett {fmt_inr_short(r['nett'])} | {fmt_int(r['shows'])} shows | Gross {fmt_inr_short(r['gross'])}"
             for r in daywise_rows
         }
 
@@ -1069,10 +1342,15 @@ def build_movie_spotlight(
         "formats": [fm for fm, _ in fmt_sorted[:5]],
     }
     if meta:
-        for mk, ok in [("genres", "genres"), ("duration", "runtime"), ("releaseDate", "releaseDate"), ("rating", "certification")]:
+        for mk, ok in [("genres", "genres"), ("duration", "runtime"), ("releaseDate", "releaseDate"), ("premiereDate", "premiereDate"), ("rating", "certification")]:
             if meta.get(mk):
                 movie_meta_obj[ok] = meta[mk]
+        if meta.get("_overrideSource"):
+            movie_meta_obj["source"] = meta["_overrideSource"].get("releaseDate")
 
+    eff_name = str(movie["name"])
+    eff_rel = str((meta or {}).get("releaseDate") or "")
+    eff_prem = str((meta or {}).get("premiereDate") or "")
     sig = compute_signature({
         "gross": round(gross_val, -3),
         "sold": movie["sold"],
@@ -1080,6 +1358,9 @@ def build_movie_spotlight(
         "occ": round(movie["occupancy"], 2),
         "dw_total": round(total_dw_gross, -3),
         "dw_days": len(daywise_rows or []),
+        "effectiveName": eff_name,
+        "effectiveReleaseDate": eff_rel,
+        "effectivePremiereDate": eff_prem,
     })
     editorial_signals = [f"rank-{rank}", f"occ-{occ_tier}", f"hot-{round(hot_pct)}pct"]
     if day_num:
@@ -1215,6 +1496,10 @@ def build_movie_spotlight(
             "dataSignature": sig,
             "rawGross": round(gross_val, 2),
             "rawSold": movie["sold"],
+            "movieKey": movie["slug"],
+            "reportDate": report_date.isoformat(),
+            "releaseDate": eff_rel or None,
+            "premiereDate": eff_prem or None,
             "editorialSignals": editorial_signals,
         },
         "theme": {"accentColor": "#dc2626", "themeColor": "#050816"},
@@ -1461,6 +1746,8 @@ def build_upcoming_advance_spotlight(
             movie_meta_obj["runtime"] = meta["duration"]
         if meta.get("releaseDate"):
             movie_meta_obj["releaseDate"] = meta["releaseDate"]
+        if meta.get("premiereDate"):
+            movie_meta_obj["premiereDate"] = meta["premiereDate"]
         if meta.get("rating"):
             movie_meta_obj["certification"] = meta["rating"]
 
@@ -1553,7 +1840,9 @@ def build_upcoming_advance_spotlight(
             "categories": ["Advance Bookings", "Box Office", primary_lang],
             "tags": [movie["name"], f"{movie['name']} Advance Booking", "Pre-Sales", primary_lang, date_long],
             "breadcrumbs": ["Home", "Articles", "Advance Bookings", short_title],
-            "dataSignature": compute_signature({"gross": round(movie["gross"], -3), "sold": movie["sold"], "shows": movie["shows"], "occ": round(movie["occupancy"], 2)}),
+            "dataSignature": compute_signature({"gross": round(movie["gross"], -3), "sold": movie["sold"], "shows": movie["shows"], "occ": round(movie["occupancy"], 2), "effectiveName": movie["name"], "effectiveReleaseDate": str((meta or {}).get("releaseDate") or ""), "effectivePremiereDate": str((meta or {}).get("premiereDate") or "")}),
+            "movieKey": movie["slug"],
+            "reportDate": show_date.isoformat(),
             "rawGross": round(movie["gross"], 2),
             "rawSold": movie["sold"],
             "date": fmt_date_long(now_ist.date()),
@@ -1634,6 +1923,19 @@ def update_latest_index(new_docs: List[Dict[str, Any]], dry_run: bool) -> None:
             by_slug[str(item["slug"])] = item
     for doc in new_docs:
         entry = make_summary_entry(doc)
+        dmeta = doc.get("meta") or {}
+        mkey = dmeta.get("movieKey")
+        rdate = dmeta.get("reportDate")
+        if mkey and rdate and entry["slug"].endswith(f"-india-box-office-{fmt_date_slug(date.fromisoformat(str(rdate)))}"):
+            stale = [
+                sl for sl, it in by_slug.items()
+                if sl != entry["slug"]
+                and str(sl).startswith(f"{mkey}-")
+                and str(sl).endswith(f"-india-box-office-{fmt_date_slug(date.fromisoformat(str(rdate)))}")
+            ]
+            for sl in stale:
+                print(f"[OVERRIDE-CORRECTION] Replacing stale index entry {sl} -> {entry['slug']}")
+                by_slug.pop(sl, None)
         by_slug[entry["slug"]] = entry
 
     def sort_key(item: Dict[str, Any]) -> str:
@@ -1688,7 +1990,9 @@ def main() -> int:
             if totals["gross"] >= MIN_ROUNDUP_GROSS and movies:
                 roundup_slug = f"all-india-box-office-report-{fmt_date_slug(target_daily_date)}"
                 roundup_path = os.path.join(str(target_daily_date.year), f"{roundup_slug}.json")
-                leader_meta = fetch_movie_metadata(movies[0]["slug"])
+                leader_api_meta = fetch_movie_metadata(movies[0]["slug"])
+                leader_meta = resolve_effective_movie_meta(movies[0]["name"], leader_api_meta, merge_lookup)
+                movies[0]["name"] = leader_meta["name"]
                 hero_img = resolve_hero_image(movies[0]["slug"], leader_meta)
                 roundup_doc = build_daily_roundup(
                     target_daily_date,
@@ -1707,10 +2011,18 @@ def main() -> int:
                 for idx, mv in enumerate(movies[:MAX_SPOTLIGHTS_PER_DAY], 1):
                     if mv["gross"] < MIN_SPOTLIGHT_GROSS and mv["sold"] < MIN_SPOTLIGHT_SOLD:
                         continue
-                    mv_meta = leader_meta if idx == 1 else fetch_movie_metadata(mv["slug"])
+                    mv_raw_meta = leader_meta if idx == 1 else fetch_movie_metadata(mv["slug"])
+                    mv_meta = resolve_effective_movie_meta(mv["name"], mv_raw_meta, merge_lookup)
+                    mv["name"] = mv_meta["name"]
+                    if mv_meta.get("_overrideSource", {}).get("releaseDate") == "merged":
+                        print(f"[OVERRIDE] {mv['name']}: releaseDate={mv_meta.get('releaseDate')} (from mergedmovies.json)")
+                    if mv_meta.get("_overrideSource", {}).get("premiereDate") == "merged":
+                        print(f"[OVERRIDE] {mv['name']}: premiereDate={mv_meta.get('premiereDate')} (from mergedmovies.json)")
                     mv_img = resolve_hero_image(mv["slug"], mv_meta)
-                    day_num = compute_release_day(target_daily_date, mv_meta)
-                    day_slug = f"day-{day_num}" if day_num else fmt_date_slug(target_daily_date)
+                    prem_str = normalize_iso_date(mv_meta.get("premiereDate"))
+                    is_prem_day = bool(prem_str and target_daily_date.isoformat() == prem_str)
+                    day_num = 0 if is_prem_day else compute_release_day(target_daily_date, mv_meta)
+                    day_slug = "premieres" if is_prem_day else (f"day-{day_num}" if day_num else fmt_date_slug(target_daily_date))
                     sp_slug = f"{mv['slug']}-{day_slug}-india-box-office-{fmt_date_slug(target_daily_date)}"
                     sp_path = os.path.join(str(target_daily_date.year), f"{sp_slug}.json")
                     daywise_rows = fetch_movie_daywise_history(
@@ -1791,7 +2103,9 @@ def main() -> int:
                 print(f"[UPCOMING] Found {mv['name']} for {scan_date.isoformat()} ({fmt_inr_short(mv['gross'])}) from {up_url}")
         upcoming_candidates.sort(key=lambda t: t[2]["gross"], reverse=True)
         for d_off, scan_date, mv in upcoming_candidates[:MAX_UPCOMING_SPOTLIGHTS]:
-            mv_meta = fetch_movie_metadata(mv["slug"])
+            mv_api_meta = fetch_movie_metadata(mv["slug"])
+            mv_meta = resolve_effective_movie_meta(mv["name"], mv_api_meta, merge_lookup)
+            mv["name"] = mv_meta["name"]
             mv_img = resolve_hero_image(mv["slug"], mv_meta)
             up_slug = f"{mv['slug']}-advance-booking-report-{fmt_date_slug(scan_date)}"
             up_path = os.path.join(str(now_ist.year), f"{up_slug}.json")
