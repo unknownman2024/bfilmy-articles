@@ -606,19 +606,25 @@ def url_is_live(url: str, timeout: int = 6) -> bool:
 
 
 def resolve_hero_image(movie_slug: Optional[str], meta: Optional[Dict[str, Any]]) -> str:
-    candidates: List[str] = []
+    """Strictly prioritizes verified landscape (16:9) posters for OG / Google News / Discover."""
+    landscape_candidates: List[str] = []
+    portrait_candidates: List[str] = []
     if movie_slug and meta and isinstance(meta.get("images"), dict):
         land = meta["images"].get("landscape")
-        if isinstance(land, dict) and land.get("file"):
-            candidates.append(f"{IMAGE_META_BASE}/{movie_slug}/{land['file']}")
+        if isinstance(land, dict):
+            if land.get("file"):
+                landscape_candidates.append(f"{IMAGE_META_BASE}/{movie_slug}/{land['file']}")
+            if isinstance(land.get("sourceUrl"), str) and land["sourceUrl"].startswith("https://"):
+                landscape_candidates.append(land["sourceUrl"])
         poster = meta["images"].get("poster")
         if isinstance(poster, dict) and poster.get("file"):
-            candidates.append(f"{IMAGE_META_BASE}/{movie_slug}/{poster['file']}")
+            portrait_candidates.append(f"{IMAGE_META_BASE}/{movie_slug}/{poster['file']}")
     if movie_slug:
-        candidates.append(f"{IMAGE_META_BASE}/{movie_slug}/landscape-poster.jpg")
-        candidates.append(f"{IMAGE_META_BASE}/{movie_slug}/poster.jpg")
+        landscape_candidates.append(f"{IMAGE_META_BASE}/{movie_slug}/landscape-poster.jpg")
+        portrait_candidates.append(f"{IMAGE_META_BASE}/{movie_slug}/poster.jpg")
+
     seen = set()
-    for url in candidates:
+    for url in landscape_candidates + portrait_candidates:
         if url in seen:
             continue
         seen.add(url)
@@ -1907,6 +1913,500 @@ def build_upcoming_advance_spotlight(
     }
 
 
+
+# ─────────────────────────────────────────────────────────────────────────────
+# International Box Office & Advance Bookings (North America, Nepal, Malaysia, Sri Lanka)
+# ─────────────────────────────────────────────────────────────────────────────
+
+def clean_overseas_movie_name(raw_name: str) -> str:
+    s = str(raw_name or "").strip()
+    s = re.sub(r"\[[^\]]*\]", " ", s)
+    s = re.sub(r"\([^)]*\)", " ", s)
+    s = re.sub(r"\s+", " ", s).strip(" -–—:|")
+    return s or str(raw_name or "").strip()
+
+
+def fmt_currency(amount: float, currency: str) -> str:
+    val = float(amount or 0)
+    if currency == "USD":
+        if val >= 1_000_000:
+            return f"${val / 1_000_000:.2f}M"
+        return f"${val:,.0f}"
+    if currency == "CAD":
+        if val >= 1_000_000:
+            return f"CA${val / 1_000_000:.2f}M"
+        return f"CA${val:,.0f}"
+    if currency == "NPR":
+        if val >= 10_000_000:
+            return f"N₹{val / 10_000_000:.2f} Cr"
+        if val >= 100_000:
+            return f"N₹{val / 100_000:.2f} Lakh"
+        return f"N₹{val:,.0f}"
+    if currency == "MYR":
+        if val >= 1_000_000:
+            return f"RM {val / 1_000_000:.2f}M"
+        return f"RM {val:,.0f}"
+    if currency == "LKR":
+        if val >= 1_000_000:
+            return f"LKR {val / 1_000_000:.2f}M"
+        return f"LKR {val:,.0f}"
+    return f"{currency} {val:,.0f}"
+
+
+def _build_overseas_article(
+    *,
+    region_label: str,
+    region_slug: str,
+    report_type: str,  # "box-office" | "advance-bookings"
+    target_date: date,
+    movies: List[Dict[str, Any]],
+    totals: Dict[str, Any],
+    currency: str,
+    tracker_url: str,
+    now_ist: datetime,
+    merge_lookup: MergeIndex,
+    extra_notes_html: str = "",
+    secondary_totals: Optional[Dict[str, Any]] = None,
+    secondary_currency: str = "",
+    secondary_movies: Optional[List[Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
+    date_long = fmt_date_long(target_date)
+    is_adv = report_type == "advance-bookings"
+    type_label = "Advance Bookings" if is_adv else "Box Office"
+    cat_label = "Advance Bookings" if is_adv else "Box Office"
+    slug = f"{region_slug}-{report_type}-report-{fmt_date_slug(target_date)}"
+    pub_iso = load_existing_iso_date(os.path.join(str(target_date.year), f"{slug}.json")) or now_ist.isoformat(timespec="seconds")
+    upd_iso = now_ist.isoformat(timespec="seconds")
+
+    top_movies = [m for m in movies if m["gross"] > 0 or m["sold"] > 0][:10]
+    leader = top_movies[0] if top_movies else None
+    leader_meta = None
+    hero_image = DEFAULT_BANNER
+    if leader:
+        api_meta = fetch_movie_metadata(leader["slug"])
+        leader_meta = resolve_effective_movie_meta(leader["name"], api_meta, merge_lookup)
+        leader["name"] = leader_meta["name"]
+        hero_image = resolve_hero_image(leader["slug"], leader_meta)
+
+    total_str = fmt_currency(totals["gross"], currency)
+    occ_val = (totals["sold"] / totals["seats"] * 100.0) if totals.get("seats", 0) > 0 else 0.0
+
+    if leader:
+        leader_str = fmt_currency(leader["gross"], currency)
+        if is_adv:
+            title = f"{region_label} Advance Bookings ({date_long}): {leader['name']} Leads With {leader_str}"
+        else:
+            title = f"{region_label} Box Office ({date_long}): {leader['name']} Tops With {leader_str}"
+    else:
+        title = f"{region_label} {type_label} Report ({date_long}): {total_str}"
+    if len(title) > 108:
+        title = f"{region_label} {type_label} ({date_long}): {total_str}"
+
+    short_title = f"{region_label}: {total_str}"
+    sec_summary = ""
+    if secondary_totals and secondary_totals.get("gross", 0) > 0:
+        sec_summary = f" Canada tracked an additional {fmt_currency(secondary_totals['gross'], secondary_currency)} across {fmt_int(secondary_totals['shows'])} shows."
+
+    summary = (
+        f"{region_label} {type_label.lower()} for {date_long} reached {total_str} "
+        f"with {fmt_int(totals['sold'])} tickets across {fmt_int(totals['shows'])} shows "
+        f"({occ_val:.2f}% occupancy).{sec_summary}"
+    )
+    excerpt = f"{total_str} • {fmt_int(totals['sold'])} tickets • {fmt_int(totals['shows'])} shows • {occ_val:.2f}% occupancy."
+
+    rows_html = "".join(
+        f"<tr>"
+        f"<td><strong>{i}. {esc(m['name'])}</strong></td>"
+        f'<td class="mono">{esc(fmt_int(m["shows"]))}</td>'
+        f'<td class="mono">{esc(fmt_int(m["sold"]))}</td>'
+        f'<td class="mono">{(m["sold"] / m["seats"] * 100.0) if m.get("seats", 0) > 0 else 0.0:.1f}%</td>'
+        f'<td class="mono"><strong>{esc(fmt_currency(m["gross"], currency))}</strong></td>'
+        f"</tr>"
+        for i, m in enumerate(top_movies, 1)
+    )
+    table_html = (
+        '<div class="pt-table-wrap"><table class="pt-table">'
+        "<thead><tr><th>Movie</th><th>Shows</th><th>Tickets</th><th>Occ.</th><th>Gross</th></tr></thead>"
+        f"<tbody>{rows_html}</tbody>"
+        f"<tfoot><tr><td><strong>Total</strong></td>"
+        f'<td class="mono"><strong>{esc(fmt_int(totals["shows"]))}</strong></td>'
+        f'<td class="mono"><strong>{esc(fmt_int(totals["sold"]))}</strong></td>'
+        f'<td class="mono"><strong>{occ_val:.1f}%</strong></td>'
+        f'<td class="mono"><strong>{esc(total_str)}</strong></td></tr></tfoot>'
+        "</table></div>"
+    )
+
+    sections: List[Dict[str, Any]] = [
+        {"type": "intro", "content": f"<p>{esc(summary)}</p>"},
+        {"type": "heading", "title": f"{region_label} {type_label} Top Movies ({date_long})"},
+        {"type": "content", "content": table_html},
+    ]
+
+    if secondary_movies and secondary_totals and secondary_totals.get("gross", 0) > 0:
+        ca_rows = "".join(
+            f"<li><strong>{esc(m['name'])}</strong>: {esc(fmt_currency(m['gross'], secondary_currency))} · {esc(fmt_int(m['sold']))} tickets · {esc(fmt_int(m['shows']))} shows</li>"
+            for m in secondary_movies[:8]
+            if m["gross"] > 0 or m["sold"] > 0
+        )
+        sections.extend([
+            {"type": "heading", "title": f"Canada Breakdown ({secondary_currency})"},
+            {
+                "type": "content",
+                "content": (
+                    f"<p>Canada added <strong>{esc(fmt_currency(secondary_totals['gross'], secondary_currency))}</strong> "
+                    f"from <strong>{esc(fmt_int(secondary_totals['sold']))}</strong> tickets across "
+                    f"<strong>{esc(fmt_int(secondary_totals['shows']))}</strong> tracked shows.</p>"
+                    + (f"<ul>{ca_rows}</ul>" if ca_rows else "")
+                ),
+            },
+        ])
+
+    if extra_notes_html:
+        sections.append({"type": "content", "content": extra_notes_html})
+
+    sections.append({
+        "type": "links",
+        "title": f"Live {region_label} Tracker",
+        "links": [
+            {"title": f"{region_label} Live {type_label} Tracker", "url": tracker_url},
+            {"title": "BFILMY Overseas Box Office Hub", "url": f"{SITE_ORIGIN}/overseas/"},
+            {"title": "India Live Box Office", "url": f"{SITE_ORIGIN}/live-boxoffice/"},
+        ],
+    })
+
+    sig_payload = {
+        "region": region_slug,
+        "type": report_type,
+        "date": target_date.isoformat(),
+        "gross": round(totals["gross"], 0),
+        "sold": totals["sold"],
+        "shows": totals["shows"],
+        "sec_gross": round((secondary_totals or {}).get("gross", 0), 0),
+        "leader": leader["name"] if leader else "",
+        "hero": hero_image,
+    }
+    sig = compute_signature(sig_payload)
+    canonical = f"{SITE_ORIGIN}/article/{slug}"
+    tags = [f"{region_label} Box Office", region_label, type_label, "Overseas Box Office"]
+    if leader:
+        tags.append(leader["name"])
+
+    bo_fields: Dict[str, Any] = {
+        "region": region_label,
+        "reportDate": date_long,
+        "trackedGross": total_str,
+        "ticketsSold": fmt_int(totals["sold"]),
+        "totalShows": fmt_int(totals["shows"]),
+        "occupancy": f"{occ_val:.2f}%",
+    }
+    if secondary_totals and secondary_totals.get("gross", 0) > 0:
+        bo_fields["canadaGross"] = fmt_currency(secondary_totals["gross"], secondary_currency)
+        bo_fields["canadaTickets"] = fmt_int(secondary_totals["sold"])
+
+    return {
+        "seo": {
+            "title": title,
+            "metaTitle": title,
+            "description": summary,
+            "canonical": canonical,
+            "focusKeyword": f"{region_label} {type_label} {date_long}",
+            "keywords": tags + [f"{region_label} {type_label.lower()} {date_long}"],
+            "newsKeywords": tags[:8],
+            "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
+            "schemaType": "NewsArticle",
+        },
+        "meta": {
+            "slug": slug,
+            "published": True,
+            "featured": False,
+            "trending": True,
+            "editorPick": bool(leader),
+            "breaking": False,
+            "priority": 2,
+            "language": "en",
+            "region": region_slug.upper(),
+            "category": cat_label,
+            "subcategory": f"{region_label} {type_label}",
+            "categories": [cat_label, "Overseas", region_label],
+            "tags": tags,
+            "breadcrumbs": ["Home", "Articles", region_label, short_title],
+            "date": date_long,
+            "isoDate": pub_iso,
+            "updated": fmt_ist_label(now_ist),
+            "updatedISO": upd_iso,
+            "dataSignature": sig,
+            "rawGross": round(totals["gross"], 2),
+            "rawSold": totals["sold"],
+            "reportDate": target_date.isoformat(),
+        },
+        "theme": {"accentColor": "#2563eb" if is_adv else "#dc2626", "themeColor": "#050816"},
+        "hero": {
+            "title": title,
+            "shortTitle": short_title,
+            "summary": summary,
+            "excerpt": excerpt,
+            "image": hero_image,
+            "thumbnail": hero_image,
+            "coverImage": hero_image,
+            "heroPosition": "center center",
+        },
+        "author": {"name": "BFILMY Editorial Team", "slug": "bfilmy-editorial-team", "role": "Overseas Box Office & Trade Tracking"},
+        "metrics": {"views": "0", "likes": "0", "shares": "0", "comments": 0, "engagement": "Live"},
+        **({"movie": {"name": leader["name"], "releaseDate": leader_meta.get("releaseDate")}} if (leader and leader_meta and leader_meta.get("releaseDate")) else ({"movie": {"name": leader["name"]}} if leader else {})),
+        "boxOffice": bo_fields,
+        "sections": sections,
+    }
+
+
+def _aggregate_array_shows(
+    data: Any,
+    merge_lookup: MergeIndex,
+    *,
+    movie_idx: int,
+    sold_idx: int,
+    seats_idx: int,
+    gross_idx: int,
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    shows = data.get("shows") if isinstance(data, dict) else None
+    grouped: Dict[str, Dict[str, Any]] = {}
+    totals = {"gross": 0.0, "sold": 0, "seats": 0, "shows": 0}
+    if not isinstance(shows, list):
+        return [], totals
+    for row in shows:
+        if not isinstance(row, list) or len(row) <= max(movie_idx, sold_idx, seats_idx, gross_idx):
+            continue
+        cleaned = clean_overseas_movie_name(row[movie_idx])
+        canon = merge_lookup.resolve_canon(cleaned) or cleaned
+        gross = float(row[gross_idx] or 0)
+        sold = int(row[sold_idx] or 0)
+        seats = int(row[seats_idx] or 0)
+        g = grouped.setdefault(canon, {"name": canon, "slug": slugify(canon), "gross": 0.0, "sold": 0, "seats": 0, "shows": 0})
+        g["gross"] += gross
+        g["sold"] += sold
+        g["seats"] += seats
+        g["shows"] += 1
+        totals["gross"] += gross
+        totals["sold"] += sold
+        totals["seats"] += seats
+        totals["shows"] += 1
+    movies = sorted(grouped.values(), key=lambda x: (x["gross"], x["sold"]), reverse=True)
+    return movies, totals
+
+
+def _aggregate_canada_rows(data: Any, merge_lookup: MergeIndex) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    grouped: Dict[str, Dict[str, Any]] = {}
+    totals = {"gross": 0.0, "sold": 0, "seats": 0, "shows": 0}
+    if not isinstance(data, list):
+        return [], totals
+    for row in data:
+        if not isinstance(row, dict):
+            continue
+        cleaned = clean_overseas_movie_name(row.get("movie") or "")
+        if not cleaned:
+            continue
+        canon = merge_lookup.resolve_canon(cleaned) or cleaned
+        gross = float(row.get("gross") or 0)
+        sold = int(row.get("sold") or 0)
+        seats = int(row.get("total") or 0)
+        g = grouped.setdefault(canon, {"name": canon, "slug": slugify(canon), "gross": 0.0, "sold": 0, "seats": 0, "shows": 0})
+        g["gross"] += gross
+        g["sold"] += sold
+        g["seats"] += seats
+        g["shows"] += 1
+        totals["gross"] += gross
+        totals["sold"] += sold
+        totals["seats"] += seats
+        totals["shows"] += 1
+    movies = sorted(grouped.values(), key=lambda x: (x["gross"], x["sold"]), reverse=True)
+    return movies, totals
+
+
+def _aggregate_srilankabo_detailed(data: Any, merge_lookup: MergeIndex) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    shows = data.get("shows") if isinstance(data, dict) else None
+    grouped: Dict[str, Dict[str, Any]] = {}
+    totals = {"gross": 0.0, "sold": 0, "seats": 0, "shows": 0}
+    if not isinstance(shows, list):
+        return [], totals
+    for row in shows:
+        if not isinstance(row, dict):
+            continue
+        cleaned = clean_overseas_movie_name(row.get("movie_name") or row.get("movie") or "")
+        if not cleaned:
+            continue
+        canon = merge_lookup.resolve_canon(cleaned) or cleaned
+        gross = float(row.get("gross") or 0)
+        sold = int(row.get("sold") or 0)
+        seats = int(row.get("seats") or row.get("total") or 0)
+        g = grouped.setdefault(canon, {"name": canon, "slug": slugify(canon), "gross": 0.0, "sold": 0, "seats": 0, "shows": 0})
+        g["gross"] += gross
+        g["sold"] += sold
+        g["seats"] += seats
+        g["shows"] += 1
+        totals["gross"] += gross
+        totals["sold"] += sold
+        totals["seats"] += seats
+        totals["shows"] += 1
+    movies = sorted(grouped.values(), key=lambda x: (x["gross"], x["sold"]), reverse=True)
+    return movies, totals
+
+
+def run_overseas_reports(
+    *,
+    regions: List[str],
+    mode: str,
+    target_daily_date: date,
+    target_adv_date: date,
+    now_ist: datetime,
+    merge_lookup: MergeIndex,
+    dry_run: bool,
+    force: bool,
+    generated_docs: List[Dict[str, Any]],
+) -> None:
+    def _ddmm(d: date) -> str:
+        return f"{d.day:02d}-{d.month:02d}.json"
+
+    # 1. North America (USA + Canada)
+    if "north-america" in regions:
+        for rtype, d_target, usa_folder, min_usd in [
+            ("box-office", target_daily_date, "usa-boxoffice", 1_000.0),
+            ("advance-bookings", target_adv_date, "usa-advance", 2_500.0),
+        ]:
+            if mode == "daily" and rtype != "box-office":
+                continue
+            if mode == "advance" and rtype != "advance-bookings":
+                continue
+            usa_url = f"https://usadata2026.pages.dev/{usa_folder}/{d_target.year}/{_ddmm(d_target)}"
+            can_url = f"https://usboxoffice.pages.dev/Canada%20Data/{d_target.isoformat()}_json.json"
+            usa_data = fetch_json(usa_url, timeout=12)
+            can_data = fetch_json(can_url, timeout=12)
+            usa_movies, usa_totals = _aggregate_array_shows(usa_data, merge_lookup, movie_idx=4, sold_idx=10, seats_idx=11, gross_idx=14)
+            ca_movies, ca_totals = _aggregate_canada_rows(can_data, merge_lookup)
+            if usa_totals["gross"] >= min_usd or ca_totals["gross"] >= 1_000.0:
+                print(f"[DATA] North America ({rtype}) {d_target}: USA=${usa_totals['gross']:,.0f}, CA=CA${ca_totals['gross']:,.0f}")
+                doc = _build_overseas_article(
+                    region_label="North America",
+                    region_slug="north-america",
+                    report_type=rtype,
+                    target_date=d_target,
+                    movies=usa_movies,
+                    totals=usa_totals,
+                    currency="USD",
+                    tracker_url=f"{SITE_ORIGIN}/usa/{'advance-bookings' if rtype == 'advance-bookings' else 'live-boxoffice'}/",
+                    now_ist=now_ist,
+                    merge_lookup=merge_lookup,
+                    secondary_totals=ca_totals if ca_totals["gross"] > 0 else None,
+                    secondary_currency="CAD",
+                    secondary_movies=ca_movies if ca_totals["gross"] > 0 else None,
+                )
+                _, changed = write_article(doc, dry_run, force=force)
+                if changed:
+                    generated_docs.append(doc)
+            else:
+                print(f"[SKIP] North America {rtype} {d_target} below threshold (USA=${usa_totals['gross']:,.0f})")
+
+    # 2. Malaysia (MYR)
+    if "malaysia" in regions:
+        for rtype, d_target, my_folder, min_rm in [
+            ("box-office", target_daily_date, "my-boxoffice", 5_000.0),
+            ("advance-bookings", target_adv_date, "my-advance", 5_000.0),
+        ]:
+            if mode == "daily" and rtype != "box-office":
+                continue
+            if mode == "advance" and rtype != "advance-bookings":
+                continue
+            my_url = f"https://malaysiaboxoffice2026.pages.dev/{my_folder}/{d_target.year}/{_ddmm(d_target)}"
+            my_data = fetch_json(my_url, timeout=12)
+            my_movies, my_totals = _aggregate_array_shows(my_data, merge_lookup, movie_idx=3, sold_idx=10, seats_idx=11, gross_idx=14)
+            if my_totals["gross"] >= min_rm:
+                print(f"[DATA] Malaysia ({rtype}) {d_target}: RM {my_totals['gross']:,.0f}")
+                doc = _build_overseas_article(
+                    region_label="Malaysia",
+                    region_slug="malaysia",
+                    report_type=rtype,
+                    target_date=d_target,
+                    movies=my_movies,
+                    totals=my_totals,
+                    currency="MYR",
+                    tracker_url=f"{SITE_ORIGIN}/malaysia/{'advance-bookings' if rtype == 'advance-bookings' else 'live-boxoffice'}/",
+                    now_ist=now_ist,
+                    merge_lookup=merge_lookup,
+                )
+                _, changed = write_article(doc, dry_run, force=force)
+                if changed:
+                    generated_docs.append(doc)
+            else:
+                print(f"[SKIP] Malaysia {rtype} {d_target} below threshold (RM {my_totals['gross']:,.0f})")
+
+    # 3. Nepal (N₹)
+    if "nepal" in regions:
+        for rtype, d_target, np_folder, min_npr in [
+            ("box-office", target_daily_date, "Nepal%20Boxoffice", 50_000.0),
+            ("advance-bookings", target_adv_date, "Nepal%20Advance", 50_000.0),
+        ]:
+            if mode == "daily" and rtype != "box-office":
+                continue
+            if mode == "advance" and rtype != "advance-bookings":
+                continue
+            np_url = f"https://srilankabo.pages.dev/{np_folder}/{d_target.year}/{d_target.isoformat()}_Detailed.json"
+            np_data = fetch_json(np_url, timeout=12)
+            np_movies, np_totals = _aggregate_srilankabo_detailed(np_data, merge_lookup)
+            if np_totals["gross"] >= min_npr:
+                print(f"[DATA] Nepal ({rtype}) {d_target}: N₹{np_totals['gross']:,.0f}")
+                doc = _build_overseas_article(
+                    region_label="Nepal",
+                    region_slug="nepal",
+                    report_type=rtype,
+                    target_date=d_target,
+                    movies=np_movies,
+                    totals=np_totals,
+                    currency="NPR",
+                    tracker_url=f"{SITE_ORIGIN}/nepal/{'advance-bookings' if rtype == 'advance-bookings' else 'live-boxoffice'}/",
+                    now_ist=now_ist,
+                    merge_lookup=merge_lookup,
+                )
+                _, changed = write_article(doc, dry_run, force=force)
+                if changed:
+                    generated_docs.append(doc)
+            else:
+                print(f"[SKIP] Nepal {rtype} {d_target} below threshold (N₹{np_totals['gross']:,.0f})")
+
+    # 4. Sri Lanka (LKR)
+    if "sri-lanka" in regions:
+        for rtype, d_target, sl_folder, min_lkr in [
+            ("box-office", target_daily_date, "Sri%20Lanka%20Boxoffice", 50_000.0),
+            ("advance-bookings", target_adv_date, "Sri%20Lanka%20Advance", 50_000.0),
+        ]:
+            if mode == "daily" and rtype != "box-office":
+                continue
+            if mode == "advance" and rtype != "advance-bookings":
+                continue
+            sl_url = f"https://srilankabo.pages.dev/{sl_folder}/{d_target.year}/{d_target.isoformat()}_Detailed.json"
+            sl_data = fetch_json(sl_url, timeout=12)
+            if not sl_data:
+                print(f"[WARN] No Sri Lanka {rtype} data found for {d_target.isoformat()}")
+                continue
+            sl_movies, sl_totals = _aggregate_srilankabo_detailed(sl_data, merge_lookup)
+            if sl_totals["gross"] >= min_lkr:
+                print(f"[DATA] Sri Lanka ({rtype}) {d_target}: LKR {sl_totals['gross']:,.0f}")
+                doc = _build_overseas_article(
+                    region_label="Sri Lanka",
+                    region_slug="sri-lanka",
+                    report_type=rtype,
+                    target_date=d_target,
+                    movies=sl_movies,
+                    totals=sl_totals,
+                    currency="LKR",
+                    tracker_url=f"{SITE_ORIGIN}/sri-lanka/{'advance-bookings' if rtype == 'advance-bookings' else 'live-boxoffice'}/",
+                    now_ist=now_ist,
+                    merge_lookup=merge_lookup,
+                )
+                _, changed = write_article(doc, dry_run, force=force)
+                if changed:
+                    generated_docs.append(doc)
+            else:
+                print(f"[SKIP] Sri Lanka {rtype} {d_target} below threshold (LKR {sl_totals['gross']:,.0f})")
+
+
 def write_article(doc: Dict[str, Any], dry_run: bool, force: bool = False) -> Tuple[str, bool]:
     slug = doc["meta"]["slug"]
     year = str(doc["meta"]["isoDate"])[:4]
@@ -1994,6 +2494,7 @@ def main() -> int:
     parser.add_argument("--upcoming-days", type=int, default=UPCOMING_SCAN_DAYS)
     parser.add_argument("--force", action="store_true", help="Ignore unchanged-data skip check")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--region", choices=["all", "india", "overseas", "north-america", "nepal", "malaysia", "sri-lanka"], default="all")
     args = parser.parse_args()
 
     now_ist = datetime.now(IST)
@@ -2029,7 +2530,7 @@ def main() -> int:
             print(f"[WARN] Could not read {LOCAL_OVERRIDES_PATH}: {exc}")
     generated_docs: List[Dict[str, Any]] = []
 
-    if args.mode in ("auto", "daily"):
+    if args.region in ("all", "india") and args.mode in ("auto", "daily"):
         daily_data, daily_url = load_summary_for_date("daily", target_daily_date, today_ist)
         if daily_data:
             print(f"[DATA] Loaded daily summary from {daily_url}")
@@ -2103,7 +2604,7 @@ def main() -> int:
         else:
             print(f"[WARN] No daily data found for {target_daily_date.isoformat()}")
 
-    if args.mode in ("auto", "advance"):
+    if args.region in ("all", "india") and args.mode in ("auto", "advance"):
         adv_data, adv_url = load_summary_for_date("advance", target_adv_date, today_ist)
         if adv_data:
             print(f"[DATA] Loaded advance summary from {adv_url}")
@@ -2129,7 +2630,7 @@ def main() -> int:
         else:
             print(f"[WARN] No advance data found for {target_adv_date.isoformat()}")
 
-    if args.mode in ("auto", "advance") and args.upcoming_days > 0:
+    if args.region in ("all", "india") and args.mode in ("auto", "advance") and args.upcoming_days > 0:
         upcoming_candidates: List[Tuple[int, date, Dict[str, Any]]] = []
         seen_movie_keys = set()
         for d_off in range(1, args.upcoming_days + 1):
@@ -2162,6 +2663,24 @@ def main() -> int:
             _, _changed = write_article(up_doc, args.dry_run, force=args.force)
             if _changed:
                 generated_docs.append(up_doc)
+
+    overseas_regions = (
+        ["north-america", "malaysia", "nepal", "sri-lanka"]
+        if args.region in ("all", "overseas")
+        else ([args.region] if args.region in ("north-america", "malaysia", "nepal", "sri-lanka") else [])
+    )
+    if overseas_regions:
+        run_overseas_reports(
+            regions=overseas_regions,
+            mode=args.mode,
+            target_daily_date=target_daily_date,
+            target_adv_date=target_adv_date,
+            now_ist=now_ist,
+            merge_lookup=merge_lookup,
+            dry_run=args.dry_run,
+            force=args.force,
+            generated_docs=generated_docs,
+        )
 
     update_latest_index(generated_docs, args.dry_run)
     return 0
