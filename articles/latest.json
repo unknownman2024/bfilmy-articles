@@ -1,5 +1,209 @@
 [
   {
+    "slug": "all-india-box-office-report-23-december-2026",
+    "title": "India Box Office (December 23, 2026): Avengers: Doomsday Rules With ₹2.90 Crore (72% Share)",
+    "shortTitle": "India BO: ₹4.03 Crore",
+    "summary": "India recorded ₹4.03 Crore in tracked box office gross on Wednesday weekday, December 23, 2026, powered by quiet theatrical turnout (11.89%) and 177,220 admissions across 6,263 shows, with Avengers: Doomsday accounting for 71.9% of the day's total tracked business.",
+    "description": "India recorded ₹4.03 Crore in tracked box office gross on Wednesday weekday, December 23, 2026, powered by quiet theatrical turnout (11.89%) and 177,220 admissions across 6,263 shows, with Avengers: Doomsday accounting for 71.9% of the day's total tracked business.",
+    "excerpt": "₹4.03 Crore gross • 177,220 tickets • 11.89% occ. • Avengers: Doomsday holds 71.9% share.",
+    "image": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "thumbnail": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "coverImage": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "ogImage": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "heroPosition": "center center",
+    "date": "December 23, 2026",
+    "isoDate": "2026-12-23T09:18:54+05:30",
+    "updated": "December 23, 2026 • 9:18 AM IST",
+    "updatedISO": "2026-12-23T09:18:54+05:30",
+    "published": true,
+    "featured": true,
+    "trending": true,
+    "editorPick": true,
+    "breaking": false,
+    "priority": 1,
+    "language": "en",
+    "region": "IN",
+    "exclusive": false,
+    "review": false,
+    "author": {
+      "name": "BFILMY Editorial Team",
+      "slug": "bfilmy-editorial-team",
+      "role": "Trade Analysis & Box Office Tracking"
+    },
+    "category": "Box Office",
+    "subcategory": "Daily Report",
+    "categories": [
+      "Box Office",
+      "Daily Report",
+      "India"
+    ],
+    "tags": [
+      "India Box Office",
+      "Daily Box Office Report",
+      "Box Office Collection",
+      "December 23, 2026",
+      "Avengers: Doomsday",
+      "Dune: Part Three",
+      "Eetha",
+      "Idupu Kayitham",
+      "Love Bite"
+    ],
+    "breadcrumbs": [
+      "Home",
+      "Articles",
+      "Box Office",
+      "India Report December 23, 2026"
+    ],
+    "metrics": {
+      "views": "0",
+      "likes": "0",
+      "shares": "0",
+      "comments": 0,
+      "engagement": "Live"
+    },
+    "theme": {
+      "accentColor": "#dc2626",
+      "themeColor": "#050816"
+    },
+    "movie": {
+      "name": "Avengers: Doomsday",
+      "language": "English"
+    },
+    "boxOffice": {
+      "reportDate": "December 23, 2026",
+      "dayType": "Wednesday weekday",
+      "trackedGross": "₹4.03 Crore",
+      "ticketsSold": "177,220",
+      "totalShows": "6,263",
+      "overallOccupancy": "11.89%",
+      "demandPulse": "Ample Walk-In Capacity",
+      "averageTicketPrice": "₹227",
+      "activeTitles": "112",
+      "fastFillingShows": "189",
+      "housefullShows": "23",
+      "dataUpdated": "2026-12-23 08:19 IST",
+      "topMovie": "Avengers: Doomsday (₹2.90 Crore, 71.9% share)"
+    }
+  },
+  {
+    "slug": "avengers-doomsday-day-7-india-box-office-23-december-2026",
+    "title": "Avengers: Doomsday Day 7 Box Office: ₹2.90 Crore Added, Total Hits ₹473.41 Crore",
+    "shortTitle": "Avengers: Doomsday: ₹2.90 Crore",
+    "summary": "Avengers: Doomsday posted ₹2.90 Crore in tracked India gross on Wednesday weekday, December 23, 2026 (Day 7) — drops steeply (-87.9% day-over-day) — with muted occupancy (12.29%) across 3,529 shows, lifting its cumulative total to ₹473.41 Crore.",
+    "description": "Avengers: Doomsday posted ₹2.90 Crore in tracked India gross on Wednesday weekday, December 23, 2026 (Day 7) — drops steeply (-87.9% day-over-day) — with muted occupancy (12.29%) across 3,529 shows, lifting its cumulative total to ₹473.41 Crore.",
+    "excerpt": "₹2.90 Crore on Day 7 (-87.9% DoD) • Total: ₹473.41 Crore • 12.29% occupancy.",
+    "image": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "thumbnail": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "coverImage": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "ogImage": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "heroPosition": "center center",
+    "date": "December 23, 2026",
+    "isoDate": "2026-12-23T09:18:54+05:30",
+    "updated": "December 23, 2026 • 9:18 AM IST",
+    "updatedISO": "2026-12-23T09:18:54+05:30",
+    "published": true,
+    "featured": true,
+    "trending": true,
+    "editorPick": true,
+    "breaking": true,
+    "priority": 1,
+    "language": "en",
+    "region": "IN",
+    "exclusive": false,
+    "review": false,
+    "author": {
+      "name": "BFILMY Editorial Team",
+      "slug": "bfilmy-editorial-team",
+      "role": "Trade Analysis & Box Office Tracking"
+    },
+    "category": "Box Office",
+    "subcategory": "Day 7 Collection",
+    "categories": [
+      "Box Office",
+      "India",
+      "English"
+    ],
+    "tags": [
+      "Avengers: Doomsday",
+      "Avengers: Doomsday Box Office",
+      "Day 7",
+      "English",
+      "India Box Office"
+    ],
+    "breadcrumbs": [
+      "Home",
+      "Articles",
+      "Box Office",
+      "Avengers: Doomsday: ₹2.90 Crore"
+    ],
+    "metrics": {
+      "views": "0",
+      "likes": "0",
+      "shares": "0",
+      "comments": 0,
+      "engagement": "Live"
+    },
+    "theme": {
+      "accentColor": "#dc2626",
+      "themeColor": "#050816"
+    },
+    "movie": {
+      "name": "Avengers: Doomsday",
+      "language": "English",
+      "formats": [
+        "3D",
+        "MS INFVSN 3D",
+        "2D",
+        "MS INFVSN 2D",
+        "MS INFVSN 4DX 3D"
+      ],
+      "genres": [
+        "Action",
+        "Adventure",
+        "Fantasy",
+        "Sci-Fi"
+      ],
+      "runtime": "2 hrs 35 mins",
+      "releaseDate": "2026-12-17",
+      "certification": "UA16",
+      "source": "merged"
+    },
+    "boxOffice": {
+      "trackedGross": "₹2.90 Crore",
+      "ticketsSold": "108,813",
+      "totalShows": "3,529",
+      "occupancy": "12.29%",
+      "demandPulse": "Ample Walk-In Capacity",
+      "averageTicketPrice": "₹266",
+      "fastFillingShows": "107",
+      "housefullShows": "12",
+      "chartRank": "#1 India",
+      "releaseDay": "Day 7",
+      "dayOverDayTrend": "-87.9%",
+      "nextMilestoneWatch": "₹26.59 Crore away from ₹500 Crore",
+      "totalTrackedIndiaGross": "₹473.41 Crore",
+      "totalTrackedIndiaNettEst": "₹401.20 Crore",
+      "totalTrackedShows": "127,284",
+      "dayWise": {
+        "day1 (17 Dec)": "Nett ₹126.43 Crore | 26,477 shows | Gross ₹149.19 Crore",
+        "day2 (18 Dec)": "Nett ₹68.75 Crore | 20,418 shows | Gross ₹81.12 Crore",
+        "day3 (19 Dec)": "Nett ₹79.90 Crore | 20,392 shows | Gross ₹94.28 Crore",
+        "day4 (20 Dec)": "Nett ₹81.22 Crore | 20,364 shows | Gross ₹95.84 Crore",
+        "day5 (21 Dec)": "Nett ₹22.18 Crore | 18,271 shows | Gross ₹26.17 Crore",
+        "day6 (22 Dec)": "Nett ₹20.26 Crore | 17,833 shows | Gross ₹23.91 Crore",
+        "day7 (23 Dec)": "Nett ₹2.45 Crore | 3,529 shows | Gross ₹2.90 Crore"
+      },
+      "englishGross": "₹1.56 Crore",
+      "hindiGross": "₹92.98 Lakh",
+      "tamilGross": "₹21.11 Lakh",
+      "teluguGross": "₹19.58 Lakh",
+      "maharashtraGross": "₹41.39 Lakh",
+      "ncrGross": "₹36.74 Lakh",
+      "telanganaGross": "₹28.41 Lakh",
+      "karnatakaGross": "₹25.33 Lakh"
+    }
+  },
+  {
     "slug": "india-advance-bookings-report-24-december-2026",
     "title": "India Advance Bookings (December 24, 2026): King Leads With ₹21.64 Crore",
     "shortTitle": "Advance BO: ₹34.06 Crore",
