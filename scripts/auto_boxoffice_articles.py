@@ -34,6 +34,8 @@ ARTICLE_ORIGIN = "https://bfilmyarticles.pages.dev"
 DEFAULT_BANNER = f"{SITE_ORIGIN}/banner.jpg"
 IMAGE_META_BASE = "https://bfilmyimages.pages.dev/database"
 MERGED_MOVIES_URL = f"{SITE_ORIGIN}/mergedmovies.json"
+MOVIE_OVERRIDES_URL = f"{SITE_ORIGIN}/movieoverrides.json"
+LOCAL_OVERRIDES_PATH = "movieoverrides.json"
 LATEST_INDEX_PATH = os.path.join("articles", "latest.json")
 
 MIN_ROUNDUP_GROSS = 500_000.0        # ₹5 Lakh
@@ -334,6 +336,38 @@ def build_merge_lookup(merged_map: Any) -> MergeIndex:
                 ov["releaseDate"] = rel
             if prem:
                 ov["premiereDate"] = prem
+    return idx
+
+
+def merge_movie_overrides(idx: MergeIndex, overrides_map: Any) -> MergeIndex:
+    """Apply separate movieoverrides.json entries onto MergeIndex (overrides > mergedmovies > metadata)."""
+    if not isinstance(overrides_map, dict):
+        return idx
+    for key, val in overrides_map.items():
+        clean_key = str(key or "").strip()
+        if not clean_key or not isinstance(val, dict):
+            continue
+        raw_name = val.get("name")
+        canon = raw_name.strip() if isinstance(raw_name, str) and raw_name.strip() else clean_key
+        idx.register(clean_key, canon)
+        idx.register(canon, canon)
+        aliases = val.get("aliases")
+        if isinstance(aliases, list):
+            for alias in aliases:
+                if isinstance(alias, str) and alias.strip():
+                    idx.register(alias, canon)
+        ov = idx._ensure_override(canon)
+        rel = normalize_iso_date(val.get("releaseDate") or val.get("release_date"))
+        prem = normalize_iso_date(
+            val.get("premiereDate")
+            or val.get("premiere_date")
+            or val.get("premieres")
+            or val.get("premiere")
+        )
+        if rel:
+            ov["releaseDate"] = rel
+        if prem:
+            ov["premiereDate"] = prem
     return idx
 
 
@@ -1980,6 +2014,19 @@ def main() -> int:
 
     merged_raw = fetch_json(MERGED_MOVIES_URL, timeout=10)
     merge_lookup = build_merge_lookup(merged_raw)
+    remote_overrides = fetch_json(MOVIE_OVERRIDES_URL, timeout=10)
+    if isinstance(remote_overrides, dict):
+        merge_movie_overrides(merge_lookup, remote_overrides)
+        print(f"[OVERRIDES] Loaded {len(remote_overrides)} entries from {MOVIE_OVERRIDES_URL}")
+    if os.path.exists(LOCAL_OVERRIDES_PATH):
+        try:
+            with open(LOCAL_OVERRIDES_PATH, "r", encoding="utf-8") as f:
+                local_overrides = json.load(f)
+            if isinstance(local_overrides, dict):
+                merge_movie_overrides(merge_lookup, local_overrides)
+                print(f"[OVERRIDES] Applied {len(local_overrides)} local entries from {LOCAL_OVERRIDES_PATH}")
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"[WARN] Could not read {LOCAL_OVERRIDES_PATH}: {exc}")
     generated_docs: List[Dict[str, Any]] = []
 
     if args.mode in ("auto", "daily"):
@@ -2015,9 +2062,9 @@ def main() -> int:
                     mv_meta = resolve_effective_movie_meta(mv["name"], mv_raw_meta, merge_lookup)
                     mv["name"] = mv_meta["name"]
                     if mv_meta.get("_overrideSource", {}).get("releaseDate") == "merged":
-                        print(f"[OVERRIDE] {mv['name']}: releaseDate={mv_meta.get('releaseDate')} (from mergedmovies.json)")
+                        print(f"[OVERRIDE] {mv['name']}: releaseDate={mv_meta.get('releaseDate')} (from movieoverrides.json)")
                     if mv_meta.get("_overrideSource", {}).get("premiereDate") == "merged":
-                        print(f"[OVERRIDE] {mv['name']}: premiereDate={mv_meta.get('premiereDate')} (from mergedmovies.json)")
+                        print(f"[OVERRIDE] {mv['name']}: premiereDate={mv_meta.get('premiereDate')} (from movieoverrides.json)")
                     mv_img = resolve_hero_image(mv["slug"], mv_meta)
                     prem_str = normalize_iso_date(mv_meta.get("premiereDate"))
                     is_prem_day = bool(prem_str and target_daily_date.isoformat() == prem_str)
