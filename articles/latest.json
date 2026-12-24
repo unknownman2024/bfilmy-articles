@@ -1,5 +1,102 @@
 [
   {
+    "slug": "king-day-1-early-estimates-box-office-comparison-drishyam-toxic-24-december-2026",
+    "title": "King Day 1 Early Estimates: Targets ₹45–48 Cr Hindi Nett, ₹46–49 Cr All-India Nett After Venue Adjustment vs Drishyam The Conclusion & Toxic",
+    "shortTitle": "King Day 1 Est.: ₹45–48 Cr Hindi Nett",
+    "summary": "Based on BFILMY's live 6:20 PM IST box office feed and pre-release advance curve — normalized by -1.5% for Hindi and -3.0% for Telugu & Tamil to account for expanded venue tracking — King is projected to open at ₹45–48 Cr Hindi Nett (₹53–57 Cr Gross) and ₹46–49 Cr All-India Nett (₹54–58 Cr Gross), with base estimates at ₹47.31 Cr Hindi Nett and ₹48.23 Cr All-India Nett.",
+    "description": "Based on BFILMY's live 6:20 PM IST box office feed and pre-release advance curve — normalized by -1.5% for Hindi and -3.0% for Telugu & Tamil to account for expanded venue tracking — King is projected to open at ₹45–48 Cr Hindi Nett (₹53–57 Cr Gross) and ₹46–49 Cr All-India Nett (₹54–58 Cr Gross), with base estimates at ₹47.31 Cr Hindi Nett and ₹48.23 Cr All-India Nett.",
+    "excerpt": "Base Est.: ₹47.31 Cr Hindi Nett (₹55.82 Cr Gross) • ₹48.23 Cr All-India Nett • Day 2 Christmas Advance already ₹20.28 Cr.",
+    "image": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "thumbnail": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "coverImage": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "ogImage": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "heroPosition": "center center",
+    "date": "December 24, 2026",
+    "isoDate": "2026-12-24T18:52:40+05:30",
+    "updated": "December 24, 2026 • 6:52 PM IST",
+    "updatedISO": "2026-12-24T18:52:40+05:30",
+    "published": true,
+    "featured": true,
+    "trending": true,
+    "editorPick": true,
+    "breaking": true,
+    "priority": 1,
+    "language": "en",
+    "region": "IN",
+    "exclusive": true,
+    "review": false,
+    "author": {
+      "name": "BFILMY Editorial Team",
+      "slug": "bfilmy-editorial-team",
+      "role": "Trade Analysis & Box Office Tracking"
+    },
+    "category": "Box Office",
+    "subcategory": "Day 1 Early Estimates",
+    "categories": [
+      "Box Office",
+      "Trade Analysis",
+      "India",
+      "Hindi"
+    ],
+    "tags": [
+      "King",
+      "King Box Office",
+      "King Day 1 Estimate",
+      "Drishyam The Conclusion",
+      "Toxic",
+      "India Box Office",
+      "Early Estimates"
+    ],
+    "breadcrumbs": [
+      "Home",
+      "Articles",
+      "Box Office",
+      "King Day 1 Est.: ₹45–48 Cr Hindi Nett"
+    ],
+    "metrics": {
+      "views": "0",
+      "likes": "0",
+      "shares": "0",
+      "comments": 0,
+      "engagement": "Live"
+    },
+    "theme": {
+      "accentColor": "#dc2626",
+      "themeColor": "#050816"
+    },
+    "movie": {
+      "name": "King",
+      "language": "Hindi, Tamil, Telugu",
+      "formats": [
+        "2D",
+        "4DX",
+        "DOLBY CINEMA 2D",
+        "EPIQ"
+      ],
+      "genres": [
+        "Action",
+        "Thriller"
+      ],
+      "runtime": "3 hrs 17 mins",
+      "releaseDate": "2026-12-24",
+      "certification": "UA16",
+      "source": "metadata"
+    },
+    "boxOffice": {
+      "estimatedHindiGross": "₹55.82 Crore",
+      "estimatedHindiNett": "₹47.31 Crore",
+      "estimatedAllIndiaGross": "₹56.90 Crore",
+      "estimatedAllIndiaNett": "₹48.23 Crore",
+      "estimatedHindiRange": "₹45–48 Crore Nett (₹53–57 Crore Gross)",
+      "estimatedAllIndiaRange": "₹46–49 Crore Nett (₹54–58 Crore Gross)",
+      "trackedGrossLive": "₹27.01 Crore (Hindi ≤18:20 IST)",
+      "advanceGrossHindi": "₹34.01 Crore (adj ₹33.50 Crore)",
+      "day2ChristmasAdvance": "₹20.28 Crore (544,932 tickets)",
+      "venueAdjustment": "-1.5% Hindi / -3.0% Telugu & Tamil",
+      "releaseDay": "Day 1"
+    }
+  },
+  {
     "slug": "dune-part-three-day-6-india-box-office-23-december-2026",
     "title": "Dune: Part Three Holds Firm on Day 6: ₹3.17 Crore Tracked Across India",
     "shortTitle": "Dune: Part Three: ₹3.17 Crore",
