@@ -1,5 +1,91 @@
 [
   {
+    "slug": "king-online-reviews-fiasco-x-reactions-critic-ratings-24-december-2026",
+    "title": "King Online Reviews — A Creative Fiasco? Taran Adarsh (2/5), Indian Express (1.5/5) & X Reactions Slam Bloated 3h 17m Drama",
+    "shortTitle": "King Online Reviews: A 2/5 Fiasco?",
+    "summary": "Shah Rukh Khan and Siddharth Anand's King opened to sharp critical backlash and heated X (#KingReview) reactions on December 24, 2026 — led by The Indian Express (1.5/5), Taran Adarsh (2/5), 123telugu (2.25/5), Scroll.in, The Quint, and The Hindu calling out a bloated 3h 17m runtime, predictable plot, and uneven VFX.",
+    "description": "Shah Rukh Khan and Siddharth Anand's King opened to sharp critical backlash and heated X (#KingReview) reactions on December 24, 2026 — led by The Indian Express (1.5/5), Taran Adarsh (2/5), 123telugu (2.25/5), Scroll.in, The Quint, and The Hindu calling out a bloated 3h 17m runtime, predictable plot, and uneven VFX.",
+    "excerpt": "BFILMY Verdict: 2.0/5 • Taran Adarsh 2/5, Indian Express 1.5/5, 123telugu 2.25/5 • X slams runtime & weak script.",
+    "image": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "thumbnail": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "coverImage": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "ogImage": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "heroPosition": "center center",
+    "date": "December 24, 2026",
+    "isoDate": "2026-12-24T18:57:31+05:30",
+    "updated": "December 24, 2026 • 6:57 PM IST",
+    "updatedISO": "2026-12-24T18:57:31+05:30",
+    "published": true,
+    "featured": true,
+    "trending": true,
+    "editorPick": true,
+    "breaking": true,
+    "priority": 1,
+    "language": "en",
+    "region": "IN",
+    "exclusive": true,
+    "review": true,
+    "author": {
+      "name": "BFILMY Editorial Team",
+      "slug": "bfilmy-editorial-team",
+      "role": "Trade Analysis & Film Reviews"
+    },
+    "category": "Review",
+    "subcategory": "Online Reviews",
+    "categories": [
+      "Review",
+      "Online Reviews",
+      "Hindi",
+      "Trending"
+    ],
+    "tags": [
+      "King",
+      "King Review",
+      "King X Reactions",
+      "Shah Rukh Khan",
+      "Suhana Khan",
+      "Siddharth Anand",
+      "Taran Adarsh",
+      "Movie Review"
+    ],
+    "breadcrumbs": [
+      "Home",
+      "Articles",
+      "Review",
+      "King Online Reviews: A 2/5 Fiasco?"
+    ],
+    "metrics": {
+      "views": "0",
+      "likes": "0",
+      "shares": "0",
+      "comments": 0,
+      "engagement": "Live"
+    },
+    "theme": {
+      "accentColor": "#dc2626",
+      "themeColor": "#050816"
+    },
+    "movie": {
+      "name": "King",
+      "language": "Hindi, Tamil, Telugu",
+      "formats": [
+        "2D",
+        "4DX",
+        "DOLBY CINEMA 2D",
+        "EPIQ"
+      ],
+      "genres": [
+        "Action",
+        "Thriller"
+      ],
+      "runtime": "3 hrs 17 mins",
+      "releaseDate": "2026-12-24",
+      "certification": "UA16",
+      "rating": "2.0 / 5",
+      "source": "metadata"
+    }
+  },
+  {
     "slug": "king-day-1-early-estimates-box-office-comparison-drishyam-toxic-24-december-2026",
     "title": "King Day 1 Early Estimates: Targets ₹45–48 Cr Hindi Nett, ₹46–49 Cr All-India Nett on Christmas Eve",
     "shortTitle": "King Day 1 Early Est.: ₹45–48 Cr Hindi Nett",
