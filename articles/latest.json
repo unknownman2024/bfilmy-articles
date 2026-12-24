@@ -1,5 +1,86 @@
 [
   {
+    "slug": "king-loses-nearly-1000-shows-christmas-day-2-india-advance-booking-24-25-december-2026",
+    "title": "King Loses Nearly 1,000 Shows on Christmas Day as Advance Drops 20% to ₹27.72 Cr — While Eetha & Avengers (Hindi) Gain Screens",
+    "shortTitle": "King Cuts 963 Shows on Day 2",
+    "summary": "India's Christmas Day (December 25, 2026) final advance footprint expanded by +203 shows to 38,713, yet Shah Rukh Khan's King absorbed the steepest pullback in the market — losing 963 shows vs Dec 24 final advance (18,394 → 17,431) and 1,314 vs Day 1 played (18,745 → 17,431) as pre-sales slid 20.1% to ₹27.72 Cr. Meanwhile, Eetha added +124 shows (+150.3% gross) and Avengers: Doomsday added +153 Hindi shows (+81.9% Hindi gross).",
+    "description": "India's Christmas Day (December 25, 2026) final advance footprint expanded by +203 shows to 38,713, yet Shah Rukh Khan's King absorbed the steepest pullback in the market — losing 963 shows vs Dec 24 final advance (18,394 → 17,431) and 1,314 vs Day 1 played (18,745 → 17,431) as pre-sales slid 20.1% to ₹27.72 Cr. Meanwhile, Eetha added +124 shows (+150.3% gross) and Avengers: Doomsday added +153 Hindi shows (+81.9% Hindi gross).",
+    "excerpt": "King: 18,394 → 17,431 shows (-963 vs adv, -1,314 vs played) • ₹34.67 Cr → ₹27.72 Cr (-20.1%) • Eetha +124 shows • Avengers Hindi +153 shows.",
+    "image": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "thumbnail": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "coverImage": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "ogImage": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "heroPosition": "center center",
+    "date": "December 25, 2026",
+    "isoDate": "2026-12-25T00:22:58+05:30",
+    "updated": "December 25, 2026 • 12:22 AM IST",
+    "updatedISO": "2026-12-25T00:22:58+05:30",
+    "published": true,
+    "featured": true,
+    "trending": true,
+    "editorPick": true,
+    "breaking": true,
+    "priority": 1,
+    "language": "en",
+    "region": "IN",
+    "exclusive": true,
+    "review": false,
+    "author": {
+      "name": "BFILMY Editorial Team",
+      "slug": "bfilmy-editorial-team",
+      "role": "Trade Analysis & Box Office Tracking"
+    },
+    "category": "Advance Bookings",
+    "subcategory": "Trade Analysis",
+    "categories": [
+      "Advance Bookings",
+      "Box Office",
+      "Trade Analysis",
+      "Hindi"
+    ],
+    "tags": [
+      "King",
+      "Advance Bookings",
+      "Christmas 2026",
+      "Show Count",
+      "Eetha",
+      "Avengers: Doomsday",
+      "Shah Rukh Khan",
+      "India Box Office"
+    ],
+    "breadcrumbs": [
+      "Home",
+      "Articles",
+      "Advance Bookings",
+      "King Cuts 963 Shows on Day 2"
+    ],
+    "metrics": {
+      "views": "0",
+      "likes": "0",
+      "shares": "0",
+      "comments": 0,
+      "engagement": "Live"
+    },
+    "theme": {
+      "accentColor": "#dc2626",
+      "themeColor": "#050816"
+    },
+    "movie": {
+      "name": "King"
+    },
+    "boxOffice": {
+      "targetDate": "December 25, 2026",
+      "kingDay2AdvanceGross": "₹27.72 Crore",
+      "kingShowDeltaVsAdvance": "-963",
+      "kingShowDeltaVsPlayed": "-1,314",
+      "eethaShowDelta": "+124",
+      "avengersHindiShowDelta": "+153",
+      "occupancy": "20.65%",
+      "averageTicketPrice": "₹366.2",
+      "dataUpdated": "2026-12-24 23:45 IST"
+    }
+  },
+  {
     "slug": "india-advance-bookings-report-25-december-2026",
     "title": "India Advance Bookings (December 25, 2026): King Leads With ₹27.72 Crore",
     "shortTitle": "Advance BO: ₹58.26 Crore",
