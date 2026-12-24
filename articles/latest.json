@@ -13,8 +13,8 @@
     "heroPosition": "center center",
     "date": "December 24, 2026",
     "isoDate": "2026-12-24T18:52:40+05:30",
-    "updated": "December 24, 2026 • 6:55 PM IST",
-    "updatedISO": "2026-12-24T18:55:31+05:30",
+    "updated": "December 24, 2026 • 6:56 PM IST",
+    "updatedISO": "2026-12-24T18:56:09+05:30",
     "published": true,
     "featured": true,
     "trending": true,
@@ -83,14 +83,14 @@
       "source": "metadata"
     },
     "boxOffice": {
-      "estimatedHindiGross": "₹55.82 Crore",
-      "estimatedHindiNett": "₹47.31 Crore",
-      "estimatedAllIndiaGross": "₹56.90 Crore",
-      "estimatedAllIndiaNett": "₹48.23 Crore",
-      "estimatedHindiRange": "₹45–48 Crore Nett (₹53–57 Crore Gross)",
-      "estimatedAllIndiaRange": "₹46–49 Crore Nett (₹54–58 Crore Gross)",
-      "advanceGrossHindi": "₹33.50 Crore",
-      "day2ChristmasAdvance": "₹20.28 Crore (5,44,932 tickets)",
+      "estimatedHindiGross": "₹55.82 Cr",
+      "estimatedHindiNett": "₹47.31 Cr",
+      "estimatedAllIndiaGross": "₹56.90 Cr",
+      "estimatedAllIndiaNett": "₹48.23 Cr",
+      "estimatedHindiRange": "₹45–48 Cr Nett (₹53–57 Cr Gross)",
+      "estimatedAllIndiaRange": "₹46–49 Cr Nett (₹54–58 Cr Gross)",
+      "advanceGrossHindi": "₹33.50 Cr",
+      "day2ChristmasAdvance": "₹20.28 Cr (5.45 L tickets)",
       "releaseDay": "Day 1"
     }
   },
