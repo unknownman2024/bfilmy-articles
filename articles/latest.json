@@ -1,11 +1,11 @@
 [
   {
     "slug": "king-day-1-early-estimates-box-office-comparison-drishyam-toxic-24-december-2026",
-    "title": "King Day 1 Early Estimates: Targets ₹45–48 Cr Hindi Nett, ₹46–49 Cr All-India Nett After Venue Adjustment vs Drishyam The Conclusion & Toxic",
-    "shortTitle": "King Day 1 Est.: ₹45–48 Cr Hindi Nett",
-    "summary": "Based on BFILMY's live 6:20 PM IST box office feed and pre-release advance curve — normalized by -1.5% for Hindi and -3.0% for Telugu & Tamil to account for expanded venue tracking — King is projected to open at ₹45–48 Cr Hindi Nett (₹53–57 Cr Gross) and ₹46–49 Cr All-India Nett (₹54–58 Cr Gross), with base estimates at ₹47.31 Cr Hindi Nett and ₹48.23 Cr All-India Nett.",
-    "description": "Based on BFILMY's live 6:20 PM IST box office feed and pre-release advance curve — normalized by -1.5% for Hindi and -3.0% for Telugu & Tamil to account for expanded venue tracking — King is projected to open at ₹45–48 Cr Hindi Nett (₹53–57 Cr Gross) and ₹46–49 Cr All-India Nett (₹54–58 Cr Gross), with base estimates at ₹47.31 Cr Hindi Nett and ₹48.23 Cr All-India Nett.",
-    "excerpt": "Base Est.: ₹47.31 Cr Hindi Nett (₹55.82 Cr Gross) • ₹48.23 Cr All-India Nett • Day 2 Christmas Advance already ₹20.28 Cr.",
+    "title": "King Day 1 Early Estimates: Targets ₹45–48 Cr Hindi Nett, ₹46–49 Cr All-India Nett on Christmas Eve",
+    "shortTitle": "King Day 1 Early Est.: ₹45–48 Cr Hindi Nett",
+    "summary": "Shah Rukh Khan's King is heading for a blockbuster Christmas Eve opening at the Indian box office, projected at ₹45–48 Cr Hindi Nett (₹53–57 Cr Gross) and ₹46–49 Cr All-India Nett (₹54–58 Cr Gross), with strong late-afternoon momentum matching Drishyam The Conclusion's holiday pace and ₹20.28 Cr already booked for Christmas Day.",
+    "description": "Shah Rukh Khan's King is heading for a blockbuster Christmas Eve opening at the Indian box office, projected at ₹45–48 Cr Hindi Nett (₹53–57 Cr Gross) and ₹46–49 Cr All-India Nett (₹54–58 Cr Gross), with strong late-afternoon momentum matching Drishyam The Conclusion's holiday pace and ₹20.28 Cr already booked for Christmas Day.",
+    "excerpt": "Early Est.: ₹45–48 Cr Hindi Nett • ₹46–49 Cr All-India Nett • Day 2 Christmas Advance crosses ₹20.28 Cr.",
     "image": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
     "thumbnail": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
     "coverImage": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
@@ -13,8 +13,8 @@
     "heroPosition": "center center",
     "date": "December 24, 2026",
     "isoDate": "2026-12-24T18:52:40+05:30",
-    "updated": "December 24, 2026 • 6:52 PM IST",
-    "updatedISO": "2026-12-24T18:52:40+05:30",
+    "updated": "December 24, 2026 • 6:55 PM IST",
+    "updatedISO": "2026-12-24T18:55:31+05:30",
     "published": true,
     "featured": true,
     "trending": true,
@@ -51,7 +51,7 @@
       "Home",
       "Articles",
       "Box Office",
-      "King Day 1 Est.: ₹45–48 Cr Hindi Nett"
+      "King Day 1 Early Est.: ₹45–48 Cr Hindi Nett"
     ],
     "metrics": {
       "views": "0",
@@ -89,10 +89,8 @@
       "estimatedAllIndiaNett": "₹48.23 Crore",
       "estimatedHindiRange": "₹45–48 Crore Nett (₹53–57 Crore Gross)",
       "estimatedAllIndiaRange": "₹46–49 Crore Nett (₹54–58 Crore Gross)",
-      "trackedGrossLive": "₹27.01 Crore (Hindi ≤18:20 IST)",
-      "advanceGrossHindi": "₹34.01 Crore (adj ₹33.50 Crore)",
-      "day2ChristmasAdvance": "₹20.28 Crore (544,932 tickets)",
-      "venueAdjustment": "-1.5% Hindi / -3.0% Telugu & Tamil",
+      "advanceGrossHindi": "₹33.50 Crore",
+      "day2ChristmasAdvance": "₹20.28 Crore (5,44,932 tickets)",
       "releaseDay": "Day 1"
     }
   },
