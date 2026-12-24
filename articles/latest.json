@@ -1,5 +1,493 @@
 [
   {
+    "slug": "india-advance-bookings-report-25-december-2026",
+    "title": "India Advance Bookings (December 25, 2026): King Leads With ₹27.72 Crore",
+    "shortTitle": "Advance BO: ₹58.26 Crore",
+    "summary": "All-India advance bookings for December 25, 2026 reached ₹58.26 Crore with 2,101,614 tickets pre-sold across 38,713 shows (22.69% occupancy).",
+    "description": "All-India advance bookings for December 25, 2026 reached ₹58.26 Crore with 2,101,614 tickets pre-sold across 38,713 shows (22.69% occupancy).",
+    "excerpt": "₹58.26 Crore pre-sales • 2,101,614 tickets sold • 38,713 shows.",
+    "image": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "thumbnail": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "coverImage": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "ogImage": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "heroPosition": "center center",
+    "date": "December 24, 2026",
+    "isoDate": "2026-12-24T23:56:20+05:30",
+    "updated": "December 24, 2026 • 11:56 PM IST",
+    "updatedISO": "2026-12-24T23:56:20+05:30",
+    "published": true,
+    "featured": false,
+    "trending": true,
+    "editorPick": false,
+    "breaking": false,
+    "priority": 2,
+    "language": "en",
+    "region": "IN",
+    "exclusive": false,
+    "review": false,
+    "author": {
+      "name": "BFILMY Editorial Team",
+      "slug": "bfilmy-editorial-team",
+      "role": "Trade Analysis & Box Office Tracking"
+    },
+    "category": "Advance Bookings",
+    "subcategory": "Pre-Sales Report",
+    "categories": [
+      "Advance Bookings",
+      "Box Office",
+      "India"
+    ],
+    "tags": [
+      "Advance Bookings",
+      "Pre-Sales",
+      "December 25, 2026",
+      "King",
+      "Avengers: Doomsday",
+      "Athimanoharam",
+      "Dada"
+    ],
+    "breadcrumbs": [
+      "Home",
+      "Articles",
+      "Advance Bookings",
+      "December 25, 2026"
+    ],
+    "metrics": {
+      "views": "0",
+      "likes": "0",
+      "shares": "0",
+      "comments": 0,
+      "engagement": "Live"
+    },
+    "theme": {
+      "accentColor": "#2563eb",
+      "themeColor": "#050816"
+    },
+    "movie": {
+      "name": "King"
+    },
+    "boxOffice": {
+      "targetDate": "December 25, 2026",
+      "reportedAdvanceGross": "₹58.26 Crore",
+      "ticketsPreSold": "2,101,614",
+      "totalShows": "38,713",
+      "occupancy": "22.69%",
+      "averageTicketPrice": "₹277",
+      "dataUpdated": "2026-12-24 23:45 IST"
+    }
+  },
+  {
+    "slug": "king-advance-booking-report-26-december-2026",
+    "title": "King Advance Booking (December 26, 2026): ₹11.13 Crore Pre-Sales Tracked",
+    "shortTitle": "King Adv: ₹11.13 Crore",
+    "summary": "Advance bookings for King (December 26, 2026, in 2 days) have reached ₹11.13 Crore across India, with 300,580 tickets pre-sold across 13,982 shows at 10.51% occupancy.",
+    "description": "Advance bookings for King (December 26, 2026, in 2 days) have reached ₹11.13 Crore across India, with 300,580 tickets pre-sold across 13,982 shows at 10.51% occupancy.",
+    "excerpt": "₹11.13 Crore pre-sales for December 26, 2026 • 300,580 tickets sold • 13,982 shows tracked • 10.51% occupancy.",
+    "image": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "thumbnail": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "coverImage": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "ogImage": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "heroPosition": "center center",
+    "date": "December 24, 2026",
+    "isoDate": "2026-12-24T23:56:20+05:30",
+    "updated": "December 24, 2026 • 11:56 PM IST",
+    "updatedISO": "2026-12-24T23:56:20+05:30",
+    "published": true,
+    "featured": true,
+    "trending": true,
+    "editorPick": false,
+    "breaking": true,
+    "priority": 1,
+    "language": "en",
+    "region": "IN",
+    "exclusive": false,
+    "review": false,
+    "author": {
+      "name": "BFILMY Editorial Team",
+      "slug": "bfilmy-editorial-team",
+      "role": "Trade Analysis & Box Office Tracking"
+    },
+    "category": "Advance Bookings",
+    "subcategory": "Upcoming Pre-Sales",
+    "categories": [
+      "Advance Bookings",
+      "Box Office",
+      "Hindi"
+    ],
+    "tags": [
+      "King",
+      "King Advance Booking",
+      "Pre-Sales",
+      "Hindi",
+      "December 26, 2026"
+    ],
+    "breadcrumbs": [
+      "Home",
+      "Articles",
+      "Advance Bookings",
+      "King Adv: ₹11.13 Crore"
+    ],
+    "metrics": {
+      "views": "0",
+      "likes": "0",
+      "shares": "0",
+      "comments": 0,
+      "engagement": "Live"
+    },
+    "theme": {
+      "accentColor": "#2563eb",
+      "themeColor": "#050816"
+    },
+    "movie": {
+      "name": "King",
+      "language": "Hindi",
+      "formats": [
+        "2D",
+        "4DX",
+        "DOLBY CINEMA 2D"
+      ],
+      "genres": [
+        "Action",
+        "Thriller"
+      ],
+      "runtime": "3 hrs 17 mins",
+      "releaseDate": "2026-12-24",
+      "certification": "UA16"
+    },
+    "boxOffice": {
+      "showDate": "December 26, 2026",
+      "countdown": "In 2 Days",
+      "reportedAdvanceGross": "₹11.13 Crore",
+      "ticketsPreSold": "300,580",
+      "totalShows": "13,982",
+      "occupancy": "10.51%",
+      "averageTicketPrice": "₹370",
+      "fastFillingShows": "426",
+      "housefullShows": "40"
+    }
+  },
+  {
+    "slug": "avengers-doomsday-advance-booking-report-26-december-2026",
+    "title": "Avengers: Doomsday Advance Booking (December 26, 2026): ₹3.37 Crore Pre-Sales Tracked",
+    "shortTitle": "Avengers: Doomsday Adv: ₹3.37 Crore",
+    "summary": "Advance bookings for Avengers: Doomsday (December 26, 2026, in 2 days) have reached ₹3.37 Crore across India, with 92,582 tickets pre-sold across 4,591 shows at 9.56% occupancy.",
+    "description": "Advance bookings for Avengers: Doomsday (December 26, 2026, in 2 days) have reached ₹3.37 Crore across India, with 92,582 tickets pre-sold across 4,591 shows at 9.56% occupancy.",
+    "excerpt": "₹3.37 Crore pre-sales for December 26, 2026 • 92,582 tickets sold • 4,591 shows tracked • 9.56% occupancy.",
+    "image": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "thumbnail": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "coverImage": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "ogImage": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "heroPosition": "center center",
+    "date": "December 24, 2026",
+    "isoDate": "2026-12-24T23:56:20+05:30",
+    "updated": "December 24, 2026 • 11:56 PM IST",
+    "updatedISO": "2026-12-24T23:56:20+05:30",
+    "published": true,
+    "featured": true,
+    "trending": true,
+    "editorPick": false,
+    "breaking": true,
+    "priority": 1,
+    "language": "en",
+    "region": "IN",
+    "exclusive": false,
+    "review": false,
+    "author": {
+      "name": "BFILMY Editorial Team",
+      "slug": "bfilmy-editorial-team",
+      "role": "Trade Analysis & Box Office Tracking"
+    },
+    "category": "Advance Bookings",
+    "subcategory": "Upcoming Pre-Sales",
+    "categories": [
+      "Advance Bookings",
+      "Box Office",
+      "English"
+    ],
+    "tags": [
+      "Avengers: Doomsday",
+      "Avengers: Doomsday Advance Booking",
+      "Pre-Sales",
+      "English",
+      "December 26, 2026"
+    ],
+    "breadcrumbs": [
+      "Home",
+      "Articles",
+      "Advance Bookings",
+      "Avengers: Doomsday Adv: ₹3.37 Crore"
+    ],
+    "metrics": {
+      "views": "0",
+      "likes": "0",
+      "shares": "0",
+      "comments": 0,
+      "engagement": "Live"
+    },
+    "theme": {
+      "accentColor": "#2563eb",
+      "themeColor": "#050816"
+    },
+    "movie": {
+      "name": "Avengers: Doomsday",
+      "language": "English",
+      "formats": [
+        "MS INFVSN 3D",
+        "3D",
+        "MS INFVSN 4DX 3D",
+        "2D",
+        "MS INFVSN 2D"
+      ],
+      "genres": [
+        "Action",
+        "Adventure",
+        "Fantasy",
+        "Sci-Fi"
+      ],
+      "runtime": "2 hrs 31 mins",
+      "releaseDate": "2026-12-17",
+      "certification": "UA13"
+    },
+    "boxOffice": {
+      "showDate": "December 26, 2026",
+      "countdown": "In 2 Days",
+      "reportedAdvanceGross": "₹3.37 Crore",
+      "ticketsPreSold": "92,582",
+      "totalShows": "4,591",
+      "occupancy": "9.56%",
+      "averageTicketPrice": "₹364",
+      "fastFillingShows": "91",
+      "housefullShows": "3"
+    }
+  },
+  {
+    "slug": "north-america-advance-bookings-report-25-december-2026",
+    "title": "North America Advance Bookings (December 25, 2026): King Leads With $332,567",
+    "shortTitle": "North America: $394,254",
+    "summary": "North America advance bookings for December 25, 2026 reached $394,254 with 25,920 tickets across 1,852 shows (15.47% occupancy). Canada tracked an additional CA$143,790 across 204 shows.",
+    "description": "North America advance bookings for December 25, 2026 reached $394,254 with 25,920 tickets across 1,852 shows (15.47% occupancy). Canada tracked an additional CA$143,790 across 204 shows.",
+    "excerpt": "$394,254 • 25,920 tickets • 1,852 shows • 15.47% occupancy.",
+    "image": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "thumbnail": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "coverImage": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "ogImage": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "heroPosition": "center center",
+    "date": "December 25, 2026",
+    "isoDate": "2026-12-24T23:56:20+05:30",
+    "updated": "December 24, 2026 • 11:56 PM IST",
+    "updatedISO": "2026-12-24T23:56:20+05:30",
+    "published": true,
+    "featured": false,
+    "trending": true,
+    "editorPick": true,
+    "breaking": false,
+    "priority": 2,
+    "language": "en",
+    "region": "IN",
+    "exclusive": false,
+    "review": false,
+    "author": {
+      "name": "BFILMY Editorial Team",
+      "slug": "bfilmy-editorial-team",
+      "role": "Overseas Box Office & Trade Tracking"
+    },
+    "category": "Advance Bookings",
+    "subcategory": "North America Advance Bookings",
+    "categories": [
+      "Advance Bookings",
+      "Overseas",
+      "North America"
+    ],
+    "tags": [
+      "North America Box Office",
+      "North America",
+      "Advance Bookings",
+      "Overseas Box Office",
+      "King"
+    ],
+    "breadcrumbs": [
+      "Home",
+      "Articles",
+      "North America",
+      "North America: $394,254"
+    ],
+    "metrics": {
+      "views": "0",
+      "likes": "0",
+      "shares": "0",
+      "comments": 0,
+      "engagement": "Live"
+    },
+    "theme": {
+      "accentColor": "#2563eb",
+      "themeColor": "#050816"
+    },
+    "movie": {
+      "name": "King",
+      "releaseDate": "2026-12-24"
+    },
+    "boxOffice": {
+      "region": "North America",
+      "reportDate": "December 25, 2026",
+      "trackedGross": "$394,254",
+      "ticketsSold": "25,920",
+      "totalShows": "1,852",
+      "occupancy": "15.47%",
+      "canadaGross": "CA$143,790",
+      "canadaTickets": "9,586"
+    }
+  },
+  {
+    "slug": "malaysia-advance-bookings-report-25-december-2026",
+    "title": "Malaysia Advance Bookings (December 25, 2026): Avengers: Doomsday Leads With RM 1.90M",
+    "shortTitle": "Malaysia: RM 2.03M",
+    "summary": "Malaysia advance bookings for December 25, 2026 reached RM 2.03M with 83,272 tickets across 2,286 shows (22.97% occupancy).",
+    "description": "Malaysia advance bookings for December 25, 2026 reached RM 2.03M with 83,272 tickets across 2,286 shows (22.97% occupancy).",
+    "excerpt": "RM 2.03M • 83,272 tickets • 2,286 shows • 22.97% occupancy.",
+    "image": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "thumbnail": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "coverImage": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "ogImage": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "heroPosition": "center center",
+    "date": "December 25, 2026",
+    "isoDate": "2026-12-24T23:56:20+05:30",
+    "updated": "December 24, 2026 • 11:56 PM IST",
+    "updatedISO": "2026-12-24T23:56:20+05:30",
+    "published": true,
+    "featured": false,
+    "trending": true,
+    "editorPick": true,
+    "breaking": false,
+    "priority": 2,
+    "language": "en",
+    "region": "IN",
+    "exclusive": false,
+    "review": false,
+    "author": {
+      "name": "BFILMY Editorial Team",
+      "slug": "bfilmy-editorial-team",
+      "role": "Overseas Box Office & Trade Tracking"
+    },
+    "category": "Advance Bookings",
+    "subcategory": "Malaysia Advance Bookings",
+    "categories": [
+      "Advance Bookings",
+      "Overseas",
+      "Malaysia"
+    ],
+    "tags": [
+      "Malaysia Box Office",
+      "Malaysia",
+      "Advance Bookings",
+      "Overseas Box Office",
+      "Avengers: Doomsday"
+    ],
+    "breadcrumbs": [
+      "Home",
+      "Articles",
+      "Malaysia",
+      "Malaysia: RM 2.03M"
+    ],
+    "metrics": {
+      "views": "0",
+      "likes": "0",
+      "shares": "0",
+      "comments": 0,
+      "engagement": "Live"
+    },
+    "theme": {
+      "accentColor": "#2563eb",
+      "themeColor": "#050816"
+    },
+    "movie": {
+      "name": "Avengers: Doomsday",
+      "releaseDate": "2026-12-17"
+    },
+    "boxOffice": {
+      "region": "Malaysia",
+      "reportDate": "December 25, 2026",
+      "trackedGross": "RM 2.03M",
+      "ticketsSold": "83,272",
+      "totalShows": "2,286",
+      "occupancy": "22.97%"
+    }
+  },
+  {
+    "slug": "nepal-advance-bookings-report-25-december-2026",
+    "title": "Nepal Advance Bookings (December 25, 2026): King Leads With N₹51.10 Lakh",
+    "shortTitle": "Nepal: N₹75.35 Lakh",
+    "summary": "Nepal advance bookings for December 25, 2026 reached N₹75.35 Lakh with 16,834 tickets across 525 shows (16.88% occupancy).",
+    "description": "Nepal advance bookings for December 25, 2026 reached N₹75.35 Lakh with 16,834 tickets across 525 shows (16.88% occupancy).",
+    "excerpt": "N₹75.35 Lakh • 16,834 tickets • 525 shows • 16.88% occupancy.",
+    "image": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "thumbnail": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "coverImage": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "ogImage": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "heroPosition": "center center",
+    "date": "December 25, 2026",
+    "isoDate": "2026-12-24T23:56:20+05:30",
+    "updated": "December 24, 2026 • 11:56 PM IST",
+    "updatedISO": "2026-12-24T23:56:20+05:30",
+    "published": true,
+    "featured": false,
+    "trending": true,
+    "editorPick": true,
+    "breaking": false,
+    "priority": 2,
+    "language": "en",
+    "region": "IN",
+    "exclusive": false,
+    "review": false,
+    "author": {
+      "name": "BFILMY Editorial Team",
+      "slug": "bfilmy-editorial-team",
+      "role": "Overseas Box Office & Trade Tracking"
+    },
+    "category": "Advance Bookings",
+    "subcategory": "Nepal Advance Bookings",
+    "categories": [
+      "Advance Bookings",
+      "Overseas",
+      "Nepal"
+    ],
+    "tags": [
+      "Nepal Box Office",
+      "Nepal",
+      "Advance Bookings",
+      "Overseas Box Office",
+      "King"
+    ],
+    "breadcrumbs": [
+      "Home",
+      "Articles",
+      "Nepal",
+      "Nepal: N₹75.35 Lakh"
+    ],
+    "metrics": {
+      "views": "0",
+      "likes": "0",
+      "shares": "0",
+      "comments": 0,
+      "engagement": "Live"
+    },
+    "theme": {
+      "accentColor": "#2563eb",
+      "themeColor": "#050816"
+    },
+    "movie": {
+      "name": "King",
+      "releaseDate": "2026-12-24"
+    },
+    "boxOffice": {
+      "region": "Nepal",
+      "reportDate": "December 25, 2026",
+      "trackedGross": "N₹75.35 Lakh",
+      "ticketsSold": "16,834",
+      "totalShows": "525",
+      "occupancy": "16.88%"
+    }
+  },
+  {
     "slug": "all-india-box-office-report-24-december-2026",
     "title": "India Box Office (December 24, 2026): King Dominates With ₹57.73 Crore (55% Share)",
     "shortTitle": "India BO: ₹104.59 Crore",
