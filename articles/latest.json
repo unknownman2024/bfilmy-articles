@@ -1,5 +1,548 @@
 [
   {
+    "slug": "all-india-box-office-report-24-december-2026",
+    "title": "India Box Office (December 24, 2026): King Dominates With ₹57.73 Crore (55% Share)",
+    "shortTitle": "India BO: ₹104.59 Crore",
+    "summary": "India recorded ₹104.59 Crore in tracked box office gross on Thursday weekday, December 24, 2026, powered by healthy occupancy (39.03%) and 3,733,001 admissions across 39,679 shows, with King accounting for 55.2% of the day's total tracked business.",
+    "description": "India recorded ₹104.59 Crore in tracked box office gross on Thursday weekday, December 24, 2026, powered by healthy occupancy (39.03%) and 3,733,001 admissions across 39,679 shows, with King accounting for 55.2% of the day's total tracked business.",
+    "excerpt": "₹104.59 Crore gross • 3,733,001 tickets • 39.03% occ. • King holds 55.2% share.",
+    "image": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "thumbnail": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "coverImage": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "ogImage": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "heroPosition": "center center",
+    "date": "December 24, 2026",
+    "isoDate": "2026-12-24T23:50:27+05:30",
+    "updated": "December 24, 2026 • 11:50 PM IST",
+    "updatedISO": "2026-12-24T23:50:27+05:30",
+    "published": true,
+    "featured": true,
+    "trending": true,
+    "editorPick": true,
+    "breaking": false,
+    "priority": 1,
+    "language": "en",
+    "region": "IN",
+    "exclusive": false,
+    "review": false,
+    "author": {
+      "name": "BFILMY Editorial Team",
+      "slug": "bfilmy-editorial-team",
+      "role": "Trade Analysis & Box Office Tracking"
+    },
+    "category": "Box Office",
+    "subcategory": "Daily Report",
+    "categories": [
+      "Box Office",
+      "Daily Report",
+      "India"
+    ],
+    "tags": [
+      "India Box Office",
+      "Daily Box Office Report",
+      "Box Office Collection",
+      "December 24, 2026",
+      "King",
+      "Avengers: Doomsday",
+      "Dada",
+      "Athimanoharam",
+      "Dune: Part Three"
+    ],
+    "breadcrumbs": [
+      "Home",
+      "Articles",
+      "Box Office",
+      "India Report December 24, 2026"
+    ],
+    "metrics": {
+      "views": "0",
+      "likes": "0",
+      "shares": "0",
+      "comments": 0,
+      "engagement": "Live"
+    },
+    "theme": {
+      "accentColor": "#dc2626",
+      "themeColor": "#050816"
+    },
+    "movie": {
+      "name": "King",
+      "language": "Hindi"
+    },
+    "boxOffice": {
+      "reportDate": "December 24, 2026",
+      "dayType": "Thursday weekday",
+      "trackedGross": "₹104.59 Crore",
+      "ticketsSold": "3,733,001",
+      "totalShows": "39,679",
+      "overallOccupancy": "39.03%",
+      "demandPulse": "Surging Peak-Hour Sellouts",
+      "averageTicketPrice": "₹280",
+      "activeTitles": "105",
+      "fastFillingShows": "12,754",
+      "housefullShows": "1,772",
+      "dataUpdated": "2026-12-24 23:30 IST",
+      "topMovie": "King (₹57.73 Crore, 55.2% share)"
+    }
+  },
+  {
+    "slug": "king-day-1-india-box-office-24-december-2026",
+    "title": "King Crosses ₹50 Crore Mark on Day 1: ₹57.73 Crore Added Across India",
+    "shortTitle": "King: ₹57.73 Crore",
+    "summary": "King posted ₹57.73 Crore in tracked India gross on Thursday weekday, December 24, 2026 (Day 1) — with robust occupancy (41.82%) across 18,745 shows, lifting its cumulative total to ₹57.73 Crore.",
+    "description": "King posted ₹57.73 Crore in tracked India gross on Thursday weekday, December 24, 2026 (Day 1) — with robust occupancy (41.82%) across 18,745 shows, lifting its cumulative total to ₹57.73 Crore.",
+    "excerpt": "₹57.73 Crore on Day 1 • Total: ₹57.73 Crore • 41.82% occupancy.",
+    "image": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "thumbnail": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "coverImage": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "ogImage": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "heroPosition": "center center",
+    "date": "December 24, 2026",
+    "isoDate": "2026-12-24T23:50:27+05:30",
+    "updated": "December 24, 2026 • 11:50 PM IST",
+    "updatedISO": "2026-12-24T23:50:27+05:30",
+    "published": true,
+    "featured": true,
+    "trending": true,
+    "editorPick": true,
+    "breaking": true,
+    "priority": 1,
+    "language": "en",
+    "region": "IN",
+    "exclusive": false,
+    "review": false,
+    "author": {
+      "name": "BFILMY Editorial Team",
+      "slug": "bfilmy-editorial-team",
+      "role": "Trade Analysis & Box Office Tracking"
+    },
+    "category": "Box Office",
+    "subcategory": "Day 1 Collection",
+    "categories": [
+      "Box Office",
+      "India",
+      "Hindi"
+    ],
+    "tags": [
+      "King",
+      "King Box Office",
+      "Day 1",
+      "Hindi",
+      "India Box Office",
+      "₹50 Crore Club"
+    ],
+    "breadcrumbs": [
+      "Home",
+      "Articles",
+      "Box Office",
+      "King: ₹57.73 Crore"
+    ],
+    "metrics": {
+      "views": "0",
+      "likes": "0",
+      "shares": "0",
+      "comments": 0,
+      "engagement": "Live"
+    },
+    "theme": {
+      "accentColor": "#dc2626",
+      "themeColor": "#050816"
+    },
+    "movie": {
+      "name": "King",
+      "language": "Hindi",
+      "formats": [
+        "2D",
+        "4DX",
+        "DOLBY CINEMA 2D",
+        "EPIQ"
+      ],
+      "genres": [
+        "Action",
+        "Thriller"
+      ],
+      "runtime": "3 hrs 17 mins",
+      "releaseDate": "2026-12-24",
+      "certification": "UA16",
+      "source": "metadata"
+    },
+    "boxOffice": {
+      "trackedGross": "₹57.73 Crore",
+      "ticketsSold": "1,662,363",
+      "totalShows": "18,745",
+      "occupancy": "41.82%",
+      "demandPulse": "Surging Peak-Hour Sellouts",
+      "averageTicketPrice": "₹347",
+      "fastFillingShows": "6,435",
+      "housefullShows": "1,085",
+      "chartRank": "#1 India",
+      "releaseDay": "Day 1",
+      "milestoneCrossed": "₹50 Crore",
+      "nextMilestoneWatch": "₹17.27 Crore away from ₹75 Crore",
+      "totalTrackedIndiaGross": "₹57.73 Crore",
+      "totalTrackedIndiaNettEst": "₹48.93 Crore",
+      "totalTrackedShows": "18,746",
+      "dayWise": {
+        "day1 (24 Dec)": "Nett ₹48.93 Crore | 18,746 shows | Gross ₹57.73 Crore"
+      },
+      "hindiGross": "₹56.75 Crore",
+      "teluguGross": "₹66.74 Lakh",
+      "tamilGross": "₹31.20 Lakh",
+      "maharashtraGross": "₹11.36 Crore",
+      "ncrGross": "₹7.97 Crore",
+      "uttarpradeshGross": "₹5.65 Crore",
+      "karnatakaGross": "₹5.37 Crore"
+    }
+  },
+  {
+    "slug": "avengers-doomsday-day-8-india-box-office-24-december-2026",
+    "title": "Avengers: Doomsday Crosses ₹500 Crore Mark on Day 8: ₹14.87 Crore Added Across India",
+    "shortTitle": "Avengers: Doomsday: ₹14.87 Crore",
+    "summary": "Avengers: Doomsday posted ₹14.87 Crore in tracked India gross on Thursday weekday, December 24, 2026 (Day 8) — cools off (-36.9% day-over-day) — with healthy occupancy (27.67%) across 7,032 shows, lifting its cumulative total to ₹508.96 Crore.",
+    "description": "Avengers: Doomsday posted ₹14.87 Crore in tracked India gross on Thursday weekday, December 24, 2026 (Day 8) — cools off (-36.9% day-over-day) — with healthy occupancy (27.67%) across 7,032 shows, lifting its cumulative total to ₹508.96 Crore.",
+    "excerpt": "₹14.87 Crore on Day 8 (-36.9% DoD) • Total: ₹508.96 Crore • 27.67% occupancy.",
+    "image": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "thumbnail": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "coverImage": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "ogImage": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "heroPosition": "center center",
+    "date": "December 24, 2026",
+    "isoDate": "2026-12-24T23:50:27+05:30",
+    "updated": "December 24, 2026 • 11:50 PM IST",
+    "updatedISO": "2026-12-24T23:50:27+05:30",
+    "published": true,
+    "featured": false,
+    "trending": true,
+    "editorPick": true,
+    "breaking": true,
+    "priority": 1,
+    "language": "en",
+    "region": "IN",
+    "exclusive": false,
+    "review": false,
+    "author": {
+      "name": "BFILMY Editorial Team",
+      "slug": "bfilmy-editorial-team",
+      "role": "Trade Analysis & Box Office Tracking"
+    },
+    "category": "Box Office",
+    "subcategory": "Day 8 Collection",
+    "categories": [
+      "Box Office",
+      "India",
+      "English"
+    ],
+    "tags": [
+      "Avengers: Doomsday",
+      "Avengers: Doomsday Box Office",
+      "Day 8",
+      "English",
+      "India Box Office",
+      "₹500 Crore Club"
+    ],
+    "breadcrumbs": [
+      "Home",
+      "Articles",
+      "Box Office",
+      "Avengers: Doomsday: ₹14.87 Crore"
+    ],
+    "metrics": {
+      "views": "0",
+      "likes": "0",
+      "shares": "0",
+      "comments": 0,
+      "engagement": "Live"
+    },
+    "theme": {
+      "accentColor": "#dc2626",
+      "themeColor": "#050816"
+    },
+    "movie": {
+      "name": "Avengers: Doomsday",
+      "language": "English",
+      "formats": [
+        "3D",
+        "MS INFVSN 3D",
+        "2D",
+        "MS INFVSN 4DX 3D",
+        "MS INFVSN 2D"
+      ],
+      "genres": [
+        "Action",
+        "Adventure",
+        "Fantasy",
+        "Sci-Fi"
+      ],
+      "runtime": "2 hrs 31 mins",
+      "releaseDate": "2026-12-17",
+      "certification": "UA13",
+      "source": "merged"
+    },
+    "boxOffice": {
+      "trackedGross": "₹14.87 Crore",
+      "ticketsSold": "445,232",
+      "totalShows": "7,032",
+      "occupancy": "27.67%",
+      "demandPulse": "Brisk High-Demand Pockets",
+      "averageTicketPrice": "₹334",
+      "fastFillingShows": "1,438",
+      "housefullShows": "43",
+      "chartRank": "#2 India",
+      "releaseDay": "Day 8",
+      "dayOverDayTrend": "-36.9%",
+      "milestoneCrossed": "₹500 Crore",
+      "nextMilestoneWatch": "₹91.04 Crore away from ₹600 Crore",
+      "totalTrackedIndiaGross": "₹508.96 Crore",
+      "totalTrackedIndiaNettEst": "₹431.32 Crore",
+      "totalTrackedShows": "148,539",
+      "dayWise": {
+        "day1 (17 Dec)": "Nett ₹126.43 Crore | 26,477 shows | Gross ₹149.19 Crore",
+        "day2 (18 Dec)": "Nett ₹68.75 Crore | 20,418 shows | Gross ₹81.12 Crore",
+        "day3 (19 Dec)": "Nett ₹79.90 Crore | 20,392 shows | Gross ₹94.28 Crore",
+        "day4 (20 Dec)": "Nett ₹81.22 Crore | 20,364 shows | Gross ₹95.84 Crore",
+        "day5 (21 Dec)": "Nett ₹22.18 Crore | 18,271 shows | Gross ₹26.17 Crore",
+        "day6 (22 Dec)": "Nett ₹20.26 Crore | 17,833 shows | Gross ₹23.91 Crore",
+        "day7 (23 Dec)": "Nett ₹19.97 Crore | 17,752 shows | Gross ₹23.57 Crore",
+        "day8 (24 Dec)": "Nett ₹12.61 Crore | 7,032 shows | Gross ₹14.87 Crore"
+      },
+      "englishGross": "₹8.80 Crore",
+      "hindiGross": "₹4.31 Crore",
+      "tamilGross": "₹1.43 Crore",
+      "teluguGross": "₹32.32 Lakh",
+      "maharashtraGross": "₹2.39 Crore",
+      "tamilnaduGross": "₹2.09 Crore",
+      "ncrGross": "₹1.84 Crore",
+      "karnatakaGross": "₹1.65 Crore"
+    }
+  },
+  {
+    "slug": "north-america-box-office-report-24-december-2026",
+    "title": "North America Box Office (December 24, 2026): King Tops With $563,551",
+    "shortTitle": "North America: $704,394",
+    "summary": "North America box office for December 24, 2026 reached $704,394 with 47,773 tickets across 2,005 shows (26.03% occupancy). Canada tracked an additional CA$179,610 across 171 shows.",
+    "description": "North America box office for December 24, 2026 reached $704,394 with 47,773 tickets across 2,005 shows (26.03% occupancy). Canada tracked an additional CA$179,610 across 171 shows.",
+    "excerpt": "$704,394 • 47,773 tickets • 2,005 shows • 26.03% occupancy.",
+    "image": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "thumbnail": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "coverImage": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "ogImage": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "heroPosition": "center center",
+    "date": "December 24, 2026",
+    "isoDate": "2026-12-24T23:50:27+05:30",
+    "updated": "December 24, 2026 • 11:50 PM IST",
+    "updatedISO": "2026-12-24T23:50:27+05:30",
+    "published": true,
+    "featured": false,
+    "trending": true,
+    "editorPick": true,
+    "breaking": false,
+    "priority": 2,
+    "language": "en",
+    "region": "IN",
+    "exclusive": false,
+    "review": false,
+    "author": {
+      "name": "BFILMY Editorial Team",
+      "slug": "bfilmy-editorial-team",
+      "role": "Overseas Box Office & Trade Tracking"
+    },
+    "category": "Box Office",
+    "subcategory": "North America Box Office",
+    "categories": [
+      "Box Office",
+      "Overseas",
+      "North America"
+    ],
+    "tags": [
+      "North America Box Office",
+      "North America",
+      "Box Office",
+      "Overseas Box Office",
+      "King"
+    ],
+    "breadcrumbs": [
+      "Home",
+      "Articles",
+      "North America",
+      "North America: $704,394"
+    ],
+    "metrics": {
+      "views": "0",
+      "likes": "0",
+      "shares": "0",
+      "comments": 0,
+      "engagement": "Live"
+    },
+    "theme": {
+      "accentColor": "#dc2626",
+      "themeColor": "#050816"
+    },
+    "movie": {
+      "name": "King",
+      "releaseDate": "2026-12-24"
+    },
+    "boxOffice": {
+      "region": "North America",
+      "reportDate": "December 24, 2026",
+      "trackedGross": "$704,394",
+      "ticketsSold": "47,773",
+      "totalShows": "2,005",
+      "occupancy": "26.03%",
+      "canadaGross": "CA$179,610",
+      "canadaTickets": "11,974"
+    }
+  },
+  {
+    "slug": "malaysia-box-office-report-24-december-2026",
+    "title": "Malaysia Box Office (December 24, 2026): Avengers: Doomsday Tops With RM 2.43M",
+    "shortTitle": "Malaysia: RM 2.73M",
+    "summary": "Malaysia box office for December 24, 2026 reached RM 2.73M with 115,150 tickets across 2,412 shows (32.05% occupancy).",
+    "description": "Malaysia box office for December 24, 2026 reached RM 2.73M with 115,150 tickets across 2,412 shows (32.05% occupancy).",
+    "excerpt": "RM 2.73M • 115,150 tickets • 2,412 shows • 32.05% occupancy.",
+    "image": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "thumbnail": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "coverImage": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "ogImage": "https://bfilmyimages.pages.dev/database/avengers-doomsday/landscape-poster.jpg",
+    "heroPosition": "center center",
+    "date": "December 24, 2026",
+    "isoDate": "2026-12-24T23:50:27+05:30",
+    "updated": "December 24, 2026 • 11:50 PM IST",
+    "updatedISO": "2026-12-24T23:50:27+05:30",
+    "published": true,
+    "featured": false,
+    "trending": true,
+    "editorPick": true,
+    "breaking": false,
+    "priority": 2,
+    "language": "en",
+    "region": "IN",
+    "exclusive": false,
+    "review": false,
+    "author": {
+      "name": "BFILMY Editorial Team",
+      "slug": "bfilmy-editorial-team",
+      "role": "Overseas Box Office & Trade Tracking"
+    },
+    "category": "Box Office",
+    "subcategory": "Malaysia Box Office",
+    "categories": [
+      "Box Office",
+      "Overseas",
+      "Malaysia"
+    ],
+    "tags": [
+      "Malaysia Box Office",
+      "Malaysia",
+      "Box Office",
+      "Overseas Box Office",
+      "Avengers: Doomsday"
+    ],
+    "breadcrumbs": [
+      "Home",
+      "Articles",
+      "Malaysia",
+      "Malaysia: RM 2.73M"
+    ],
+    "metrics": {
+      "views": "0",
+      "likes": "0",
+      "shares": "0",
+      "comments": 0,
+      "engagement": "Live"
+    },
+    "theme": {
+      "accentColor": "#dc2626",
+      "themeColor": "#050816"
+    },
+    "movie": {
+      "name": "Avengers: Doomsday",
+      "releaseDate": "2026-12-17"
+    },
+    "boxOffice": {
+      "region": "Malaysia",
+      "reportDate": "December 24, 2026",
+      "trackedGross": "RM 2.73M",
+      "ticketsSold": "115,150",
+      "totalShows": "2,412",
+      "occupancy": "32.05%"
+    }
+  },
+  {
+    "slug": "nepal-box-office-report-24-december-2026",
+    "title": "Nepal Box Office (December 24, 2026): King Tops With N₹1.35 Cr",
+    "shortTitle": "Nepal: N₹1.62 Cr",
+    "summary": "Nepal box office for December 24, 2026 reached N₹1.62 Cr with 40,300 tickets across 512 shows (41.58% occupancy).",
+    "description": "Nepal box office for December 24, 2026 reached N₹1.62 Cr with 40,300 tickets across 512 shows (41.58% occupancy).",
+    "excerpt": "N₹1.62 Cr • 40,300 tickets • 512 shows • 41.58% occupancy.",
+    "image": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "thumbnail": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "coverImage": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "ogImage": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "heroPosition": "center center",
+    "date": "December 24, 2026",
+    "isoDate": "2026-12-24T23:50:27+05:30",
+    "updated": "December 24, 2026 • 11:50 PM IST",
+    "updatedISO": "2026-12-24T23:50:27+05:30",
+    "published": true,
+    "featured": false,
+    "trending": true,
+    "editorPick": true,
+    "breaking": false,
+    "priority": 2,
+    "language": "en",
+    "region": "IN",
+    "exclusive": false,
+    "review": false,
+    "author": {
+      "name": "BFILMY Editorial Team",
+      "slug": "bfilmy-editorial-team",
+      "role": "Overseas Box Office & Trade Tracking"
+    },
+    "category": "Box Office",
+    "subcategory": "Nepal Box Office",
+    "categories": [
+      "Box Office",
+      "Overseas",
+      "Nepal"
+    ],
+    "tags": [
+      "Nepal Box Office",
+      "Nepal",
+      "Box Office",
+      "Overseas Box Office",
+      "King"
+    ],
+    "breadcrumbs": [
+      "Home",
+      "Articles",
+      "Nepal",
+      "Nepal: N₹1.62 Cr"
+    ],
+    "metrics": {
+      "views": "0",
+      "likes": "0",
+      "shares": "0",
+      "comments": 0,
+      "engagement": "Live"
+    },
+    "theme": {
+      "accentColor": "#dc2626",
+      "themeColor": "#050816"
+    },
+    "movie": {
+      "name": "King",
+      "releaseDate": "2026-12-24"
+    },
+    "boxOffice": {
+      "region": "Nepal",
+      "reportDate": "December 24, 2026",
+      "trackedGross": "N₹1.62 Cr",
+      "ticketsSold": "40,300",
+      "totalShows": "512",
+      "occupancy": "41.58%"
+    }
+  },
+  {
     "slug": "king-public-reviews-30-viral-x-reactions-24-december-2026",
     "title": "King Public Reviews: 30 Viral X Reactions From Opening-Day Audiences on Script, VFX & Runtime",
     "shortTitle": "King Public Reviews: 30 X Reactions",
