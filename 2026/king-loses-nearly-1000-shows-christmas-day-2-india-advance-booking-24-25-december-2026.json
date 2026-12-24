@@ -1,0 +1,224 @@
+{
+  "seo": {
+    "title": "King Loses Nearly 1,000 Shows on Christmas Day as Advance Drops 20% to ₹27.72 Cr — While Eetha & Avengers (Hindi) Gain Screens",
+    "metaTitle": "King Loses Nearly 1,000 Shows on Christmas Day as Advance Drops 20% to ₹27.72 Cr — While Eetha & Avengers (Hindi) Gain Screens",
+    "description": "India's Christmas Day (December 25, 2026) final advance footprint expanded by +203 shows to 38,713, yet Shah Rukh Khan's King absorbed the steepest pullback in the market — losing 963 shows vs Dec 24 final advance (18,394 → 17,431) and 1,314 vs Day 1 played (18,745 → 17,431) as pre-sales slid 20.1% to ₹27.72 Cr. Meanwhile, Eetha added +124 shows (+150.3% gross) and Avengers: Doomsday added +153 Hindi shows (+81.9% Hindi gross).",
+    "canonical": "https://bfilmy.pages.dev/article/king-loses-nearly-1000-shows-christmas-day-2-india-advance-booking-24-25-december-2026",
+    "focusKeyword": "King Christmas Day 2 Advance Booking Shows Cut",
+    "keywords": [
+      "King advance booking 25 December",
+      "King shows removed Christmas",
+      "King 24 vs 25 December advance booking",
+      "King Day 2 show count drop",
+      "Eetha Christmas advance booking shows",
+      "Avengers Doomsday Hindi Christmas advance",
+      "India advance booking 25 December 2026",
+      "King hourly advance booking breakdown"
+    ],
+    "ogImage": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg"
+  },
+  "meta": {
+    "slug": "king-loses-nearly-1000-shows-christmas-day-2-india-advance-booking-24-25-december-2026",
+    "published": true,
+    "featured": true,
+    "trending": true,
+    "editorPick": true,
+    "breaking": true,
+    "priority": 1,
+    "language": "en",
+    "region": "IN",
+    "category": "Advance Bookings",
+    "subcategory": "Trade Analysis",
+    "categories": [
+      "Advance Bookings",
+      "Box Office",
+      "Trade Analysis",
+      "Hindi"
+    ],
+    "tags": [
+      "King",
+      "Advance Bookings",
+      "Christmas 2026",
+      "Show Count",
+      "Eetha",
+      "Avengers: Doomsday",
+      "Shah Rukh Khan",
+      "India Box Office"
+    ],
+    "breadcrumbs": [
+      "Home",
+      "Articles",
+      "Advance Bookings",
+      "King Cuts 963 Shows on Day 2"
+    ],
+    "date": "December 25, 2026",
+    "isoDate": "2026-12-25T00:22:58+05:30",
+    "updated": "December 25, 2026 • 12:22 AM IST",
+    "updatedISO": "2026-12-25T00:22:58+05:30",
+    "dataSignature": "9c6c7d16ae78d71e",
+    "rawGross": 277200000,
+    "rawSold": 756885,
+    "movieKey": "king",
+    "reportDate": "2026-12-25",
+    "releaseDate": "2026-12-24",
+    "premiereDate": null,
+    "editorialSignals": [
+      "advance-booking",
+      "show-allocation",
+      "trade-analysis",
+      "christmas-2026",
+      "trending"
+    ]
+  },
+  "theme": {
+    "accentColor": "#dc2626",
+    "themeColor": "#050816"
+  },
+  "hero": {
+    "title": "King Loses Nearly 1,000 Shows on Christmas Day as Advance Drops 20% to ₹27.72 Cr — While Eetha & Avengers (Hindi) Gain Screens",
+    "shortTitle": "King Cuts 963 Shows on Day 2",
+    "summary": "India's Christmas Day (December 25, 2026) final advance footprint expanded by +203 shows to 38,713, yet Shah Rukh Khan's King absorbed the steepest pullback in the market — losing 963 shows vs Dec 24 final advance (18,394 → 17,431) and 1,314 vs Day 1 played (18,745 → 17,431) as pre-sales slid 20.1% to ₹27.72 Cr. Meanwhile, Eetha added +124 shows (+150.3% gross) and Avengers: Doomsday added +153 Hindi shows (+81.9% Hindi gross).",
+    "excerpt": "King: 18,394 → 17,431 shows (-963 vs adv, -1,314 vs played) • ₹34.67 Cr → ₹27.72 Cr (-20.1%) • Eetha +124 shows • Avengers Hindi +153 shows.",
+    "image": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "thumbnail": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "coverImage": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
+    "heroPosition": "center center"
+  },
+  "author": {
+    "name": "BFILMY Editorial Team",
+    "slug": "bfilmy-editorial-team",
+    "role": "Trade Analysis & Box Office Tracking"
+  },
+  "metrics": {
+    "views": "0",
+    "likes": "0",
+    "shares": "0",
+    "comments": 0,
+    "engagement": "Live"
+  },
+  "movie": {
+    "name": "King",
+    "language": "Hindi",
+    "formats": [
+      "2D",
+      "4DX",
+      "DOLBY CINEMA 2D",
+      "EPIQ"
+    ],
+    "genres": [
+      "Action",
+      "Thriller"
+    ],
+    "runtime": "3 hrs 17 mins",
+    "releaseDate": "2026-12-24",
+    "certification": "UA16",
+    "source": "bfilmy-advance-tracker"
+  },
+  "boxOffice": {
+    "targetDate": "December 25, 2026",
+    "kingDay1AdvanceGross": "₹34.67 Crore",
+    "kingDay2AdvanceGross": "₹27.72 Crore",
+    "kingAdvanceChange": "-20.1%",
+    "kingDay1AdvanceShows": "18,394",
+    "kingDay1PlayedShows": "18,745",
+    "kingDay2AdvanceShows": "17,431",
+    "kingShowDeltaVsAdvance": "-963 (-5.2%)",
+    "kingShowDeltaVsPlayed": "-1,314 (-7.0%)",
+    "kingDay2Occupancy": "20.65%",
+    "kingDay2ATP": "₹366.2",
+    "eethaShowDelta": "+124 (+12.4%)",
+    "eethaGrossChange": "+150.3%",
+    "avengersHindiShowDelta": "+153",
+    "avengersHindiGrossChange": "+81.9%",
+    "dataCutoff24Dec": "2026-12-23 23:47 IST",
+    "dataCutoff25Dec": "2026-12-24 23:45 IST"
+  },
+  "sections": [
+    {
+      "type": "intro",
+      "content": "<p>India’s overall Christmas Day (December 25, 2026) final advance booking footprint actually <strong>expanded by +203 tracked shows</strong> (38,510 → 38,713), yet Shah Rukh Khan’s <strong>King</strong> absorbed the steepest screen pullback in the entire market — losing <strong>963 shows</strong> versus its December 24 final advance (18,394 → 17,431, −5.2%) and <strong>1,314 shows</strong> versus its final Day 1 played count (18,745 → 17,431, −7.0%).</p><p>Despite the national holiday cushion, <em>King</em>’s pre-sales slid <strong>20.1%</strong> from <strong>₹34.67 Crore</strong> to <strong>₹27.72 Crore</strong> (−223,253 tickets), finishing ₹1.28 Crore shy of BFILMY’s pre-release ₹29 Crore Christmas benchmark amid mixed-to-critical opening-day reviews. At the same time, holdovers captured exhibitor confidence: <strong>Eetha</strong> added <strong>+124 shows</strong> (+150.3% gross), while <strong>Avengers: Doomsday</strong> gained <strong>+153 Hindi shows</strong> (+81.9% Hindi gross) and overtook <em>King</em> on nationwide occupancy (22.65% vs 20.65%).</p><div style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:18px 0 26px;font-family:var(--font-sans);\"><div style=\"padding:14px 16px;border:1px solid var(--border);border-top:3px solid var(--article-accent,var(--accent));border-radius:10px;background:var(--surface2);\"><div style=\"font-size:11.5px;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);font-weight:600;\">King Show Cut</div><div style=\"font-size:22px;font-weight:700;color:var(--text);margin:4px 0 2px;font-family:var(--font-mono);\">−963</div><div style=\"font-size:12px;color:var(--muted);\">18,394 → 17,431 (−1,314 vs D1 played)</div></div><div style=\"padding:14px 16px;border:1px solid var(--border);border-top:3px solid var(--article-accent,var(--accent));border-radius:10px;background:var(--surface2);\"><div style=\"font-size:11.5px;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);font-weight:600;\">King Day 2 Adv</div><div style=\"font-size:22px;font-weight:700;color:var(--text);margin:4px 0 2px;font-family:var(--font-mono);\">₹27.72 Cr</div><div style=\"font-size:12px;color:var(--muted);\">−20.1% vs ₹34.67 Cr (Occ 20.65%)</div></div><div style=\"padding:14px 16px;border:1px solid var(--border);border-top:3px solid var(--border2);border-radius:10px;background:var(--surface2);\"><div style=\"font-size:11.5px;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);font-weight:600;\">Eetha (Hindi)</div><div style=\"font-size:22px;font-weight:700;color:var(--text);margin:4px 0 2px;font-family:var(--font-mono);\">+124 Sh</div><div style=\"font-size:12px;color:var(--muted);\">₹1.08 Cr (+150.3% · Occ 20.96%)</div></div><div style=\"padding:14px 16px;border:1px solid var(--border);border-top:3px solid var(--border2);border-radius:10px;background:var(--surface2);\"><div style=\"font-size:11.5px;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);font-weight:600;\">Avengers (Hindi)</div><div style=\"font-size:22px;font-weight:700;color:var(--text);margin:4px 0 2px;font-family:var(--font-mono);\">+153 Sh</div><div style=\"font-size:12px;color:var(--muted);\">₹3.29 Cr (+81.9% · All Occ 22.65%)</div></div></div>"
+    },
+    {
+      "type": "heading",
+      "title": "All-India Final Advance: December 24 vs December 25"
+    },
+    {
+      "type": "content",
+      "content": "<p>Comparing the two final pre-day snapshots (December 24 final advance at <strong>23:47 IST, Dec 23</strong> versus December 25 Christmas final advance at <strong>23:45 IST, Dec 24</strong>) exposes a sharp divergence between holdovers gaining steam and <em>King</em> trimming capacity on a national holiday.</p><div class=\"pt-table-wrap\"><table class=\"pt-table\"><thead><tr><th>Film</th><th>Shows (24 → 25)</th><th>Δ Shows</th><th>Adv Gross (24 → 25)</th><th>Δ Gross</th><th>Occ (24 → 25)</th></tr></thead><tbody><tr><td><strong>All-India Total</strong></td><td class=\"mono\">38,510 → 38,713</td><td class=\"mono\"><strong>+203</strong></td><td class=\"mono\">₹63.40 → ₹58.26 Cr</td><td class=\"mono\">−8.1%</td><td class=\"mono\">24.23% → 22.69%</td></tr><tr><td><strong>King</strong></td><td class=\"mono\">18,394 → 17,431</td><td class=\"mono\"><strong>−963</strong></td><td class=\"mono\">₹34.67 → ₹27.72 Cr</td><td class=\"mono\"><strong>−20.1%</strong></td><td class=\"mono\">24.94% → 20.65%</td></tr><tr><td><strong>Avengers: Doomsday</strong></td><td class=\"mono\">6,828 → 6,647</td><td class=\"mono\">−181*</td><td class=\"mono\">₹8.21 → ₹11.35 Cr</td><td class=\"mono\"><strong>+38.3%</strong></td><td class=\"mono\">16.09% → <strong>22.65%</strong></td></tr><tr><td><strong>Athimanoharam</strong></td><td class=\"mono\">2,621 → 2,487</td><td class=\"mono\">−134</td><td class=\"mono\">₹6.81 → ₹6.65 Cr</td><td class=\"mono\">−2.4%</td><td class=\"mono\">54.54% → 55.42%</td></tr><tr><td><strong>Dada</strong></td><td class=\"mono\">3,270 → 2,393</td><td class=\"mono\">−877</td><td class=\"mono\">₹8.86 → ₹2.94 Cr</td><td class=\"mono\">−66.8%</td><td class=\"mono\">33.85% → 19.20%</td></tr><tr><td><strong>Reality</strong> (New)</td><td class=\"mono\">3 → 1,606</td><td class=\"mono\">+1,603</td><td class=\"mono\">— → ₹2.09 Cr</td><td class=\"mono\">NEW</td><td class=\"mono\">— → 24.33%</td></tr><tr><td><strong>Dune: Part Three</strong></td><td class=\"mono\">616 → 561</td><td class=\"mono\">−55</td><td class=\"mono\">₹1.55 → ₹1.97 Cr</td><td class=\"mono\">+27.3%</td><td class=\"mono\">25.63% → 37.04%</td></tr><tr><td><strong>Eetha</strong></td><td class=\"mono\">1,000 → 1,124</td><td class=\"mono\"><strong>+124</strong></td><td class=\"mono\">₹0.43 → ₹1.08 Cr</td><td class=\"mono\"><strong>+150.3%</strong></td><td class=\"mono\">10.62% → <strong>20.96%</strong></td></tr><tr><td><strong>Love Bite</strong></td><td class=\"mono\">1,020 → 933</td><td class=\"mono\">−87</td><td class=\"mono\">₹0.63 → ₹1.03 Cr</td><td class=\"mono\">+64.4%</td><td class=\"mono\">13.65% → 21.53%</td></tr><tr><td><strong>Irandu Vaanam</strong> (New)</td><td class=\"mono\">2 → 1,073</td><td class=\"mono\">+1,071</td><td class=\"mono\">— → ₹0.79 Cr</td><td class=\"mono\">NEW</td><td class=\"mono\">— → 15.76%</td></tr><tr><td><strong>Amba</strong> (Gujarati)</td><td class=\"mono\">609 → 732</td><td class=\"mono\">+123</td><td class=\"mono\">₹0.19 → ₹0.39 Cr</td><td class=\"mono\">+100.7%</td><td class=\"mono\">10.75% → 16.82%</td></tr></tbody></table></div><p><em>*Note: Avengers: Doomsday’s all-India total slipped −181 shows strictly due to South trimming (Telugu −210, Tamil −68, English −56). In the core <strong>Hindi</strong> belt, it expanded by <strong>+153 shows</strong> (2,984 → 3,137).</em></p>"
+    },
+    {
+      "type": "heading",
+      "title": "King’s 4-Timezone Comparison: Shows, Gross, ATP & Occupancy"
+    },
+    {
+      "type": "content",
+      "content": "<p>Breaking down every single tracked showtime for <em>King</em> (<strong>18,394 shows</strong> on Dec 24 and <strong>17,431 shows</strong> on Dec 25 across all languages and formats) reveals exactly where audiences held up — and where demand broke down:</p><div class=\"pt-table-wrap\"><table class=\"pt-table\"><thead><tr><th>Timezone (IST)</th><th>Shows (24 → 25)</th><th>Δ Shows</th><th>Gross (24 → 25)</th><th>Δ Gross</th><th>ATP (24 → 25)</th><th>% Occ (24 → 25)</th><th>Δ Occ</th></tr></thead><tbody><tr><td><strong>Morning</strong> (Before 12 PM)</td><td class=\"mono\">5,286 → 4,820</td><td class=\"mono\"><strong>−466 (−8.8%)</strong></td><td class=\"mono\">₹8.27 → ₹5.58 Cr</td><td class=\"mono\">−32.6%</td><td class=\"mono\">₹320.4 → ₹324.9</td><td class=\"mono\">22.88% → 17.07%</td><td class=\"mono\">−5.81 pts</td></tr><tr><td><strong>Afternoon</strong> (12–3:59 PM)</td><td class=\"mono\">4,353 → 4,175</td><td class=\"mono\">−178 (−4.1%)</td><td class=\"mono\"><strong>₹7.33 → ₹8.27 Cr</strong></td><td class=\"mono\"><strong>+13.0%</strong></td><td class=\"mono\">₹354.3 → ₹378.1</td><td class=\"mono\"><strong>22.12% → 24.74%</strong></td><td class=\"mono\"><strong>+2.61 pts</strong></td></tr><tr><td><strong>Evening</strong> (4–7:59 PM)</td><td class=\"mono\">4,192 → 4,049</td><td class=\"mono\">−143 (−3.4%)</td><td class=\"mono\">₹9.47 → ₹8.41 Cr</td><td class=\"mono\">−11.2%</td><td class=\"mono\">₹373.0 → ₹387.2</td><td class=\"mono\">28.37% → 25.43%</td><td class=\"mono\">−2.94 pts</td></tr><tr><td><strong>Night</strong> (8 PM &amp; Later)</td><td class=\"mono\">4,563 → 4,387</td><td class=\"mono\">−176 (−3.9%)</td><td class=\"mono\">₹9.60 → ₹5.46 Cr</td><td class=\"mono\"><strong>−43.2%</strong></td><td class=\"mono\">₹367.4 → ₹365.9</td><td class=\"mono\">26.89% → 16.20%</td><td class=\"mono\"><strong>−10.69 pts</strong></td></tr><tr><td><strong>All-India Total</strong></td><td class=\"mono\"><strong>18,394 → 17,431</strong></td><td class=\"mono\"><strong>−963 (−5.2%)</strong></td><td class=\"mono\"><strong>₹34.67 → ₹27.72 Cr</strong></td><td class=\"mono\"><strong>−20.1%</strong></td><td class=\"mono\"><strong>₹353.7 → ₹366.2</strong></td><td class=\"mono\"><strong>24.94% → 20.65%</strong></td><td class=\"mono\"><strong>−4.29 pts</strong></td></tr></tbody></table></div><div style=\"margin:18px 0 24px;padding:18px 20px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);\"><div style=\"display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);font-family:var(--font-sans);\"><strong style=\"color:var(--text);font-size:14.5px;\">King Advance % Occupancy by Timezone (24 Dec vs 25 Dec)</strong><span style=\"font-size:12px;color:var(--muted);\">Scale: 0% to 40% • IST showtime slots</span></div><div style=\"margin:0 0 16px;\"><div style=\"display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin-bottom:6px;font-family:var(--font-sans);font-size:13.5px;\"><span><strong style=\"color:var(--text);\">Morning</strong> <span style=\"color:var(--muted);font-size:12.5px;\">Before 12 PM</span></span><span style=\"font-family:var(--font-mono);font-size:12.5px;color:var(--text);font-weight:600;\">−5.81 pts · −466 sh</span></div><div style=\"display:flex;align-items:center;gap:10px;margin-bottom:4px;\"><span style=\"width:46px;font-family:var(--font-mono);font-size:11.5px;color:var(--muted);\">24 Dec</span><div style=\"flex:1;height:10px;background:var(--surface);border:1px solid var(--border);border-radius:999px;overflow:hidden;\"><div style=\"width:57.2%;height:100%;background:var(--muted);opacity:0.55;border-radius:999px;\"></div></div><span style=\"width:52px;text-align:right;font-family:var(--font-mono);font-size:12px;color:var(--muted);\">22.88%</span></div><div style=\"display:flex;align-items:center;gap:10px;\"><span style=\"width:46px;font-family:var(--font-mono);font-size:11.5px;color:var(--text);font-weight:600;\">25 Dec</span><div style=\"flex:1;height:10px;background:var(--surface);border:1px solid var(--border);border-radius:999px;overflow:hidden;\"><div style=\"width:42.7%;height:100%;background:var(--article-accent,var(--accent));border-radius:999px;\"></div></div><span style=\"width:52px;text-align:right;font-family:var(--font-mono);font-size:12px;color:var(--text);font-weight:600;\">17.07%</span></div></div><div style=\"margin:0 0 16px;\"><div style=\"display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin-bottom:6px;font-family:var(--font-sans);font-size:13.5px;\"><span><strong style=\"color:var(--text);\">Afternoon</strong> <span style=\"color:var(--muted);font-size:12.5px;\">12:00–3:59 PM</span> <span style=\"color:var(--muted);font-size:12px;\">(Only slot UP)</span></span><span style=\"font-family:var(--font-mono);font-size:12.5px;color:var(--text);font-weight:600;\">+2.61 pts · −178 sh</span></div><div style=\"display:flex;align-items:center;gap:10px;margin-bottom:4px;\"><span style=\"width:46px;font-family:var(--font-mono);font-size:11.5px;color:var(--muted);\">24 Dec</span><div style=\"flex:1;height:10px;background:var(--surface);border:1px solid var(--border);border-radius:999px;overflow:hidden;\"><div style=\"width:55.3%;height:100%;background:var(--muted);opacity:0.55;border-radius:999px;\"></div></div><span style=\"width:52px;text-align:right;font-family:var(--font-mono);font-size:12px;color:var(--muted);\">22.12%</span></div><div style=\"display:flex;align-items:center;gap:10px;\"><span style=\"width:46px;font-family:var(--font-mono);font-size:11.5px;color:var(--text);font-weight:600;\">25 Dec</span><div style=\"flex:1;height:10px;background:var(--surface);border:1px solid var(--border);border-radius:999px;overflow:hidden;\"><div style=\"width:61.8%;height:100%;background:var(--article-accent,var(--accent));border-radius:999px;\"></div></div><span style=\"width:52px;text-align:right;font-family:var(--font-mono);font-size:12px;color:var(--text);font-weight:600;\">24.74%</span></div></div><div style=\"margin:0 0 16px;\"><div style=\"display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin-bottom:6px;font-family:var(--font-sans);font-size:13.5px;\"><span><strong style=\"color:var(--text);\">Evening</strong> <span style=\"color:var(--muted);font-size:12.5px;\">4:00–7:59 PM</span></span><span style=\"font-family:var(--font-mono);font-size:12.5px;color:var(--text);font-weight:600;\">−2.94 pts · −143 sh</span></div><div style=\"display:flex;align-items:center;gap:10px;margin-bottom:4px;\"><span style=\"width:46px;font-family:var(--font-mono);font-size:11.5px;color:var(--muted);\">24 Dec</span><div style=\"flex:1;height:10px;background:var(--surface);border:1px solid var(--border);border-radius:999px;overflow:hidden;\"><div style=\"width:70.9%;height:100%;background:var(--muted);opacity:0.55;border-radius:999px;\"></div></div><span style=\"width:52px;text-align:right;font-family:var(--font-mono);font-size:12px;color:var(--muted);\">28.37%</span></div><div style=\"display:flex;align-items:center;gap:10px;\"><span style=\"width:46px;font-family:var(--font-mono);font-size:11.5px;color:var(--text);font-weight:600;\">25 Dec</span><div style=\"flex:1;height:10px;background:var(--surface);border:1px solid var(--border);border-radius:999px;overflow:hidden;\"><div style=\"width:63.6%;height:100%;background:var(--article-accent,var(--accent));border-radius:999px;\"></div></div><span style=\"width:52px;text-align:right;font-family:var(--font-mono);font-size:12px;color:var(--text);font-weight:600;\">25.43%</span></div></div><div style=\"margin:0 0 16px;\"><div style=\"display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin-bottom:6px;font-family:var(--font-sans);font-size:13.5px;\"><span><strong style=\"color:var(--text);\">Night</strong> <span style=\"color:var(--muted);font-size:12.5px;\">8:00 PM &amp; Later</span> <span style=\"color:var(--muted);font-size:12px;\">(Steepest drop)</span></span><span style=\"font-family:var(--font-mono);font-size:12.5px;color:var(--text);font-weight:600;\">−10.69 pts · −176 sh</span></div><div style=\"display:flex;align-items:center;gap:10px;margin-bottom:4px;\"><span style=\"width:46px;font-family:var(--font-mono);font-size:11.5px;color:var(--muted);\">24 Dec</span><div style=\"flex:1;height:10px;background:var(--surface);border:1px solid var(--border);border-radius:999px;overflow:hidden;\"><div style=\"width:67.2%;height:100%;background:var(--muted);opacity:0.55;border-radius:999px;\"></div></div><span style=\"width:52px;text-align:right;font-family:var(--font-mono);font-size:12px;color:var(--muted);\">26.89%</span></div><div style=\"display:flex;align-items:center;gap:10px;\"><span style=\"width:46px;font-family:var(--font-mono);font-size:11.5px;color:var(--text);font-weight:600;\">25 Dec</span><div style=\"flex:1;height:10px;background:var(--surface);border:1px solid var(--border);border-radius:999px;overflow:hidden;\"><div style=\"width:40.5%;height:100%;background:var(--article-accent,var(--accent));border-radius:999px;\"></div></div><span style=\"width:52px;text-align:right;font-family:var(--font-mono);font-size:12px;color:var(--text);font-weight:600;\">16.20%</span></div></div></div><div style=\"margin:18px 0 24px;padding:18px 20px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);font-family:var(--font-sans);\"><div style=\"display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);\"><strong style=\"color:var(--text);font-size:14.5px;\">Where King Lost 963 Shows — Share of Total Cut by Slot</strong><span style=\"font-size:12px;color:var(--muted);\">18,394 → 17,431 (−5.2%)</span></div><div style=\"margin:0 0 11px;\"><div style=\"display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;\"><span style=\"color:var(--text);font-weight:600;\">Morning (Before 12 PM)</span><span style=\"font-family:var(--font-mono);color:var(--muted);\">−466 shows (48.4%)</span></div><div style=\"height:10px;background:var(--surface);border:1px solid var(--border);border-radius:999px;overflow:hidden;\"><div style=\"width:48.4%;height:100%;background:var(--article-accent,var(--accent));border-radius:999px;\"></div></div></div><div style=\"margin:0 0 11px;\"><div style=\"display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;\"><span style=\"color:var(--text);font-weight:600;\">Afternoon (12:00–3:59 PM)</span><span style=\"font-family:var(--font-mono);color:var(--muted);\">−178 shows (18.5%)</span></div><div style=\"height:10px;background:var(--surface);border:1px solid var(--border);border-radius:999px;overflow:hidden;\"><div style=\"width:18.5%;height:100%;background:var(--article-accent,var(--accent));border-radius:999px;\"></div></div></div><div style=\"margin:0 0 11px;\"><div style=\"display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;\"><span style=\"color:var(--text);font-weight:600;\">Night (8:00 PM &amp; Later)</span><span style=\"font-family:var(--font-mono);color:var(--muted);\">−176 shows (18.3%)</span></div><div style=\"height:10px;background:var(--surface);border:1px solid var(--border);border-radius:999px;overflow:hidden;\"><div style=\"width:18.3%;height:100%;background:var(--article-accent,var(--accent));border-radius:999px;\"></div></div></div><div style=\"margin:0 0 11px;\"><div style=\"display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;\"><span style=\"color:var(--text);font-weight:600;\">Evening (4:00–7:59 PM)</span><span style=\"font-family:var(--font-mono);color:var(--muted);\">−143 shows (14.8%)</span></div><div style=\"height:10px;background:var(--surface);border:1px solid var(--border);border-radius:999px;overflow:hidden;\"><div style=\"width:14.8%;height:100%;background:var(--article-accent,var(--accent));border-radius:999px;\"></div></div></div></div><ul><li><strong>Morning took nearly half the axe:</strong> 48.4% of <em>King</em>’s entire pullback (<strong>−466 of −963 shows</strong>) came before 12 PM, as exhibitors trimmed early fan shows first.</li><li><strong>Afternoon was the sole growth pocket:</strong> Despite losing 178 shows, tickets sold climbed from 206,735 to <strong>218,876 (+5.9%)</strong>, lifting gross by <strong>+13.0%</strong> and ATP by <strong>+₹23.7</strong> (₹354.3 → ₹378.1).</li><li><strong>Night collapsed hardest:</strong> On a Friday night heading into Saturday, <em>King</em>’s 8 PM+ advance slid <strong>−43.2%</strong> in gross (₹9.60 → ₹5.46 Cr) and <strong>−10.69 pts</strong> in occupancy (26.89% → 16.20%) — dropping 112,155 advance tickets overnight.</li></ul>"
+    },
+    {
+      "type": "heading",
+      "title": "King Hour-by-Hour: Shows Added or Removed (IST Slots)"
+    },
+    {
+      "type": "content",
+      "content": "<p>Below is the complete hourly distribution of <em>King</em>’s scheduled showtimes comparing December 24 final advance against December 25 final advance (zero missing or unparsed timestamps):</p><div class=\"pt-table-wrap\"><table class=\"pt-table\"><thead><tr><th>Hour (IST)</th><th>Shows (24 → 25)</th><th>Δ Shows</th><th>Gross (24 → 25)</th><th>Δ Gross</th><th>ATP (24 → 25)</th><th>% Occ (24 → 25)</th><th>Δ Occ</th></tr></thead><tbody><tr><td><strong>Before 8 AM</strong></td><td class=\"mono\">1,011 → 764</td><td class=\"mono\"><strong>−247 (−24.4%)</strong></td><td class=\"mono\">₹2.06 → ₹0.61 Cr</td><td class=\"mono\">−70.2%</td><td class=\"mono\">₹359.7 → ₹338.2</td><td class=\"mono\">25.54% → 11.01%</td><td class=\"mono\">−14.53 pts</td></tr><tr><td>8:00–8:59 AM</td><td class=\"mono\">613 → 531</td><td class=\"mono\">−82 (−13.4%)</td><td class=\"mono\">₹0.70 → ₹0.41 Cr</td><td class=\"mono\">−42.2%</td><td class=\"mono\">₹291.3 → ₹296.1</td><td class=\"mono\">20.63% → 13.82%</td><td class=\"mono\">−6.81 pts</td></tr><tr><td>9:00–9:59 AM</td><td class=\"mono\">973 → 936</td><td class=\"mono\">−37 (−3.8%)</td><td class=\"mono\">₹1.18 → ₹0.86 Cr</td><td class=\"mono\">−26.8%</td><td class=\"mono\">₹319.5 → ₹322.3</td><td class=\"mono\">20.06% → 15.35%</td><td class=\"mono\">−4.72 pts</td></tr><tr><td>10:00–10:59 AM</td><td class=\"mono\">1,375 → 1,353</td><td class=\"mono\">−22 (−1.6%)</td><td class=\"mono\">₹2.28 → ₹1.87 Cr</td><td class=\"mono\">−17.9%</td><td class=\"mono\">₹319.6 → ₹333.1</td><td class=\"mono\">22.39% → 18.45%</td><td class=\"mono\">−3.94 pts</td></tr><tr><td>11:00–11:59 AM</td><td class=\"mono\">1,314 → 1,236</td><td class=\"mono\">−78 (−5.9%)</td><td class=\"mono\">₹2.05 → ₹1.83 Cr</td><td class=\"mono\">−10.9%</td><td class=\"mono\">₹299.2 → ₹320.7</td><td class=\"mono\">24.06% → 21.64%</td><td class=\"mono\">−2.42 pts</td></tr><tr><td>12:00–12:59 PM</td><td class=\"mono\">803 → 780</td><td class=\"mono\">−23 (−2.9%)</td><td class=\"mono\">₹1.00 → ₹1.06 Cr</td><td class=\"mono\">+6.2%</td><td class=\"mono\">₹318.3 → ₹350.3</td><td class=\"mono\">19.80% → 20.05%</td><td class=\"mono\">+0.25 pts</td></tr><tr><td>1:00–1:59 PM</td><td class=\"mono\">845 → 801</td><td class=\"mono\">−44 (−5.2%)</td><td class=\"mono\">₹1.32 → ₹1.44 Cr</td><td class=\"mono\">+8.7%</td><td class=\"mono\">₹354.0 → ₹382.6</td><td class=\"mono\">22.71% → 24.00%</td><td class=\"mono\">+1.29 pts</td></tr><tr><td>2:00–2:59 PM</td><td class=\"mono\">1,499 → 1,428</td><td class=\"mono\">−71 (−4.7%)</td><td class=\"mono\">₹2.77 → ₹3.12 Cr</td><td class=\"mono\">+12.7%</td><td class=\"mono\">₹349.2 → ₹376.9</td><td class=\"mono\">22.21% → 24.92%</td><td class=\"mono\">+2.70 pts</td></tr><tr><td>3:00–3:59 PM</td><td class=\"mono\">1,206 → 1,166</td><td class=\"mono\">−40 (−3.3%)</td><td class=\"mono\">₹2.24 → ₹2.66 Cr</td><td class=\"mono\"><strong>+18.9%</strong></td><td class=\"mono\">₹380.7 → ₹389.3</td><td class=\"mono\">23.06% → 27.84%</td><td class=\"mono\"><strong>+4.78 pts</strong></td></tr><tr><td><strong>4:00–4:59 PM</strong></td><td class=\"mono\">621 → 635</td><td class=\"mono\"><strong>+14 (+2.3%)</strong></td><td class=\"mono\">₹0.87 → ₹1.05 Cr</td><td class=\"mono\"><strong>+20.6%</strong></td><td class=\"mono\">₹325.8 → ₹338.7</td><td class=\"mono\">22.07% → 25.16%</td><td class=\"mono\">+3.10 pts</td></tr><tr><td>5:00–5:59 PM</td><td class=\"mono\">874 → 865</td><td class=\"mono\">−9 (−1.0%)</td><td class=\"mono\">₹1.53 → ₹1.55 Cr</td><td class=\"mono\">+1.1%</td><td class=\"mono\">₹356.5 → ₹375.5</td><td class=\"mono\">24.33% → 23.48%</td><td class=\"mono\">−0.86 pts</td></tr><tr><td><strong>6:00–6:59 PM</strong></td><td class=\"mono\">1,733 → 1,605</td><td class=\"mono\"><strong>−128 (−7.4%)</strong></td><td class=\"mono\">₹3.85 → ₹3.31 Cr</td><td class=\"mono\">−13.9%</td><td class=\"mono\">₹353.1 → ₹373.3</td><td class=\"mono\">27.12% → 24.42%</td><td class=\"mono\">−2.70 pts</td></tr><tr><td>7:00–7:59 PM</td><td class=\"mono\">964 → 944</td><td class=\"mono\">−20 (−2.1%)</td><td class=\"mono\">₹3.22 → ₹2.50 Cr</td><td class=\"mono\">−22.5%</td><td class=\"mono\">₹428.1 → ₹444.5</td><td class=\"mono\">38.51% → 29.30%</td><td class=\"mono\">−9.20 pts</td></tr><tr><td>8:00–8:59 PM</td><td class=\"mono\">480 → 466</td><td class=\"mono\">−14 (−2.9%)</td><td class=\"mono\">₹0.77 → ₹0.55 Cr</td><td class=\"mono\">−28.4%</td><td class=\"mono\">₹317.1 → ₹325.0</td><td class=\"mono\">27.64% → 19.98%</td><td class=\"mono\">−7.66 pts</td></tr><tr><td>9:00–9:59 PM</td><td class=\"mono\">1,386 → 1,384</td><td class=\"mono\">−2 (−0.1%)</td><td class=\"mono\">₹2.30 → ₹1.41 Cr</td><td class=\"mono\">−38.5%</td><td class=\"mono\">₹323.8 → ₹328.4</td><td class=\"mono\">23.37% → 14.50%</td><td class=\"mono\">−8.86 pts</td></tr><tr><td><strong>10:00–10:59 PM</strong></td><td class=\"mono\">1,680 → 1,568</td><td class=\"mono\"><strong>−112 (−6.7%)</strong></td><td class=\"mono\">₹4.34 → ₹2.39 Cr</td><td class=\"mono\">−44.8%</td><td class=\"mono\">₹372.3 → ₹375.6</td><td class=\"mono\">30.91% → 18.34%</td><td class=\"mono\">−12.57 pts</td></tr><tr><td>11 PM+</td><td class=\"mono\">1,017 → 969</td><td class=\"mono\">−48 (−4.7%)</td><td class=\"mono\">₹2.19 → ₹1.10 Cr</td><td class=\"mono\"><strong>−50.0%</strong></td><td class=\"mono\">₹443.7 → ₹432.9</td><td class=\"mono\">24.36% → 13.24%</td><td class=\"mono\">−11.12 pts</td></tr></tbody></table></div><p><strong>Only one hour gained shows:</strong> <strong>4:00–4:59 PM (+14 shows, +20.6% gross)</strong>. Conversely, just three windows — <strong>Before 8 AM (−247)</strong>, <strong>6:00–6:59 PM (−128)</strong>, and <strong>10:00–10:59 PM (−112)</strong> — accounted for <strong>487 removed shows (50.6% of the entire cut)</strong>.</p>"
+    },
+    {
+      "type": "heading",
+      "title": "Where the 963 Shows Were Cut: States, Cities & National Chains"
+    },
+    {
+      "type": "content",
+      "content": "<p>Even with average ticket price inching up (<strong>₹353.7 → ₹366.2</strong>), <em>King</em>’s fast-filling shows fell <strong>−24.4%</strong> (2,958 → 2,236) and housefull shows dropped <strong>−42.6%</strong> (284 → 163). By language, <strong>Hindi</strong> lost <strong>−809 shows</strong> (17,406 → 16,597, ₹34.01 → ₹27.19 Cr, −20.1%), <strong>Telugu</strong> shed <strong>−63</strong> (−9.9%), and <strong>Tamil</strong> lost <strong>−91</strong> (−25.7%).</p><p>Five Southern states absorbed <strong>63.2%</strong> of the pullback (<strong>−609 shows</strong>, gross −32.2%); adding Maharashtra (−129) and Gujarat (−104) accounts for <strong>87.4% of the cut</strong>:</p><div class=\"pt-table-wrap\"><table class=\"pt-table\"><thead><tr><th>State / Circuit</th><th>Shows (24 → 25)</th><th>Δ Shows</th><th>Gross (24 → 25)</th><th>Δ Gross</th><th>Occ (24 → 25)</th><th>HF (24 → 25)</th></tr></thead><tbody><tr><td><strong>Karnataka</strong></td><td class=\"mono\">992 → 797</td><td class=\"mono\"><strong>−195 (−19.7%)</strong></td><td class=\"mono\">₹3.54 → ₹2.34 Cr</td><td class=\"mono\">−34.0%</td><td class=\"mono\">28.8% → 22.3%</td><td class=\"mono\">4 → 0</td></tr><tr><td><strong>Tamil Nadu</strong></td><td class=\"mono\">605 → 439</td><td class=\"mono\"><strong>−166 (−27.4%)</strong></td><td class=\"mono\">₹0.83 → ₹0.62 Cr</td><td class=\"mono\">−25.0%</td><td class=\"mono\">28.6% → 30.9%</td><td class=\"mono\">23 → 18</td></tr><tr><td><strong>Maharashtra</strong></td><td class=\"mono\">2,913 → 2,784</td><td class=\"mono\"><strong>−129 (−4.4%)</strong></td><td class=\"mono\">₹6.72 → ₹5.28 Cr</td><td class=\"mono\">−21.4%</td><td class=\"mono\">24.1% → 18.6%</td><td class=\"mono\">41 → 9</td></tr><tr><td><strong>Telangana</strong></td><td class=\"mono\">637 → 512</td><td class=\"mono\"><strong>−125 (−19.6%)</strong></td><td class=\"mono\">₹1.95 → ₹1.31 Cr</td><td class=\"mono\">−32.9%</td><td class=\"mono\">41.1% → 33.0%</td><td class=\"mono\">37 → 18</td></tr><tr><td><strong>Gujarat</strong></td><td class=\"mono\">2,701 → 2,597</td><td class=\"mono\"><strong>−104 (−3.9%)</strong></td><td class=\"mono\">₹2.34 → ₹1.60 Cr</td><td class=\"mono\">−31.4%</td><td class=\"mono\">13.8% → 10.1%</td><td class=\"mono\">16 → 12</td></tr><tr><td><strong>Andhra Pradesh</strong></td><td class=\"mono\">670 → 606</td><td class=\"mono\">−64 (−9.6%)</td><td class=\"mono\">₹0.57 → ₹0.43 Cr</td><td class=\"mono\">−24.2%</td><td class=\"mono\">21.7% → 17.8%</td><td class=\"mono\">4 → 6</td></tr><tr><td><strong>Kerala</strong></td><td class=\"mono\">508 → 449</td><td class=\"mono\">−59 (−11.6%)</td><td class=\"mono\">₹0.52 → ₹0.33 Cr</td><td class=\"mono\">−37.9%</td><td class=\"mono\">23.7% → 16.3%</td><td class=\"mono\">4 → 2</td></tr><tr><td><strong>NCR</strong> (Best hold)</td><td class=\"mono\">1,722 → 1,699</td><td class=\"mono\">−23 (−1.3%)</td><td class=\"mono\">₹4.71 → ₹4.64 Cr</td><td class=\"mono\">−1.5%</td><td class=\"mono\">27.6% → 27.2%</td><td class=\"mono\">13 → 14</td></tr><tr><td><strong>West Bengal</strong></td><td class=\"mono\">848 → 829</td><td class=\"mono\">−19 (−2.2%)</td><td class=\"mono\">₹3.21 → ₹2.86 Cr</td><td class=\"mono\">−11.0%</td><td class=\"mono\">46.3% → 41.7%</td><td class=\"mono\">66 → 39</td></tr></tbody></table></div><p><strong>Metro flashpoints for King:</strong> Bengaluru <strong>−143 shows</strong> (608 → 465, −31.1% gross), Hyderabad <strong>−106</strong> (525 → 419, −32.4%), Chennai <strong>−65</strong> (229 → 164, −19.3%), Pune <strong>−31</strong> (547 → 516, −20.3%), Ahmedabad <strong>−17</strong> (−30.7%), and Surat <strong>−17</strong> (−33.4%), while Delhi (−10, −2.2%) and Kolkata (−8, −11.8%) posted the steadier holds.</p><p><strong>National multiplex chains (PIC) accounted for 35.0% of King’s cut</strong> — trimming <strong>337 shows combined</strong> (5,042 → 4,705, −6.7%):</p><div class=\"pt-table-wrap\"><table class=\"pt-table\"><thead><tr><th>Exhibition Chain</th><th>Shows (24 → 25)</th><th>Δ Shows</th><th>Gross (24 → 25)</th><th>Δ Gross</th><th>Occ (24 → 25)</th></tr></thead><tbody><tr><td><strong>PVR</strong></td><td class=\"mono\">2,337 → 2,162</td><td class=\"mono\"><strong>−175 (−7.5%)</strong></td><td class=\"mono\">₹8.87 → ₹7.61 Cr</td><td class=\"mono\">−14.2%</td><td class=\"mono\">39.7% → 36.2%</td></tr><tr><td><strong>INOX</strong></td><td class=\"mono\">1,801 → 1,680</td><td class=\"mono\"><strong>−121 (−6.7%)</strong></td><td class=\"mono\">₹6.31 → ₹5.21 Cr</td><td class=\"mono\">−17.5%</td><td class=\"mono\">36.4% → 31.3%</td></tr><tr><td><strong>Cinepolis</strong></td><td class=\"mono\">904 → 863</td><td class=\"mono\">−41 (−4.5%)</td><td class=\"mono\">₹2.54 → ₹2.24 Cr</td><td class=\"mono\">−11.6%</td><td class=\"mono\">29.7% → 27.1%</td></tr><tr><td><strong>Justickets</strong></td><td class=\"mono\">482 → 444</td><td class=\"mono\">−38 (−7.9%)</td><td class=\"mono\">₹0.54 → ₹0.43 Cr</td><td class=\"mono\">−19.7%</td><td class=\"mono\">23.4% → 22.4%</td></tr><tr><td><strong>Miraj Cinemas</strong></td><td class=\"mono\">671 → 655</td><td class=\"mono\">−16 (−2.4%)</td><td class=\"mono\">₹0.95 → ₹0.70 Cr</td><td class=\"mono\">−26.0%</td><td class=\"mono\">17.7% → 13.5%</td></tr><tr><td><strong>SVF Entertainment</strong></td><td class=\"mono\">168 → 154</td><td class=\"mono\">−14 (−8.3%)</td><td class=\"mono\">₹0.34 → ₹0.38 Cr</td><td class=\"mono\">+12.2%</td><td class=\"mono\">37.2% → 44.6%</td></tr></tbody></table></div>"
+    },
+    {
+      "type": "heading",
+      "title": "Who Gained Screens: Eetha, Avengers (Hindi) & Fresh Releases"
+    },
+    {
+      "type": "content",
+      "content": "<p>Nowhere was the Christmas reallocation clearer than in <strong>Maharashtra</strong>, where <em>King</em> shed 129 shows while both holdovers expanded directly into the vacated slots and beat it on occupancy:</p><div class=\"pt-table-wrap\"><table class=\"pt-table\"><thead><tr><th>Film (Maharashtra)</th><th>Shows (24 → 25)</th><th>Δ Shows</th><th>Adv Gross (24 → 25)</th><th>Δ Gross</th><th>Occ (24 → 25)</th></tr></thead><tbody><tr><td><strong>King</strong></td><td class=\"mono\">2,913 → 2,784</td><td class=\"mono\"><strong>−129</strong></td><td class=\"mono\">₹6.72 Cr → ₹5.28 Cr</td><td class=\"mono\">−21.4%</td><td class=\"mono\">24.1% → 18.6%</td></tr><tr><td><strong>Eetha</strong></td><td class=\"mono\">584 → 695</td><td class=\"mono\"><strong>+111</strong></td><td class=\"mono\">₹26.8 L → ₹71.1 L</td><td class=\"mono\"><strong>+165.9%</strong></td><td class=\"mono\">10.6% → <strong>21.6%</strong></td></tr><tr><td><strong>Avengers: Doomsday</strong></td><td class=\"mono\">862 → 929</td><td class=\"mono\"><strong>+67</strong></td><td class=\"mono\">₹1.15 Cr → ₹2.03 Cr</td><td class=\"mono\"><strong>+77.4%</strong></td><td class=\"mono\">15.1% → <strong>24.9%</strong></td></tr></tbody></table></div><p>Nationwide across all four timezones, both <strong>Eetha (Hindi)</strong> and <strong>Avengers: Doomsday (Hindi)</strong> gained shows and doubled down on morning/afternoon momentum:</p><div class=\"pt-table-wrap\"><table class=\"pt-table\"><thead><tr><th>Timezone (IST)</th><th>Eetha (Hindi) Δ Sh / Δ Gr / Occ</th><th>Avengers (Hindi) Δ Sh / Δ Gr / Occ</th><th>King (All) Δ Sh / Δ Gr / Occ</th></tr></thead><tbody><tr><td><strong>Morning</strong></td><td class=\"mono\"><strong>+18</strong> / +150.8% / <strong>20.65%</strong></td><td class=\"mono\"><strong>+55</strong> / +108.6% / <strong>17.33%</strong></td><td class=\"mono\">−466 / −32.6% / 17.07%</td></tr><tr><td><strong>Afternoon</strong></td><td class=\"mono\"><strong>+40</strong> / +188.1% / <strong>28.51%</strong></td><td class=\"mono\"><strong>+63</strong> / +118.6% / 20.35%</td><td class=\"mono\">−178 / +13.0% / 24.74%</td></tr><tr><td><strong>Evening</strong></td><td class=\"mono\"><strong>+42</strong> / +153.1% / 18.41%</td><td class=\"mono\"><strong>+39</strong> / +60.5% / 14.90%</td><td class=\"mono\">−143 / −11.2% / 25.43%</td></tr><tr><td><strong>Night</strong></td><td class=\"mono\"><strong>+24</strong> / +45.3% / 9.82%</td><td class=\"mono\">−4 / +20.6% / 8.78%</td><td class=\"mono\">−176 / −43.2% / 16.20%</td></tr></tbody></table></div><ul><li><strong>Eetha (Day 20+ Holdover Surge):</strong> Added <strong>+124 shows</strong> nationwide (1,000 → 1,124, +12.4%; +67 vs Dec 24 played 1,057), jumped <strong>+150.3%</strong> in pre-sales (₹43.1 L → ₹1.08 Cr), grew fast-filling shows from 12 to <strong>129 (+117)</strong>, and beat <em>King</em> in nationwide occupancy (<strong>20.96% vs 20.65%</strong>), Mumbai (23.2%), Pune (26.0%), Bengaluru (51.5%), and Kolkata (52.9%). Top show additions: Pune (+29), Mumbai (+15), UP (+9), Ahmedabad (+8).</li><li><strong>Avengers: Doomsday (Day 9 Holiday Rebound):</strong> Its <strong>Hindi version added +153 shows</strong> (2,984 → 3,137; ₹1.81 → ₹3.29 Cr, <strong>+81.9%</strong>). Overall, fast-filling shows more than doubled (487 → <strong>1,047, +560</strong>) and it topped <em>King</em>’s occupancy in Pune (30.1% vs 20.4%), Bengaluru (31.5% vs 29.1%), Hyderabad (38.7% vs 36.5%), and all-India (<strong>22.65% vs 20.65%</strong>). Key additions: Maharashtra (+67), UP (+32), Chennai (+30), Mumbai (+23), Punjab (+9).</li><li><strong>Fresh Releases &amp; Regional Gainers:</strong> New Dec 25 releases <em>Reality</em> (+1,603 shows, ₹2.09 Cr), <em>Irandu Vaanam</em> (+1,071, ₹0.79 Cr), and <em>Rendu Aakashalu</em> (+233, ₹0.10 Cr), alongside Gujarati sleeper <em>Amba</em> (+123 shows, +100.7% gross) and <em>Dune: Part Three</em> (+27.3% gross, 37.04% occ, +8 IMAX 2D shows), absorbed the remaining capacity released by <em>King</em> and <em>Dada</em> (−877).</li></ul>"
+    },
+    {
+      "type": "heading",
+      "title": "What It Signals for Saturday (December 26)"
+    },
+    {
+      "type": "content",
+      "content": "<p><em>King</em> still commands the #1 Christmas advance share (<strong>47.6%</strong> of India’s ₹58.26 Cr total) after opening to a tracked <strong>₹57.73 Crore</strong> Day 1 gross. However, losing <strong>963 shows vs advance (1,314 vs played)</strong> on a national holiday — coupled with a <strong>−43.2% night-slot slump</strong> — is an unmistakable exhibitor caution signal heading into the post-holiday weekend.</p><p>Early live tracking for <strong>Saturday, December 26</strong> (as of Dec 24, 12:54 IST) places <em>King</em> at <strong>₹11.13 Crore</strong> across <strong>13,982 shows</strong> (300,580 tickets, 10.51% occupancy). Saturday morning walk-ins and afternoon hold will now determine whether screens stabilize or see a second wave of trims.</p>"
+    },
+    {
+      "type": "quote",
+      "content": "India added 203 shows on Christmas Day — yet King lost 963 vs Dec 24 advance (1,314 vs Day 1 played), led by Morning (−466) and Night collapsing −43.2% in pre-sales even as Eetha (+124) and Avengers Hindi (+153) expanded."
+    },
+    {
+      "type": "links",
+      "title": "Related King Reports & Live Trackers",
+      "links": [
+        {
+          "title": "King Day 1 India Box Office: ₹57.73 Crore",
+          "url": "https://bfilmy.pages.dev/article/king-day-1-india-box-office-24-december-2026"
+        },
+        {
+          "title": "King Public Reviews: 30 Viral X Reactions",
+          "url": "https://bfilmy.pages.dev/article/king-public-reviews-30-viral-x-reactions-24-december-2026"
+        },
+        {
+          "title": "India Advance Bookings (December 25, 2026)",
+          "url": "https://bfilmy.pages.dev/article/india-advance-bookings-report-25-december-2026"
+        },
+        {
+          "title": "2026 Hindi Day 1 vs Day 2 Advance Study (King ₹29 Cr Target)",
+          "url": "https://bfilmy.pages.dev/article/2026-hindi-day-1-vs-day-2-advance-booking-study-thursday-friday-king-29-cr"
+        },
+        {
+          "title": "King Full Run & Advance Tracker",
+          "url": "https://bfilmy.pages.dev/movie/king"
+        },
+        {
+          "title": "All-India Advance Bookings Hub",
+          "url": "https://bfilmy.pages.dev/advance-bookings/"
+        }
+      ]
+    }
+  ]
+}
