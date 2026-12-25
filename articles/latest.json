@@ -4,7 +4,7 @@
     "title": "King Heads for Disaster, Lost 1,672 Shows in 2 Days — Generational Christmas Drop, Day 3 Early Estimate & ₹1,070 Cr Breakeven Abyss",
     "shortTitle": "King Disaster: 1,672 Shows Lost",
     "summary": "Siddharth Anand's ₹400–450 Cr King starring Shah Rukh Khan has lost 1,672 advance shows in 48 hours (2,023 fewer than Day 1 played), plunged 38.4% in Day 3 advance (₹34.67 → ₹21.37 Cr), and recorded a generational −7.6% Christmas Day contraction (−10.0% footfalls) while the rest of India surged +24.5%. Applying Day 1's actual-to-tracked ratio puts Day 2 at ₹53.66 Cr Gross (~₹45.49 Cr Nett) and Day 3 at ₹35–39 Cr Gross (₹30–33 Cr Nett) — tracking toward a ~₹200 Cr India Nett finish against a ₹550 Cr domestic / ₹1,070 Cr worldwide breakeven.",
-    "description": "Shah Rukh Khan's King opened to an exclusive ₹97.50 Crore Worldwide GBOC on Thursday, December 24, 2026 (India Nett ₹49.25 Cr / Gross ₹58.10 Cr, Overseas $4.25M / ₹39.40 Cr) across 17.50 lakh India footfalls — missing the ₹100 Cr mark by ₹2.50 Cr as mixed word of mouth weighed on Day 2 PIC advance (314K → 243K, −23%). Tracking live Day 2 hourly pacing against Drishyam: The Conclusion and Ramayana projects ₹46–51 Cr India Gross (₹39–43 Cr Nett) for Christmas Day.",
+    "description": "Siddharth Anand's ₹400–450 Cr King starring Shah Rukh Khan has lost 1,672 advance shows in 48 hours (2,023 fewer than Day 1 played), plunged 38.4% in Day 3 advance (₹34.67 → ₹21.37 Cr), and recorded a generational −7.6% Christmas Day contraction (−10.0% footfalls) while the rest of India surged +24.5%. Applying Day 1's actual-to-tracked ratio puts Day 2 at ₹53.66 Cr Gross (~₹45.49 Cr Nett) and Day 3 at ₹35–39 Cr Gross (₹30–33 Cr Nett) — tracking toward a ~₹200 Cr India Nett finish against a ₹550 Cr domestic / ₹1,070 Cr worldwide breakeven.",
     "excerpt": "1,672 shows cut in 2 days (2,023 vs D1 played) • Xmas Drop: −7.6% (Rest of India +24.5%) • D2 Est.: ₹45.49 Cr Nett • D3 Est.: ₹30–33 Cr Nett • ₹1,070 Cr WW BE.",
     "image": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
     "thumbnail": "https://bfilmyimages.pages.dev/database/king/landscape-poster.jpg",
@@ -23,7 +23,7 @@
     "priority": 1,
     "language": "en",
     "region": "IN",
-    "exclusive": true,
+    "exclusive": false,
     "review": false,
     "author": "BFILMY Editorial Team",
     "category": "Box Office",
@@ -48,7 +48,7 @@
       "Home",
       "Articles",
       "Box Office",
-      "King WW Day 1: ₹97.50 Cr & D2 Est."
+      "King Disaster: 1,672 Shows Lost"
     ],
     "metrics": {
       "views": "0",
@@ -65,19 +65,19 @@
       "name": "King"
     },
     "boxOffice": {
-      "day1WorldwideGBOC": "₹97.50 Crore",
-      "day1IndiaNettActual": "₹49.25 Crore",
-      "day1IndiaGrossActual": "₹58.10 Crore",
-      "day1OverseasActual": "₹39.40 Crore ($4.25M)",
-      "day1IndiaFootfalls": "17.50 Lakhs",
-      "day1TrackedIndiaGross": "₹57.73 Crore (99.4% accuracy)",
-      "picAdvanceDay1": "314K",
-      "picAdvanceDay2": "243K (-23%)",
-      "day1AdvanceGross": "₹34.67 Crore",
-      "day2AdvanceGross": "₹27.72 Crore (-20.1%)",
-      "day2EarlyEstGross": "₹46–51 Crore",
-      "day2EarlyEstNett": "₹39–43 Crore",
-      "liveSnapshotCutoff": "2026-12-25 15:20 IST"
+      "showsLostAdvD1ToD3": "−1,672 (−9.1%)",
+      "showsLostVsD1Played": "−2,023 (−10.8%)",
+      "day1AdvanceGross": "₹34.67 Crore (18,394 shows)",
+      "day2AdvanceGross": "₹27.72 Crore (17,431 shows)",
+      "day3AdvanceGross": "₹21.37 Crore (16,722 shows, −38.4%)",
+      "day2FinalTrackedGross": "₹53.32 Crore (−7.64% Xmas)",
+      "day2RatioEstGross": "₹53.66 Crore",
+      "day2RatioEstNett": "₹45.49 Crore",
+      "day3EarlyEstGross": "₹35–39 Crore",
+      "day3EarlyEstNett": "₹30–33 Crore",
+      "breakevenIndiaNett": "₹550 Crore",
+      "breakevenWorldwide": "₹1,070 Crore",
+      "projectedLifetimeNett": "~₹200 Crore"
     }
   },
   {
