@@ -13,8 +13,8 @@
     "heroPosition": "center center",
     "date": "December 27, 2026",
     "isoDate": "2026-12-27T00:55:00+05:30",
-    "updated": "December 27, 2026 • 1:02 AM IST",
-    "updatedISO": "2026-12-27T01:02:00+05:30",
+    "updated": "December 27, 2026 • 1:10 AM IST",
+    "updatedISO": "2026-12-27T01:10:00+05:30",
     "published": true,
     "featured": true,
     "trending": true,
@@ -81,7 +81,9 @@
       "fourDayIndiaNettEst": "₹163.25–169.25 Crore",
       "deletedPosterGap": "₹194.00 Cr vs ₹182.70 Cr (+₹11.30 Cr)",
       "boxOfficeIndia2Day": "₹91.50 Cr (D1 ₹47.50 / D2 ₹44.00)",
-      "filmInformationD1Total": "₹46.00 Cr (incl. Block Booking)"
+      "filmInformationD1Total": "₹46.00 Cr (incl. Block Booking)",
+      "showsWipedFirst3Days": "−2,732 shows (−14.6%) / −6,09,665 seats",
+      "nonPICvsPICShowCut": "Non-PIC −2,199 (80.5%) vs Clean PIC −533"
     }
   },
   {
